@@ -32,7 +32,7 @@ pub struct Binding {
     pub default: Option<&'static str>,
 }
 
-/// Rows the reference lists whose function TextureCraft does not have yet, as (listed before the
+/// Rows the reference lists whose function TextureWaraq does not have yet, as (listed before the
 /// row of this id, action, shortcut). Settings > Shortcuts shows them disabled.
 ///
 /// They are not in [`bindings`], so no key runs them, but another item given their key is reported

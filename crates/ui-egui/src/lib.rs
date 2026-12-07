@@ -1,6 +1,6 @@
 //! # texturecraft-ui-egui
 //!
-//! The TextureCraft desktop and web shell: a dense dark professional layout (menu bar,
+//! The TextureWaraq desktop and web shell: a dense dark professional layout (menu bar,
 //! tool-settings bar, tool shelf, asset shelf, 3D + 2D viewports, texture set list, layer stack,
 //! properties, display/shader/history windows, bake mode). It is a thin layer: every action goes
 //! through `texturecraft-engine` commands, so the CLI, control channel and MCP can do the same.
@@ -233,6 +233,7 @@ mod warp_checker;
 pub mod web_assets;
 pub mod web_files;
 pub mod widgets;
+mod waraq;
 pub mod windows;
 mod worker_preview;
 
@@ -256,7 +257,8 @@ pub use texturecraft_render::gpu_memory;
 pub const UPDATE_APP: craft_update::App = craft_update::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.texturecraft.png")),
     accent: Some([0xc2, 0x67, 0x2b]),
-    ..craft_update::App::new("texturecraft", "TextureCraft", "3D texture painting", "storytold/texturecraft")
+    developer: "Waraq",
+    ..craft_update::App::new("texturecraft", "TextureWaraq", "3D texture painting", "waraq-apps/texturewaraq")
 };
 
 /// A texture set resize running on a worker thread (`Session::resize_task`).
@@ -276,7 +278,7 @@ mod link_bake_input;
 #[cfg(not(target_arch = "wasm32"))]
 mod link_import;
 
-/// A MaterialCraft material re-cooking on a worker thread (one per layer at a time).
+/// A MaterialWaraq material re-cooking on a worker thread (one per layer at a time).
 pub struct LinkCook {
     pub layer: texturecraft_engine::core::LayerId,
     project: u64,
@@ -300,7 +302,7 @@ pub const PAINTING_PAUSED: &str = i18n::n_("Painting is paused while a bake is s
 
 /// The browser build's notice when WebGPU is unavailable and wgpu fell back to WebGL2.
 pub const WEBGL_NOTICE: &str = i18n::n_(
-    "WebGPU isn't available in this browser, so TextureCraft runs on WebGL2: Rendering mode path traces on the CPU (slower) and large texture sets show at reduced resolution. A current Chrome, Edge or Safari has WebGPU.",
+    "WebGPU isn't available in this browser, so TextureWaraq runs on WebGL2: Rendering mode path traces on the CPU (slower) and large texture sets show at reduced resolution. A current Chrome, Edge or Safari has WebGPU.",
 );
 
 pub struct Toast {
@@ -419,13 +421,13 @@ pub struct TextureCraftApp {
     pub title_bar: titlebar::TitleBar,
     /// The dock area's workspace and panel specs between passes.
     pub(crate) docks: docking::LiveDock,
-    /// The framework dialogs (the update dialogs), run once per pass after TextureCraft's own UI.
+    /// The framework dialogs (the update dialogs), run once per pass after TextureWaraq's own UI.
     pub framework_dialogs: craft_ui::dialog::DialogHost,
     /// The native file panels behind the framework host's file service (Browse on the AI Agents page),
     /// shown once per pass.
     #[cfg(not(target_arch = "wasm32"))]
     framework_files: craft_dialogs::service::FilePanels,
-    /// Who TextureCraft is to the framework's dialogs.
+    /// Who TextureWaraq is to the framework's dialogs.
     pub(crate) framework_host: std::sync::Arc<craft_host::Host>,
     /// The Copy, Cut and Paste the runtime took from a floating panel's window (`framework::clipboard_events`), for the
     /// shortcuts of the next `logic`.
@@ -852,7 +854,7 @@ impl TextureCraftApp {
         self.bake = Some(BakeJob { queue: sets, current: None, total, mesh_id: self.session.mesh_id, only, rebake: None });
     }
 
-    /// Re-cook MaterialCraft material layer `layer` in the background. While one cook of the layer
+    /// Re-cook MaterialWaraq material layer `layer` in the background. While one cook of the layer
     /// runs no other starts: when it ends with stale values, it is redone with the current ones.
     pub fn cook_link(&mut self, layer: texturecraft_engine::core::LayerId) {
         if self.link_cooks.iter().any(|c| c.layer == layer) {
@@ -861,7 +863,7 @@ impl TextureCraftApp {
 
         #[cfg(not(target_arch = "wasm32"))]
         if !self.link_imports.is_empty() || !self.link_cooks.is_empty() {
-            self.toast("Another MaterialCraft cook is still running", true);
+            self.toast("Another MaterialWaraq cook is still running", true);
             return;
         }
 
@@ -923,7 +925,7 @@ impl TextureCraftApp {
                 false
             }
             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                done.push((c.layer, c.values.clone(), false, Err(texturecraft_engine::EngineError::Other("the MaterialCraft cook stopped".into()))));
+                done.push((c.layer, c.values.clone(), false, Err(texturecraft_engine::EngineError::Other("the MaterialWaraq cook stopped".into()))));
                 false
             }
         });
@@ -1529,7 +1531,7 @@ impl eframe::App for TextureCraftApp {
 
         self.properties_scroll.sync(&self.session);
 
-        // The library shelf rescans when the window comes back (MaterialCraft may have sent a material)
+        // The library shelf rescans when the window comes back (MaterialWaraq may have sent a material)
         let focused = ctx.input(|input| input.viewport().focused).unwrap_or(true);
         if focused && !self.focused {
             self.library = None;
@@ -1710,7 +1712,7 @@ pub fn has_data_root() -> bool {
 }
 
 /// The data folder for a `Prefs::data_folder` value: that path when it is absolute, otherwise
-/// `Documents/TextureCraft` in the user's home folder.
+/// `Documents/TextureWaraq` in the user's home folder.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn data_folder(pref: &str) -> std::path::PathBuf {
     let chosen = std::path::Path::new(pref.trim());
@@ -1733,7 +1735,7 @@ pub fn local_cache_folder(pref: &str) -> std::path::PathBuf {
     default_cache_folder().join("previews")
 }
 
-/// Where large temporary files go (cooked material maps, MaterialCraft hand-offs): `work` in the
+/// Where large temporary files go (cooked material maps, MaterialWaraq hand-offs): `work` in the
 /// chosen local cache directory, else in the app's default cache folder
 #[cfg(not(target_arch = "wasm32"))]
 pub fn work_cache_folder(pref: &str) -> std::path::PathBuf {

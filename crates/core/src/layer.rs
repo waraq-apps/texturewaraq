@@ -793,7 +793,7 @@ pub struct Fill {
     pub projection: Projection,
     #[serde(default = "Sampling::saved_before", skip_serializing_if = "Sampling::is_saved_before")]
     pub sampling: Sampling,
-    /// Set when the sources are maps cooked from a MaterialCraft material.
+    /// Set when the sources are maps cooked from a MaterialWaraq material.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub link: Option<Box<MaterialLink>>,
     /// The built-in material (shelf id) the sources were set from as one whole material; cleared when a channel's source changes on its own
@@ -801,7 +801,7 @@ pub struct Fill {
     pub material: Option<String>,
 }
 
-/// A MaterialCraft material behind a fill (from a `.mcmat` portable material): its channel
+/// A MaterialWaraq material behind a fill (from a `.mcmat` portable material): its channel
 /// sources are image resources cooked from the graph, and changing a parameter re-cooks them
 /// through `materialcraft-cli`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -837,7 +837,7 @@ impl MaterialLink {
     }
 }
 
-/// An exposed input of a linked material. Values keep MaterialCraft's typed form,
+/// An exposed input of a linked material. Values keep MaterialWaraq's typed form,
 /// `{"t": "float" | "float2" | "float3" | "float4" | "int" | "int2" | "bool" | "color" | "enum", "v": …}`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LinkParam {

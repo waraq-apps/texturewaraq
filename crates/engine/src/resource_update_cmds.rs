@@ -18,7 +18,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Check resources on disk",
             [],
             None,
-            "{} → {resources: [{name, status: outdated|missing|upToDate|noSource|material, path?, error?}] (outdated first; material: a stored MaterialCraft package), total, outdated}",
+            "{} → {resources: [{name, status: outdated|missing|upToDate|noSource|material, path?, error?}] (outdated first; material: a stored MaterialWaraq package), total, outdated}",
             always,
             |s, _| Ok(status(s))
         ),
@@ -44,7 +44,7 @@ pub fn specs() -> Vec<CommandSpec> {
 }
 
 impl Session {
-    /// Project images and linked MaterialCraft packages, ordered by status and then by name.
+    /// Project images and linked MaterialWaraq packages, ordered by status and then by name.
     /// Equal-size files are compared when their modification time changed or is unknown.
     /// A known time lets later checks reuse the verdict.
     pub fn resource_states(&mut self) -> Vec<ResourceState> {
@@ -55,7 +55,7 @@ impl Session {
         states
     }
 
-    /// The packages of linked MaterialCraft materials (fill layers and material effects) the project holds
+    /// The packages of linked MaterialWaraq materials (fill layers and material effects) the project holds
     fn material_packages(&self) -> std::collections::BTreeSet<String> {
         use texturecraft_core::{EffectKind, Fill, LayerKind};
 

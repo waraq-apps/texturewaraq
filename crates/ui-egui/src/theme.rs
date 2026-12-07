@@ -326,7 +326,7 @@ pub fn font_definitions() -> egui::FontDefinitions {
 
 /// Gives the context `fonts` through the framework runtime, which keeps its layout memory in step with them. The
 /// framework's chrome (the dock, the update dialogs) also draws in the signature and semibold families: signature
-/// takes the proportional faces and semibold TextureCraft's own semibold list. A family left out draws missing-glyph
+/// takes the proportional faces and semibold TextureWaraq's own semibold list. A family left out draws missing-glyph
 /// boxes.
 pub fn load_fonts(ctx: &egui::Context, mut fonts: egui::FontDefinitions) {
     let proportional = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();

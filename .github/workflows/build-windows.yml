@@ -1,0 +1,201 @@
+# TextureWaraq: the only workflow of this fork; every upstream workflow was removed. Tests, renders the Arabic
+# interface, and builds the Windows x64 portable zip (no MSI, no signing). A push never releases: run the workflow
+# by hand with "release" ticked, after review, to publish v<version>-waraq.<n>.
+name: Build Windows (TextureWaraq)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a GitHub release when tests and build pass
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CRAFT_I18N_REQUIRED: "1"
+  CRAFT_FONTS_REQUIRED: "1"
+
+jobs:
+  tests:
+    name: Tests and Arabic renders
+    runs-on: windows-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Inter for the interface and the CJK faces; the same commit upstream pins.
+      - uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-fonts
+          ref: aced4137c022f1f587624d48e81ec77e1914a9cc
+          path: craft-fonts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: tests
+          cache-on-failure: true
+      - name: Paths
+        shell: pwsh
+        run: |
+          "CRAFT_I18N_DIR=$env:GITHUB_WORKSPACE\waraq-i18n" >> $env:GITHUB_ENV
+          "CRAFT_FONTS_DIR=$env:GITHUB_WORKSPACE\craft-fonts" >> $env:GITHUB_ENV
+          "WARAQ_SHOTS=$env:GITHUB_WORKSPACE\waraq-shots" >> $env:GITHUB_ENV
+      - name: Arabic renders
+        run: cargo test --locked --profile verify -p texturecraft-ui-egui --test waraq_arabic -- --include-ignored --test-threads=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arabic-renders
+          path: waraq-shots
+          if-no-files-found: warn
+      - name: Workspace tests
+        if: success() || failure()
+        run: cargo test --locked --profile verify --workspace --exclude texturecraft-web --exclude xtask --no-fail-fast
+
+  build:
+    name: Windows x64 portable
+    runs-on: windows-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    outputs:
+      name: ${{ steps.pack.outputs.name }}
+      version: ${{ steps.pack.outputs.version }}
+      sha: ${{ steps.pack.outputs.sha }}
+      size: ${{ steps.pack.outputs.size }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-fonts
+          ref: aced4137c022f1f587624d48e81ec77e1914a9cc
+          path: craft-fonts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release
+          cache-on-failure: true
+      - name: Build (release, static CRT)
+        shell: pwsh
+        env:
+          TEXTURECRAFT_BUILD_CHANNEL: stable
+          TEXTURECRAFT_REQUIRE_WINRES: "1"
+          TEXTURECRAFT_BUILD_SHA: ${{ github.sha }}
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          $env:CRAFT_I18N_DIR = "$env:GITHUB_WORKSPACE\waraq-i18n"
+          $env:CRAFT_FONTS_DIR = "$env:GITHUB_WORKSPACE\craft-fonts"
+          $env:TEXTURECRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+          cargo build --release --locked -p texturecraft -p texturecraft-cli --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
+      - name: Package portable zip
+        id: pack
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $inPkg = $false; $Version = $null
+          foreach ($line in Get-Content Cargo.toml) {
+            if ($line -match '^\s*\[') { $inPkg = ($line.Trim() -eq '[workspace.package]'); continue }
+            if ($inPkg -and $line -match '^\s*version\s*=\s*"([^"]+)"') { $Version = $Matches[1]; break }
+          }
+          if (-not $Version) { throw 'no workspace version' }
+          $Bin = "target\x86_64-pc-windows-msvc\release"
+          function Get-PeHeader([string] $Path) {
+            $bytes = [System.IO.File]::ReadAllBytes($Path)
+            $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+            return @{ Machine = [BitConverter]::ToUInt16($bytes, $pe + 4); Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C) }
+          }
+          foreach ($check in @(@('texturecraft.exe', 2), @('texturecraft-cli.exe', 3))) {
+            $h = Get-PeHeader (Join-Path $Bin $check[0])
+            if ($h.Machine -ne 0x8664) { throw "$($check[0]) is not x64" }
+            if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
+          }
+          $info = (Get-Item (Join-Path $Bin 'texturecraft.exe')).VersionInfo
+          Write-Output "ProductName: $($info.ProductName)  FileDescription: $($info.FileDescription)"
+          if ($info.ProductName -ne 'TextureWaraq') { throw "unexpected ProductName $($info.ProductName)" }
+          $Name = "TextureWaraq-$Version-windows-x64-portable"
+          $Dir = Join-Path 'dist' $Name
+          New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+          Copy-Item (Join-Path $Bin 'texturecraft.exe') (Join-Path $Dir 'TextureWaraq.exe')
+          Copy-Item (Join-Path $Bin 'texturecraft-cli.exe') $Dir
+          foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md', 'WARAQ-NOTICE.md') { Copy-Item $f $Dir }
+          Copy-Item crates/ui-egui/assets/fonts/OFL-IBMPlexSansArabic.txt $Dir
+          foreach ($f in 'inter', 'biz-ud-pgothic', 'noto-sans-cjk-sc') {
+            $p = "craft-fonts\fonts\$f\OFL.txt"
+            if (Test-Path $p) { Copy-Item $p (Join-Path $Dir "OFL-$f.txt") }
+          }
+          $Zip = "dist\$Name.zip"
+          Compress-Archive -Path $Dir -DestinationPath $Zip
+          & (Join-Path $Dir 'texturecraft-cli.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw 'texturecraft-cli --version failed' }
+          $Sha = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
+          $Size = (Get-Item $Zip).Length
+          Get-ChildItem $Dir | Format-Table Name, Length
+          Write-Output "$Name.zip  $Size bytes  sha256 $Sha"
+          "zip=$Zip" >> $env:GITHUB_OUTPUT
+          "name=$Name" >> $env:GITHUB_OUTPUT
+          "version=$Version" >> $env:GITHUB_OUTPUT
+          "sha=$Sha" >> $env:GITHUB_OUTPUT
+          "size=$Size" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.zip }}
+          if-no-files-found: error
+          retention-days: 30
+
+  # Publishes only when asked, and only when the build AND the tests passed.
+  release:
+    name: GitHub release
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    needs: [build, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.name }}
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.build.outputs.name }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA256: ${{ needs.build.outputs.sha }}
+          SIZE: ${{ needs.build.outputs.size }}
+        run: |
+          set -euo pipefail
+          zip="dist/$NAME.zip"
+          echo "$SHA256  $zip" | sha256sum -c -
+          n=1
+          while gh release view "v$VERSION-waraq.$n" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; do n=$((n + 1)); done
+          tag="v$VERSION-waraq.$n"
+          {
+            echo "TextureWaraq portable build for Windows x64 (TextureCraft $VERSION, rebranded)."
+            echo
+            echo "- File: \`$NAME.zip\` ($SIZE bytes)"
+            echo "- SHA-256: \`$SHA256\`"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Not code-signed."
+            echo
+            echo "TextureWaraq is a modified version of TextureCraft by storytold (https://github.com/storytold/texturecraft), MIT OR Apache-2.0. Changes: name, icons, About and Help links, updater repository, Arabic font, removed ArtCraft community links."
+          } > notes.md
+          gh release create "$tag" "$zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TextureWaraq $tag" --notes-file notes.md

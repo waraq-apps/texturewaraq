@@ -1,4 +1,4 @@
-//! The maps the Output templates tab lists for dragging onto output channels. Maps TextureCraft
+//! The maps the Output templates tab lists for dragging onto output channels. Maps TextureWaraq
 //! has carry its own names; the input maps it does not have yet carry OpenPBR parameter names
 //! (OpenPBR Surface specification, Academy Software Foundation) and are listed greyed.
 
@@ -15,17 +15,17 @@ pub type MapEntry = (&'static str, Option<SourceRef>);
 /// A group of the Input maps pane: its name and entries.
 pub type MapGroup = (&'static str, Vec<MapEntry>);
 
-/// A TextureCraft channel, under its own name
+/// A TextureWaraq channel, under its own name
 fn channel(channel: Channel) -> MapEntry {
     (channel.label(), Some(SourceRef::Channel { channel, component: 0 }))
 }
 
-/// An OpenPBR input TextureCraft has no channel for yet
+/// An OpenPBR input TextureWaraq has no channel for yet
 fn missing(name: &'static str) -> MapEntry {
     (name, None)
 }
 
-/// Input maps in the OpenPBR parameter groups, then TextureCraft's channels outside OpenPBR
+/// Input maps in the OpenPBR parameter groups, then TextureWaraq's channels outside OpenPBR
 pub static INPUT_MAPS: LazyLock<Vec<MapGroup>> = LazyLock::new(|| {
     vec![
         (n_("Base"), vec![channel(Channel::BaseWeight), channel(Channel::BaseColor), channel(Channel::Metallic), channel(Channel::BaseDiffuseRoughness)]),
@@ -85,7 +85,7 @@ pub static INPUT_MAPS: LazyLock<Vec<MapGroup>> = LazyLock::new(|| {
 pub static MESH_MAPS: LazyLock<Vec<MapEntry>> =
     LazyLock::new(|| BakedMap::ALL.iter().map(|&map| (crate::i18n::baked_map_label(map), Some(SourceRef::Baked { map, component: 0 }))).collect());
 
-/// Converted maps: the maps TextureCraft computes from others when it exports.
+/// Converted maps: the maps TextureWaraq computes from others when it exports.
 pub static CONVERTED_MAPS: LazyLock<Vec<MapEntry>> =
     LazyLock::new(|| VirtualMap::ALL.iter().map(|&map| (map.label(), Some(SourceRef::Virtual { map, component: 0 }))).collect());
 

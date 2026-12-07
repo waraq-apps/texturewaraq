@@ -22,7 +22,7 @@ const EXIT_STATUS: &str = "Exit status:\n  0  success\n  1  a command failed\n  
 
 const INPUTS: &str = "An <INPUT> is a .tcraft project, a mesh file (.glb .gltf .fbx .dae .usd .usda .usdc .usdz .abc .obj .ply .stl) or builtin:<id> (material_ball, sphere, cube, rounded_cube, cylinder, torus, plane, crate, udim_plane). See docs/control-protocol.md.";
 
-/// Headless TextureCraft
+/// Headless TextureWaraq
 #[derive(Parser, Debug)]
 #[command(name = "texturecraft-cli", propagate_version = true, arg_required_else_help = true, after_help = EXIT_STATUS)]
 pub(crate) struct Cli {
@@ -70,14 +70,14 @@ pub(crate) enum Command {
     New(NewArgs),
     /// MCP server on stdio: the open window, or a session without one
     ///
-    /// While agents may use TextureCraft (Edit › Settings › AI Agents › Let AI agents use this
-    /// window, or with the suite's AI-MCP flag ArtCraft Launcher › Settings › AI agents), each tool
+    /// While agents may use TextureWaraq (Edit › Settings › AI Agents › Let AI agents use this
+    /// window, or with the suite's AI-MCP flag TextureWaraq › Edit › Settings › AI Agents), each tool
     /// call goes to the open window, found by itself: no port or token to configure.
-    /// Its files are opened and saved only in the agent folders (Documents/ArtCraft/Agents/TextureCraft
+    /// Its files are opened and saved only in the agent folders (Documents/ArtCraft/Agents/TextureWaraq
     /// by default, set in Edit › Settings › AI Agents with the AI-MCP flag; the roots, when given,
     /// replace them). Otherwise, and with --headless, a session without a window, with file access
-    /// only below the roots, which it then needs. While TextureCraft is closed, --when-closed decides
-    /// (with the AI-MCP flag, also Edit › Settings › AI Agents › When TextureCraft Is Closed): open
+    /// only below the roots, which it then needs. While TextureWaraq is closed, --when-closed decides
+    /// (with the AI-MCP flag, also Edit › Settings › AI Agents › When TextureWaraq Is Closed): open
     /// it, work without a window, or report an error. A session that went without a window stays so
     /// until the MCP client restarts it. `--bridge` is deprecated.
     Mcp(McpArgs),
@@ -235,7 +235,7 @@ pub(crate) struct McpArgs {
     /// Work without a window, even while agents may use the open app
     #[arg(long)]
     pub(crate) headless: bool,
-    /// While TextureCraft is closed: open it, work without a window, or report an error
+    /// While TextureWaraq is closed: open it, work without a window, or report an error
     #[arg(long, value_name = "CHOICE", value_parser = when_closed)]
     pub(crate) when_closed: Option<WhenAppClosed>,
     /// Deprecated: bridge to an app started with `texturecraft --control <PORT>`
@@ -346,7 +346,7 @@ pub(crate) enum UsageError {
     #[error("--bridge drives one app started with --control; it takes neither --headless nor --when-closed")]
     WindowFlagsWithBridge,
     #[error(
-        "--when-closed decides what happens while TextureCraft is closed, and this session works without a window (--headless, or agents aren't turned on for TextureCraft)"
+        "--when-closed decides what happens while TextureWaraq is closed, and this session works without a window (--headless, or agents aren't turned on for TextureWaraq)"
     )]
     WhenClosedWithoutWindow,
 }
@@ -436,7 +436,7 @@ impl McpArgs {
 impl Command {
     /// What clap can't check: the files a command would replace, and flags for another mode.
     /// `window` says whether `mcp` can find the open window (a settings folder, and the suite's AI-MCP
-    /// flag or TextureCraft's own consent).
+    /// flag or TextureWaraq's own consent).
     fn check(&self, window: &dyn Fn() -> bool) -> Result<(), (&'static str, UsageError)> {
         match self {
             Command::Run(a) => match (&a.output, a.in_place) {

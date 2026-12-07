@@ -1,4 +1,4 @@
-//! How much GPU memory TextureCraft's cached GPU inputs may hold, and how a lack of it is told apart.
+//! How much GPU memory TextureWaraq's cached GPU inputs may hold, and how a lack of it is told apart.
 //!
 //! The operating system's budget applies where wgpu reads it (Vulkan with `VK_EXT_memory_budget`,
 //! D3D12): wgpu refuses an allocation past [`OS_BUDGET_PERCENT`] of it with an out-of-memory error,

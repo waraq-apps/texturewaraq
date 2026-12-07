@@ -15,7 +15,7 @@ use crate::widgets::{color_swatch, combo, section, slider};
 pub(crate) const SECTIONS: [PageSection; 2] =
     [PageSection { icon: ic::GLOBE_HEMISPHERE_WEST, title: "Shader parameters" }, PageSection { icon: ic::DIAMOND, title: "Displacement & tessellation" }];
 
-/// The shader TextureCraft draws with, the one its shader button names
+/// The shader TextureWaraq draws with, the one its shader button names
 pub const CURRENT_SHADER: &str = "open-pbr";
 
 /// The shader choice lists these, as the reference's list shows them; the names it cuts short stay cut short
@@ -54,7 +54,7 @@ const SCATTER_SWATCH_WIDTH: f32 = 44.0;
 /// Index of refraction slider range: air to well past diamond (2.42)
 const INDEX_OF_REFRACTION_RANGE: std::ops::RangeInclusive<f32> = MIN_INDEX_OF_REFRACTION..=MAX_INDEX_OF_REFRACTION;
 
-/// Values the reference's panel shows for controls TextureCraft lacks
+/// Values the reference's panel shows for controls TextureWaraq lacks
 const SCATTER_ANISOTROPY_SHOWN: f32 = 0.1;
 const SUBDIVISION_COUNT_SHOWN: f32 = 1.0;
 
@@ -190,9 +190,9 @@ fn shader_parameters(ui: &mut Ui, display: &mut DisplaySettings, ior_specular: &
     });
 }
 
-/// TextureCraft's two material models, with what each reads and how it lights
+/// TextureWaraq's two material models, with what each reads and how it lights
 fn shader_model(ui: &mut Ui, display: &mut DisplaySettings) {
-    let model_name = |spec_gloss: bool| if spec_gloss { tr("TextureCraft PBR - Specular Glossiness") } else { tr("TextureCraft PBR - Metallic Roughness") };
+    let model_name = |spec_gloss: bool| if spec_gloss { tr("TextureWaraq PBR - Specular Glossiness") } else { tr("TextureWaraq PBR - Metallic Roughness") };
     let channels = if display.spec_gloss {
         tr("Base color is the diffuse color, Specular the F0 color and Glossiness 1 - roughness (add these channels in the texture set settings).")
     } else {
@@ -226,7 +226,7 @@ fn displacement(ui: &mut Ui, display: &mut DisplaySettings) {
         .on_hover_text(tr("Offsets the textures by the height channel, at the height to normal strength"));
 
     section(ui, "shader_displacement", tr("Displacement"), true, |ui| {
-        // The height channel is the only source TextureCraft displaces by
+        // The height channel is the only source TextureWaraq displaces by
         combo(ui, tr("Source Channel"), tr("Height"), |ui| {
             let _ = ui.selectable_label(true, tr("Height"));
         });

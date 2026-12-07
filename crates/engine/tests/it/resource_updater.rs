@@ -120,7 +120,7 @@ fn outdated_resources_come_first_then_missing_up_to_date_unlinked_and_materials(
     execute(&mut s, "display.set", &json!({"environment": environment})).unwrap();
     execute(&mut s, "tool.brush", &json!({"alpha": {"image": "d_changed.png"}})).unwrap();
 
-    // A linked MaterialCraft material keeps its package as a resource without a file
+    // A linked MaterialWaraq material keeps its package as a resource without a file
     s.doc.resources.insert("a_brick.mcmat".to_string(), Arc::new(b"package".to_vec()));
     let layer = execute(&mut s, "layer.add.fill", &Value::Null).unwrap()["layer"].as_u64().unwrap();
     let link = serde_json::from_value(json!({"name": "Brick", "package": "a_brick.mcmat", "graph": "Brick", "params": [], "size": 4})).unwrap();

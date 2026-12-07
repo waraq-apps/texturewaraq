@@ -25,7 +25,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Add smart material from file",
             [],
             None,
-            "{path: .tcmat smart material, .mcmat MaterialCraft material or .mcraft package, above?: layer id, inside?: bool, below?: layer id, top?: true, index?: n} — above the selection by default, or placed like material.apply",
+            "{path: .tcmat smart material, .mcmat MaterialWaraq material or .mcraft package, above?: layer id, inside?: bool, below?: layer id, top?: true, index?: n} — above the selection by default, or placed like material.apply",
             always,
             load
         ),
@@ -36,7 +36,7 @@ fn fe(e: texturecraft_formats::FormatError) -> EngineError {
     EngineError::Other(e.to_string())
 }
 
-/// The package and cooked maps of the MaterialCraft material linked to `fill`, if any
+/// The package and cooked maps of the MaterialWaraq material linked to `fill`, if any
 fn link_images(fill: &Fill, out: &mut Vec<String>) {
     if let Some(link) = &fill.link {
         out.push(link.package.clone());
@@ -134,7 +134,7 @@ impl Session {
         self.add_smart_material_bytes_at(bytes, Place::Selection)
     }
 
-    /// [`Session::add_smart_material_bytes`] at `place` (shelf drag and drop). MaterialCraft
+    /// [`Session::add_smart_material_bytes`] at `place` (shelf drag and drop). MaterialWaraq
     /// portable materials and packages become linked fill layers.
     pub fn add_smart_material_bytes_at(&mut self, bytes: &[u8], place: Place) -> Result<LayerId> {
         if texturecraft_formats::mcmat::is_mcmat(bytes) || texturecraft_formats::mcmat::is_mcraft(bytes) {

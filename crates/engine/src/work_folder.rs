@@ -1,4 +1,4 @@
-//! Where large temporary files go (cooked material maps, packages handed to MaterialCraft): the
+//! Where large temporary files go (cooked material maps, packages handed to MaterialWaraq): the
 //! app's cache folder once the app names it, the system's temporary folder until then
 
 use std::path::PathBuf;

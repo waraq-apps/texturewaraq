@@ -118,7 +118,7 @@ fn the_wireframe_opacity_slider_starts_at_40_and_the_color_is_greyed() {
     assert_eq!(harness.state().ui.wireframe_opacity, 40.0);
     assert!(harness.query_by_label("Wireframe opacity").is_some() && harness.query_by_label("Wireframe color").is_some());
 
-    // A function TextureCraft lacks says so on hover
+    // A function TextureWaraq lacks says so on hover
     let color = harness.get_by_label("Wireframe color").rect();
     harness.hover_at(color.center());
     harness.run_steps(8);

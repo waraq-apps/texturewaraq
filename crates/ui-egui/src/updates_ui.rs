@@ -34,7 +34,7 @@ impl TextureCraftApp {
 /// build the Launcher owns updates, so it says so instead of checking.
 pub(crate) fn request_check(app: &mut TextureCraftApp, ctx: &egui::Context) {
     if !crate::os_window::stable_services_allowed() {
-        app.toast(crate::i18n::tr("TextureCraft Nightly is updated by ArtCraft Launcher."), false);
+        app.toast(crate::i18n::tr("TextureWaraq Nightly is updated by Waraq Hub."), false);
         return;
     }
 
@@ -173,8 +173,8 @@ mod tests {
         let release = Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
-            name: "TextureCraft 99.0.0".into(),
-            html_url: "https://github.com/storytold/texturecraft/releases/tag/v99.0.0".into(),
+            name: "TextureWaraq 99.0.0".into(),
+            html_url: "https://github.com/waraq-apps/texturewaraq/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
         h.state_mut().updates_rt.updater.offer(release);
@@ -376,6 +376,6 @@ mod tests {
         assert_eq!(picked(Os::Linux, Arch::X64, PackageKind::AppImage).as_deref(), Some(names[3]));
         assert_eq!(picked(Os::Linux, Arch::X64, PackageKind::TarGz).as_deref(), Some(names[4]));
         assert_eq!(crate::UPDATE_APP.bundle_id(), "ai.storyteller.texturecraft");
-        assert_eq!(crate::UPDATE_APP.repo, "storytold/texturecraft");
+        assert_eq!(crate::UPDATE_APP.repo, "waraq-apps/texturewaraq");
     }
 }

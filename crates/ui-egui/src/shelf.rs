@@ -486,7 +486,7 @@ fn library(app: &mut TextureCraftApp, ui: &mut Ui, filter: &str, masks: bool) {
     for path in paths {
         let label = saved_material_name(path);
 
-        // MaterialCraft materials (sent from MaterialCraft) show a graph
+        // MaterialWaraq materials (sent from MaterialWaraq) show a graph
         let glyph = if masks {
             ic::CIRCLE_HALF
         } else if path.extension().is_some_and(|extension| extension == MCMAT_EXT) {

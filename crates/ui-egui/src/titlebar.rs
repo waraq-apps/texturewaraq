@@ -160,6 +160,29 @@ pub fn show(app: &mut TextureCraftApp, ui: &mut Ui) {
     }
 }
 
+/// The app icon at 64 points, at the top of the About window.
+pub(crate) fn about_icon(ui: &mut Ui) {
+    let id = Id::unique("about_icon");
+    let texture = match ui.data(|d| d.get_temp::<Option<egui::TextureHandle>>(id)) {
+        Some(t) => t,
+        None => {
+            let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.texturecraft.png");
+            let t = craft_image_codecs::decode(png).ok().map(|img| {
+                let size = [img.width() as usize, img.height() as usize];
+                let rgba = img.to_rgba8();
+                ui.ctx().load_texture("about_icon", egui::ColorImage::from_rgba_unmultiplied(size, &rgba), egui::TextureOptions::LINEAR)
+            });
+            ui.data_mut(|d| d.insert_temp(id, t.clone()));
+            t
+        }
+    };
+    if let Some(t) = texture {
+        let (rect, _) = ui.allocate_exact_size(vec2(64.0, 64.0), egui::Sense::hover());
+        let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+        ui.painter().image(t.id(), rect, uv, Color32::WHITE);
+    }
+}
+
 /// The app icon at the cursor, [`ICON`] points square, centred on the row and on whole pixels.
 fn paint_icon(ui: &mut Ui) {
     let ppp = ui.ctx().pixels_per_point();

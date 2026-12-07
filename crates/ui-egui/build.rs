@@ -15,7 +15,7 @@ use skrifa::{FontRef, GlyphId, MetadataProvider, Tag};
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-/// The UI faces TextureCraft embeds (family, style) per manifest: desktop, then web (the web build
+/// The UI faces TextureWaraq embeds (family, style) per manifest: desktop, then web (the web build
 /// has a download budget: of the CJK faces only the Japanese one, cut to the catalogs' characters
 /// by [`cut_to_catalogs`]).
 const MANIFESTS: &[(&str, Faces, Faces)] = &[

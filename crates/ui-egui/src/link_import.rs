@@ -33,7 +33,7 @@ impl Drop for LinkImport {
 impl TextureCraftApp {
     pub(super) fn start_link_import(&mut self, path: &str, params: &Value) -> Option<Value> {
         if !self.link_imports.is_empty() || !self.link_cooks.is_empty() {
-            self.toast("Another MaterialCraft cook is still running", true);
+            self.toast("Another MaterialWaraq cook is still running", true);
             return None;
         }
 
@@ -67,7 +67,7 @@ impl TextureCraftApp {
             Ok((source.package, source.source_ext, cooked))
         });
         self.link_imports.push(LinkImport { project: self.session.project_id, mesh: self.session.mesh_id, canceled, set, size, place, result: rx });
-        self.toast("Cooking MaterialCraft material", false);
+        self.toast("Cooking MaterialWaraq material", false);
         Some(json!({"pending":true}))
     }
 

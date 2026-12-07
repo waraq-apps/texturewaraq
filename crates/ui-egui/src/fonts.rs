@@ -86,7 +86,7 @@ pub(crate) fn egui_default_definitions() -> egui::FontDefinitions {
     {
         texturecraft_engine::text_cmds::provide_built_in_fonts(engine_fonts);
         let mut fonts = craft_ui::fonts::deflated_default_definitions();
-        // craft-ui's Inter: TextureCraft adds its own (`theme::font_definitions`) and its own semibold family.
+        // craft-ui's Inter: TextureWaraq adds its own (`theme::font_definitions`) and its own semibold family.
         for name in ["Inter-Regular", "Inter-SemiBold"] {
             fonts.font_data.remove(name);
         }
@@ -280,6 +280,11 @@ impl UiFonts {
 
 /// The first available font for `script`: craft-fonts' (embedded), then the system's.
 fn load(script: Script) -> Option<FontData> {
+    // Waraq Font Rule: Arabic is IBM Plex Sans Arabic (SIL OFL 1.1, assets/fonts).
+    if script == Script::Arabic {
+        return Some(aligned(FontData::from_static(include_bytes!("../assets/fonts/IBMPlexSansArabic-400.ttf"))));
+    }
+
     if let Some(f) = CRAFT_FONTS.iter().find(|f| f.scripts.contains(&script.iso()) && f.style == "Regular" && !f.is_empty()) {
         return Some(aligned(f.font_data()));
     }

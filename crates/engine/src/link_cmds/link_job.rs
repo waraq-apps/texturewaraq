@@ -23,7 +23,7 @@ pub struct LinkJob {
     pub graph: Option<String>,
     /// Pixels across: the layer's picked resolution (default: the texture set's)
     pub size: u32,
-    /// Every parameter's value, by id, in MaterialCraft's typed form.
+    /// Every parameter's value, by id, in MaterialWaraq's typed form.
     pub values: Map<String, Value>,
     /// Graph inputs matched to mesh maps and encoded one at a time in the worker.
     pub input_identifiers: Vec<String>,
@@ -74,7 +74,7 @@ pub(super) fn read_bounded(path: &Path, limit: u64) -> Result<Vec<u8>> {
 #[cfg(not(target_arch = "wasm32"))]
 const CANCEL_POLL_INTERVAL: std::time::Duration = std::time::Duration::from_millis(20);
 
-/// Longest one MaterialCraft cook may run: a cook takes about a second at 2K, so a cook still
+/// Longest one MaterialWaraq cook may run: a cook takes about a second at 2K, so a cook still
 /// running after this has hung. It is then stopped, its process ended and reaped, and its work
 /// folder removed, and the cook fails with an error that says so.
 #[cfg(not(target_arch = "wasm32"))]
@@ -86,7 +86,7 @@ static RUNNING_COOKS: (std::sync::Mutex<usize>, std::sync::Condvar) = (std::sync
 #[cfg(not(target_arch = "wasm32"))]
 static APP_CLOSING: AtomicBool = AtomicBool::new(false);
 
-/// Stop every MaterialCraft cook, now and later, and return once their processes are ended and
+/// Stop every MaterialWaraq cook, now and later, and return once their processes are ended and
 /// reaped: for the app to call as it closes, so no cook outlives it.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn stop_running_cooks() {
@@ -105,7 +105,7 @@ use running_cook::RunningCook;
 
 /// The error of a cook stopped by its caller or by the app closing
 #[cfg(not(target_arch = "wasm32"))]
-const COOK_CANCELED: &str = "MaterialCraft cook canceled";
+const COOK_CANCELED: &str = "MaterialWaraq cook canceled";
 
 /// Whether the cook's caller canceled it or the app is closing
 #[cfg(not(target_arch = "wasm32"))]
@@ -121,7 +121,7 @@ fn stop_reason(canceled: &AtomicBool, started: std::time::Instant, deadline: std
     if cook_canceled(canceled) {
         Some(COOK_CANCELED.into())
     } else if started.elapsed() >= deadline {
-        Some(format!("MaterialCraft cook did not finish within {deadline:?}, so it was stopped"))
+        Some(format!("MaterialWaraq cook did not finish within {deadline:?}, so it was stopped"))
     } else {
         None
     }
@@ -146,7 +146,7 @@ fn invoke(command: std::process::Command, dir: &Path, budget: LinkMemoryBudget, 
     if !success {
         let diagnostic = read_bounded(&stderr, MAX_DIAGNOSTIC_BYTES.min(budget.remaining()))?;
         return Err(io(format!(
-            "MaterialCraft cook failed ({status}, {child_allowance} bytes of RAM available within the configured cap): {}",
+            "MaterialWaraq cook failed ({status}, {child_allowance} bytes of RAM available within the configured cap): {}",
             String::from_utf8_lossy(&diagnostic).trim()
         )));
     }
@@ -173,7 +173,7 @@ fn run_bounded(
         .stdout(std::fs::File::create(stdout).map_err(io)?)
         .stderr(std::fs::File::create(stderr).map_err(io)?)
         .spawn()
-        .map_err(|error| io(format!("could not start the MaterialCraft cook: {error}. Install MaterialCraft next to TextureCraft or in a sibling MaterialCraft folder, or set MATERIALCRAFT_CLI")))?;
+        .map_err(|error| io(format!("could not start the MaterialWaraq cook: {error}. Install MaterialWaraq next to TextureWaraq or in a sibling MaterialWaraq folder, or set MATERIALCRAFT_CLI")))?;
 
     loop {
         if let Some(reason) = stop_reason(canceled, started, deadline) {
@@ -209,7 +209,7 @@ fn bounded_cook_command(command: &std::process::Command, remaining_bytes: u64) -
     #[cfg(target_os = "freebsd")]
     const SHELL: &str = "/bin/sh";
 
-    // The shell applies the process limit before replacing itself with MaterialCraft
+    // The shell applies the process limit before replacing itself with MaterialWaraq
     let mut limited = quiet(Path::new(SHELL));
     limited
         .env_remove("BASH_ENV")
@@ -223,7 +223,7 @@ fn bounded_cook_command(command: &std::process::Command, remaining_bytes: u64) -
 
 #[cfg(not(any(target_arch = "wasm32", target_os = "linux", target_os = "macos", target_os = "freebsd", windows)))]
 fn bounded_cook_command(_: &std::process::Command, remaining_bytes: u64) -> Result<std::process::Command> {
-    Err(io(format!("This platform cannot enforce the configured MaterialCraft RAM allowance ({remaining_bytes} bytes remaining)")))
+    Err(io(format!("This platform cannot enforce the configured MaterialWaraq RAM allowance ({remaining_bytes} bytes remaining)")))
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -321,7 +321,7 @@ impl LinkJob {
 
             let path = Path::new(&map.file);
             if path.file_name().and_then(|p| p.to_str()) != Some(&map.file) || map.file.contains(['\\', ':']) {
-                return Err(io("invalid map filename in MaterialCraft's export report"));
+                return Err(io("invalid map filename in MaterialWaraq's export report"));
             }
 
             let [width, height] = map.size;
@@ -342,7 +342,7 @@ impl LinkJob {
         }
 
         if maps.is_empty() {
-            return Err(io("MaterialCraft returned no paintable map usages"));
+            return Err(io("MaterialWaraq returned no paintable map usages"));
         }
 
         Ok(CookedMaterial::new(reply.material, maps, size).with_reservation(reservation))

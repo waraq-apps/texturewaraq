@@ -36,7 +36,7 @@ pub fn obj_with_mtl(mesh: &Mesh, name: &str, stem: &str, textures: &[Vec<Exporte
     let stem = if clean == stem { clean } else { format!("{clean}_{:08x}", name_hash(stem)) };
     let scene = to_craft_scene(mesh, &token(name), mesh.materials.iter().map(|m| craft_mesh::Material::plain(token(m), [1.0; 4])).collect(), Vec::new());
     let (maps, mut files) = usd::material_maps(mesh, &stem, textures);
-    let mut mtl = format!("# {}, exported by TextureCraft\n", token(name));
+    let mut mtl = format!("# {}, exported by TextureWaraq\n", token(name));
     for (material, maps) in craft_mesh::obj::material_names(&scene).iter().zip(&maps) {
         let _ = writeln!(mtl, "\nnewmtl {material}\nKd 1 1 1");
         for (slot, file) in maps {

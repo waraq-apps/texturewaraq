@@ -431,13 +431,13 @@ impl TexturecraftMcp {
     fn no_window(&self, method: &str) -> String {
         match &*self.backend {
             Backend::Live(_) => format!(
-                "`{method}` needs the open TextureCraft window, and this MCP session works without one: the ArtCraft Launcher's AI agents \
-                 switch doesn't let agents use TextureCraft, or TextureCraft was closed and Edit › Settings › AI Agents › When TextureCraft \
+                "`{method}` needs the open TextureWaraq window, and this MCP session works without one: the AI agents \
+                 switch doesn't let agents use TextureWaraq, or TextureWaraq was closed and Edit › Settings › AI Agents › When TextureWaraq \
                  Is Closed is set to work without a window (or `--when-closed headless`). The session stays without a window; start a new \
-                 MCP session once TextureCraft is open (headless renders: viewport_render)"
+                 MCP session once TextureWaraq is open (headless renders: viewport_render)"
             ),
             _ => format!(
-                "`{method}` needs the open TextureCraft window: turn on ArtCraft Launcher › Settings › AI agents for TextureCraft and run plain \
+                "`{method}` needs the open TextureWaraq window: turn on TextureWaraq › Edit › Settings › AI Agents for TextureWaraq and run plain \
                  `texturecraft-cli mcp` (without --headless; headless renders: viewport_render)"
             ),
         }
@@ -636,10 +636,10 @@ impl TexturecraftMcp {
         to_result(self.bridge_only("ui.menu.invoke", params(&p)).await)
     }
 
-    #[tool(description = "Where TextureCraft opens and saves files for agents. Put files TextureCraft should open in read_folder (or \
+    #[tool(description = "Where TextureWaraq opens and saves files for agents. Put files TextureWaraq should open in read_folder (or \
         a folder below it) and find what it saves in write_folder; the file tools take forward-slash paths relative to them. Both are \
-        usually TextureCraft's agent folder in Documents/ArtCraft/Agents; the person may have set others in Edit > Settings > AI Agents. \
-        null means there is no such folder now. `confined` says that TextureCraft refuses paths outside them.")]
+        usually TextureWaraq's agent folder in Documents/ArtCraft/Agents; the person may have set others in Edit > Settings > AI Agents. \
+        null means there is no such folder now. `confined` says that TextureWaraq refuses paths outside them.")]
     async fn agent_folders(&self) -> Result<CallToolResult, McpError> {
         to_result(self.folders().await)
     }
@@ -648,11 +648,11 @@ impl TexturecraftMcp {
 #[tool_handler(
     router = self.tool_router,
     name = "texturecraft",
-    instructions = "TextureCraft 3D texture painter. Every edit is an engine command: `command_list` shows ids and params, \
+    instructions = "TextureWaraq 3D texture painter. Every edit is an engine command: `command_list` shows ids and params, \
         `command_run`/`command_batch` run them. Start with `project_new` (built-in mesh) or `project_open`/`mesh_import` (files \
         relative to the workspace root), check your work with `session_inspect` and `viewport_render`, paint with `paint_stroke`, \
         bake with `bake` (high polys and the cage: `bake_mesh_add`), then `project_save` (.tcraft), `textures_export` and \
-        `mesh_export`. Undo: command_run edit.undo. `agent_folders` tells where to put files for TextureCraft and where it saves; \
+        `mesh_export`. Undo: command_run edit.undo. `agent_folders` tells where to put files for TextureWaraq and where it saves; \
         with the open app the `ui_*` and `viewport_screenshot` tools show its window."
 )]
 impl ServerHandler for TexturecraftMcp {}

@@ -2239,7 +2239,7 @@ fn fill_properties(app: &mut TextureCraftApp, ui: &mut Ui, layer: &Layer) {
     });
 }
 
-/// Writes the material's package to a temporary file and opens it in MaterialCraft
+/// Writes the material's package to a temporary file and opens it in MaterialWaraq
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn open_link_in_materialcraft(app: &mut TextureCraftApp, layer: LayerId, link: &texturecraft_engine::core::MaterialLink) {
     let ext = texturecraft_engine::link_cmds::source_extension(&link.package);
@@ -2250,7 +2250,7 @@ pub(crate) fn open_link_in_materialcraft(app: &mut TextureCraftApp, layer: Layer
         .and_then(|package| texturecraft_engine::link_cmds::stage_handoff_package(&file_name, package.as_slice()))
         .and_then(|path| texturecraft_engine::link_cmds::open_in_materialcraft(&path));
     match opened {
-        Ok(()) => app.toast(tr("Opened in MaterialCraft: use File > Send to TextureCraft there to bring your changes back"), false),
+        Ok(()) => app.toast(tr("Opened in MaterialWaraq: use File > Send to TextureWaraq there to bring your changes back"), false),
         Err(e) => app.toast(e.to_string(), true),
     }
 }

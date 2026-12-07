@@ -1,4 +1,4 @@
-//! Validate a procedural MCMAT and encode caller-supplied mesh maps for MaterialCraft.
+//! Validate a procedural MCMAT and encode caller-supplied mesh maps for MaterialWaraq.
 use crate::{FormatError, Result};
 use std::io::Write;
 
@@ -8,7 +8,7 @@ use version_marker::VersionMarker;
 pub const MCMAT_EXT: &str = "mcmat";
 pub const MCRAFT_EXT: &str = "mcraft";
 
-/// Diagnose old versions before starting the CLI. The shared reader in MaterialCraft
+/// Diagnose old versions before starting the CLI. The shared reader in MaterialWaraq
 /// validates and extracts the full archive.
 pub fn validate_mcmat_version(bytes: &[u8], manifest_budget_bytes: u64) -> Result<()> {
     let limits = craft_mcmat::Limits::default();
@@ -33,7 +33,7 @@ pub fn validate_mcmat_version(bytes: &[u8], manifest_budget_bytes: u64) -> Resul
 }
 
 fn mcmat_invalid(error: impl std::fmt::Display) -> FormatError {
-    FormatError::Malformed { kind: "MaterialCraft material", msg: error.to_string() }
+    FormatError::Malformed { kind: "MaterialWaraq material", msg: error.to_string() }
 }
 
 fn mcmat_archive_error(error: craft_zip::Error) -> FormatError {

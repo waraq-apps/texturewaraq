@@ -390,19 +390,22 @@ fn about(app: &mut TextureCraftApp, ctx: &egui::Context) {
     let mut open = app.ui.windows.about;
     let name = crate::os_window::name();
     // A Nightly window names its channel in the title too; the stable title keeps its translations.
-    let title = if name == "TextureCraft" { tr("About TextureCraft").to_owned() } else { trf("About {app}", &[("app", &name)]) };
+    let title = if name == "TextureWaraq" { tr("About TextureWaraq").to_owned() } else { trf("About {app}", &[("app", &name)]) };
     dialog(ctx, "about", &title, &mut open).show(ctx, |ui| {
         ui.vertical_centered(|ui| {
+            crate::titlebar::about_icon(ui);
             ui.label(RichText::new(name).size(22.0).strong().color(tk.text_strong));
             ui.label(trf("Version {version}", &[("version", &crate::os_window::display_version())]));
             ui.add_space(6.0);
             ui.label(tr("3D texture painting: layers, masks, smart materials, mesh map baking and export."));
             ui.label(tr("Free and open source (MIT OR Apache-2.0), written in Rust."));
             ui.add_space(6.0);
-            ui.hyperlink_to(tr("Join the ArtCraft community on Discord"), "https://discord.gg/artcraft");
-            ui.hyperlink_to("getartcraft.com/apps/texturecraft", "https://getartcraft.com/apps/texturecraft");
+            ui.hyperlink_to("waraqapps.com", "https://waraqapps.com");
             ui.add_space(6.0);
-            ui.label(RichText::new(tr("Made by the ArtCraft team and community.")).color(tk.text_dim));
+            ui.label(RichText::new(tr("More Waraq apps")).strong().color(tk.text_strong));
+            ui.label(crate::waraq::apps_line());
+            ui.add_space(6.0);
+            ui.label(RichText::new(tr("TextureWaraq is a modified version of TextureCraft by storytold (MIT OR Apache-2.0).")).color(tk.text_dim));
         });
     });
     app.ui.windows.about = open;
@@ -413,7 +416,7 @@ pub(crate) fn log_text(entries: &[texturecraft_engine::LogEntry]) -> String {
     use std::fmt::Write as _;
 
     const UTC_FORMAT: &str = "%Y-%m-%dT%H:%M:%S%.6fZ";
-    let mut text = String::from("TextureCraft log, exported ");
+    let mut text = String::from("TextureWaraq log, exported ");
     let _ = chrono::Utc::now().naive_utc().format(UTC_FORMAT).write_to(&mut text);
     text.push('\n');
 
@@ -463,7 +466,7 @@ pub(crate) fn export_log(app: &mut TextureCraftApp) {
     };
     let backend = app.render_state.as_ref().map(|state| format!("{:?}", state.adapter.get_info().backend)).unwrap_or_else(|| "CPU".into());
     let name =
-        format!("Log_TextureCraft_{}_{}_{}_{}.txt", env!("CARGO_PKG_VERSION"), chrono::Utc::now().format("%Y-%m-%d_%H-%M-%S"), std::env::consts::OS, backend);
+        format!("Log_TextureWaraq_{}_{}_{}_{}.txt", env!("CARGO_PKG_VERSION"), chrono::Utc::now().format("%Y-%m-%d_%H-%M-%S"), std::env::consts::OS, backend);
     #[cfg(not(target_arch = "wasm32"))]
     app.ask_file(FileDialog::save().filter(tr("Text file"), &["txt"]).file_name(&name), Bound::App, move |app, paths| {
         let Some(path) = paths.first() else { return };
@@ -623,12 +626,12 @@ pub(crate) fn import_materialx(app: &mut TextureCraftApp, path: &str) -> bool {
 pub fn file_action(app: &mut TextureCraftApp, _ctx: &egui::Context, id: &str) -> bool {
     match id {
         "file.open" => {
-            let dialog = FileDialog::open().filter(tr("TextureCraft project or mesh"), crate::web_files::OPEN_EXTS);
+            let dialog = FileDialog::open().filter(tr("TextureWaraq project or mesh"), crate::web_files::OPEN_EXTS);
             app.ask_file(dialog, Bound::App, open_picked);
             true
         }
         "project.sample" => {
-            let dialog = FileDialog::open().title(tr("Open Sample Project")).filter(tr("TextureCraft project"), &[texturecraft_engine::core::PROJECT_EXT]);
+            let dialog = FileDialog::open().title(tr("Open Sample Project")).filter(tr("TextureWaraq project"), &[texturecraft_engine::core::PROJECT_EXT]);
             let dialog = match crate::sample_project::install(&app.samples_folder) {
                 Ok(()) => dialog.directory(app.samples_folder.clone()),
                 Err(error) => {
@@ -732,7 +735,7 @@ fn open_picked(app: &mut TextureCraftApp, paths: Vec<std::path::PathBuf>) {
 #[track_caller]
 fn ask_save_project(app: &mut TextureCraftApp, cmd: &'static str) {
     let name = crate::web_files::project_file_name(app);
-    let dialog = FileDialog::save().filter(tr("TextureCraft project"), &[texturecraft_engine::core::PROJECT_EXT]).file_name(name);
+    let dialog = FileDialog::save().filter(tr("TextureWaraq project"), &[texturecraft_engine::core::PROJECT_EXT]).file_name(name);
 
     // Saving a copy cannot satisfy the unsaved-changes prompt
     let for_prompt = app.saving_for_prompt && cmd == "file.saveAs";

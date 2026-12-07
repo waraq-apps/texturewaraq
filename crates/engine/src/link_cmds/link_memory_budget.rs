@@ -25,7 +25,7 @@ impl LinkMemoryBudget {
         let required_bytes = u128::from(self.retained_bytes) + u128::from(additional_bytes);
         if required_bytes > u128::from(self.cap_bytes) {
             return Err(EngineError::Other(format!(
-                "MaterialCraft cook requires an estimated {required_bytes} bytes of RAM, exceeding the configured cap of {} bytes",
+                "MaterialWaraq cook requires an estimated {required_bytes} bytes of RAM, exceeding the configured cap of {} bytes",
                 self.cap_bytes
             )));
         }
@@ -62,7 +62,7 @@ impl LinkMemoryBudget {
 
         if temporary_bytes > available_bytes {
             return Err(EngineError::Other(format!(
-                "MaterialCraft cook requires an estimated {temporary_bytes} additional bytes of RAM, with {available_bytes} bytes currently available and a configured cap of {} bytes",
+                "MaterialWaraq cook requires an estimated {temporary_bytes} additional bytes of RAM, with {available_bytes} bytes currently available and a configured cap of {} bytes",
                 self.cap_bytes
             )));
         }

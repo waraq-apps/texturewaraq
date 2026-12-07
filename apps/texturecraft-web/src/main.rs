@@ -1,4 +1,4 @@
-//! TextureCraft in the browser.
+//! TextureWaraq in the browser.
 //!
 //! Runs the same `TextureCraftApp` as the desktop app through eframe's web
 //! runner (wgpu: WebGPU where available, WebGL2 otherwise). Build with `trunk build --release`

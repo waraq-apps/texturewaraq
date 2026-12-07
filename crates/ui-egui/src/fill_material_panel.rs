@@ -108,7 +108,7 @@ pub(crate) fn material_section(app: &mut TextureCraftApp, sheet: &mut PropertySh
                 }
             }
             #[cfg(not(target_arch = "wasm32"))]
-            if sheet.button(ic::ARROW_SQUARE_OUT, tr("Open in MaterialCraft")).clicked() {
+            if sheet.button(ic::ARROW_SQUARE_OUT, tr("Open in MaterialWaraq")).clicked() {
                 crate::dock::open_link_in_materialcraft(app, layer, link);
             }
         }
@@ -121,7 +121,7 @@ pub(crate) fn material_section(app: &mut TextureCraftApp, sheet: &mut PropertySh
     }
 }
 
-/// Whether a linked material's settings can change here: a change cooks it again, which needs the MaterialCraft CLI the browser has not got (it shows them as they were cooked)
+/// Whether a linked material's settings can change here: a change cooks it again, which needs the MaterialWaraq CLI the browser has not got (it shows them as they were cooked)
 const LINK_EDITABLE: bool = cfg!(not(target_arch = "wasm32"));
 
 /// What the orb shows instead of the whole material, following the Layers panel's channel list: the channel picked there alone (None: the whole material)
@@ -513,7 +513,7 @@ pub(crate) fn band_size(resolution: OutputResolution, texture_set: u32) -> CookR
     }
 }
 
-/// The Material side: the fill's whole material in one card (the row lists its presets), its inputs, then opening it in MaterialCraft
+/// The Material side: the fill's whole material in one card (the row lists its presets), its inputs, then opening it in MaterialWaraq
 fn material_card(app: &mut TextureCraftApp, sheet: &mut PropertySheet<'_>, link: &MaterialLink, layer: LayerId, look: &OrbMaterial, salt: FillKey) {
     let tokens = Tokens::get(sheet.ui.ctx());
     let base = json!({"layer": layer.0, "cook": false});

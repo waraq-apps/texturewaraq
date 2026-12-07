@@ -207,7 +207,7 @@ fn popup(app: &mut TextureCraftApp, ui: &mut Ui) {
                 sheet.unavailable_toggle(tr(SKIP_MISMATCH));
                 sheet.beside_info(
                     INFO_COLUMN,
-                    tr("For assets with parameters: an update whose parameters were renamed or removed would change your texturing, so it is skipped. TextureCraft doesn't update assets with parameters from their files yet, so there is nothing to skip."),
+                    tr("For assets with parameters: an update whose parameters were renamed or removed would change your texturing, so it is skipped. TextureWaraq doesn't update assets with parameters from their files yet, so there is nothing to skip."),
                 );
 
                 sheet.section(tr("Manual"), false);

@@ -23,7 +23,7 @@ impl RamReservation {
                 *active = Some(RamOperation::Cook);
                 return Ok(Self(RamOperation::Cook));
             }
-            Some(RamOperation::Cook) => "another MaterialCraft cook is still running",
+            Some(RamOperation::Cook) => "another MaterialWaraq cook is still running",
             Some(RamOperation::Save) => "a project save is using the RAM allowance; retry the cook after saving",
         };
 
@@ -38,7 +38,7 @@ impl RamReservation {
         }
 
         if active.is_some() {
-            return Err(FormatError::Invalid("a MaterialCraft cook is using the RAM allowance; retry saving when it finishes".into()));
+            return Err(FormatError::Invalid("a MaterialWaraq cook is using the RAM allowance; retry saving when it finishes".into()));
         }
 
         *active = Some(RamOperation::Save);

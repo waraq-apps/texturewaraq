@@ -1,12 +1,12 @@
-//! Agents in the open window. While agents may use TextureCraft (with the suite's `AI-MCP` flag the
+//! Agents in the open window. While agents may use TextureWaraq (with the suite's `AI-MCP` flag the
 //! ArtCraft Launcher's switch, Settings › AI agents; without it Edit › Settings › AI Agents › *Let AI
 //! agents use this window*, [`texturecraft_automation::agents::read_connect_agents`]), the window serves its control channel on loopback for them, with a token kept in
 //! its settings folder, and publishes where in `agent-connection.json` beside it; `texturecraft-cli
 //! mcp` reads that file on every tool call. When the switch turns off, the server stops and the file
 //! goes, without a restart. The link, the switch and the Agents page are the framework's
-//! (`craft_automation::agents`, `craft_automation::ui::agents`); TextureCraft runs the requests
+//! (`craft_automation::agents`, `craft_automation::ui::agents`); TextureWaraq runs the requests
 //! through its own control methods ([`crate::control`]) and holds them to the agent folders: the
-//! folders set in Edit › Settings › AI Agents, or `Documents/ArtCraft/Agents/TextureCraft` for an
+//! folders set in Edit › Settings › AI Agents, or `Documents/ArtCraft/Agents/TextureWaraq` for an
 //! empty one ([`AgentScope`]).
 //!
 //! `texturecraft --control` manages its own server for the whole run instead; the Agents page then
@@ -42,7 +42,7 @@ pub struct Agents {
     launch: AgentLinkStatus,
     switch: AgentSwitch,
     settings: AgentSettings,
-    /// TextureCraft's own consent, which decides without the `AI-MCP` flag (`connectAgents`).
+    /// TextureWaraq's own consent, which decides without the `AI-MCP` flag (`connectAgents`).
     connect_agents: bool,
     /// The settings folder: the link's token and connection file, and the agent settings.
     dir: Option<PathBuf>,
@@ -109,7 +109,7 @@ impl Agents {
         self.connect_agents
     }
 
-    /// Whether agents may use TextureCraft now: with the `AI-MCP` flag the launcher's switch, without
+    /// Whether agents may use TextureWaraq now: with the `AI-MCP` flag the launcher's switch, without
     /// it the app's own consent ([`Self::connect_agents`]).
     pub fn allowed(&self) -> bool {
         self.switch.allows(self.connect_agents)
@@ -178,7 +178,7 @@ mod tests {
     }
 
     fn agents(dir: &Path, switch: AgentSwitch) -> Agents {
-        Agents::new(Some(dir.to_path_buf()), "TextureCraft test".into(), switch, AgentSettings::default(), false, Box::new(|_, _| Ok(())))
+        Agents::new(Some(dir.to_path_buf()), "TextureWaraq test".into(), switch, AgentSettings::default(), false, Box::new(|_, _| Ok(())))
             .with_default_folder(Some(dir.join("Agents")))
     }
 
@@ -251,7 +251,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
-    /// Without the suite's `AI-MCP` flag and without its own consent, TextureCraft takes no agents
+    /// Without the suite's `AI-MCP` flag and without its own consent, TextureWaraq takes no agents
     /// this way. With `--control` the launch options manage the channel.
     #[test]
     fn without_the_flag_or_with_control_nothing_listens() {

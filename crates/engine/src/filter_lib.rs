@@ -3,7 +3,7 @@
 //! by id; `filter.list` lists them with their default parameters.
 //!
 //! The public [Warp] and [Blur Slope] guides describe the controls and inputs.
-//! TextureCraft defines its own command IDs, units, and sampling.
+//! TextureWaraq defines its own command IDs, units, and sampling.
 //!
 //! [Warp]: https://experienceleague.adobe.com/en/docs/substance-3d-painter/using/effects/filters/standard-filters/warp
 //! [Blur Slope]: https://experienceleague.adobe.com/en/docs/substance-3d-painter/using/effects/filters/standard-filters/blur-slope

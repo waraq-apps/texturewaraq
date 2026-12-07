@@ -1,4 +1,4 @@
-//! craft-ui's parts (the dock's frames and tab strips) draw in TextureCraft's colours, not the suite's default grey
+//! craft-ui's parts (the dock's frames and tab strips) draw in TextureWaraq's colours, not the suite's default grey
 
 use craft_ui::style::StyleCx;
 use egui::Color32;

@@ -370,7 +370,7 @@ fn row_ui(app: &mut TextureCraftApp, ui: &mut egui::Ui, tokens: &Tokens, number:
                     let detail = row
                         .error
                         .as_deref()
-                        .or_else(|| material.then(|| tr("This MaterialCraft package is stored in the project. Its cooked maps are separate image resources.")));
+                        .or_else(|| material.then(|| tr("This MaterialWaraq package is stored in the project. Its cooked maps are separate image resources.")));
                     if let Some(detail) = detail {
                         ui.ctx().accesskit_node_builder(status.id, |node| node.set_description(detail));
                         status.on_hover_text(detail);

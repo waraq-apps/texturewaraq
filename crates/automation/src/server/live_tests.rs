@@ -76,7 +76,7 @@ fn publish(dir: &Path, port: u16) {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&token_file, std::fs::Permissions::from_mode(0o600)).unwrap();
     }
-    craft_control::agents::write_connection(dir, &craft_control::agents::Connection::new(port, token_file, "TextureCraft test")).unwrap();
+    craft_control::agents::write_connection(dir, &craft_control::agents::Connection::new(port, token_file, "TextureWaraq test")).unwrap();
 }
 
 /// Edit › Settings › AI Agents saved in `dir`, as the app saves them.
@@ -145,7 +145,7 @@ async fn live_without_the_switch_works_without_a_window() {
     assert_ne!(list.is_error, Some(true), "{list:?}");
     let r = m.ui_inspect().await.unwrap();
     assert_eq!(r.is_error, Some(true));
-    assert!(text(&r).contains("open TextureCraft window"), "{r:?}");
+    assert!(text(&r).contains("open TextureWaraq window"), "{r:?}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -177,7 +177,7 @@ async fn live_with_the_app_closed_follows_the_saved_choice() {
     save_agent_settings(&dir, json!({"whenAppClosed": "error"}));
     let r = live(&dir, |_| true).command_list(Parameters(FilterParams::default())).await.unwrap();
     assert_eq!(r.is_error, Some(true), "{r:?}");
-    assert!(text(&r).contains("TextureCraft isn't running"), "{r:?}");
+    assert!(text(&r).contains("TextureWaraq isn't running"), "{r:?}");
 
     save_agent_settings(&dir, json!({"whenAppClosed": "headless"}));
     let r = live(&dir, |_| true).command_list(Parameters(FilterParams::default())).await.unwrap();

@@ -1,8 +1,8 @@
-//! The channel's OS identity: the app id every TextureCraft window carries and the names its
+//! The channel's OS identity: the app id every TextureWaraq window carries and the names its
 //! windows and About dialog show.
 //!
 //! The stable app id matches the `.desktop` file and the hicolor icon name, so Linux docks show
-//! the TextureCraft icon and Wayland window rules match it. The Nightly window carries its own id
+//! the TextureWaraq icon and Wayland window rules match it. The Nightly window carries its own id
 //! (the `.desktop` id the Nightly package installs), so a taskbar, a dock and a window rule can
 //! tell the two side by side installs apart. The *package* identity is a different string again
 //! (`ai.storyteller.texturecraft.nightly`, the bundle and package id); the two are never mixed.
@@ -52,12 +52,12 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => "TextureCraft",
-        LaunchIdentity::NightlyV1 => "TextureCraft Nightly",
+        LaunchIdentity::Stable => "TextureWaraq",
+        LaunchIdentity::NightlyV1 => "TextureWaraq Nightly",
     }
 }
 
-/// The app's name in this window: "TextureCraft" or "TextureCraft Nightly".
+/// The app's name in this window: "TextureWaraq" or "TextureWaraq Nightly".
 pub fn name() -> &'static str {
     name_for(identity())
 }
@@ -99,8 +99,8 @@ mod tests {
         assert_eq!(id_for(LaunchIdentity::NightlyV1), NIGHTLY_APP_ID);
         assert!(stable_services_for(LaunchIdentity::Stable));
         assert!(!stable_services_for(LaunchIdentity::NightlyV1));
-        assert_eq!(name_for(LaunchIdentity::Stable), "TextureCraft");
-        assert_eq!(name_for(LaunchIdentity::NightlyV1), "TextureCraft Nightly");
+        assert_eq!(name_for(LaunchIdentity::Stable), "TextureWaraq");
+        assert_eq!(name_for(LaunchIdentity::NightlyV1), "TextureWaraq Nightly");
     }
 
     #[test]
@@ -108,7 +108,7 @@ mod tests {
         // The identity is a process-wide value set once at startup; without it the app is stable.
         assert_eq!(identity(), LaunchIdentity::Stable);
         assert_eq!(builder().app_id.as_deref(), Some(APP_ID));
-        assert_eq!(name(), "TextureCraft");
+        assert_eq!(name(), "TextureWaraq");
     }
 
     #[test]

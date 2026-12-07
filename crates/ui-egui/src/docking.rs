@@ -150,7 +150,7 @@ impl Panel {
     }
 }
 
-/// The saved panel arrangement: craft-behavior's workspace over TextureCraft's panels.
+/// The saved panel arrangement: craft-behavior's workspace over TextureWaraq's panels.
 pub type Workspace = craft_behavior::dock::Workspace<Panel>;
 
 /// The viewport never moves, floats, closes or takes tabs; panels dock beside it.
@@ -445,7 +445,7 @@ struct DockSpecs {
 impl PanelSpecs<Panel> for DockSpecs {
     fn spec(&self, panel: &Panel) -> PanelSpec {
         let label = Panel::ALL.iter().position(|p| p == panel).and_then(|index| self.labels.get(index)).cloned().unwrap_or_default();
-        // Every panel body is TextureCraft's own egui code: the dock runs it with the window's style.
+        // Every panel body is TextureWaraq's own egui code: the dock runs it with the window's style.
         let spec = PanelSpec::new(label).limits(SizeLimits::at_least(min_size(*panel))).float_size(FLOATING_SIZE.max(min_size(*panel))).host_body();
         if *panel == Panel::Viewport { spec.canvas() } else { spec }
     }
@@ -477,7 +477,7 @@ fn refresh_specs(app: &mut TextureCraftApp) {
 /// From a panel's left edge to its contents' text (an empty panel's note)
 pub(crate) const HEADER_TITLE_LEFT: f32 = 12.0;
 
-/// Whether one of TextureCraft's own modal layers or the update dialogs hold the input, so the
+/// Whether one of TextureWaraq's own modal layers or the update dialogs hold the input, so the
 /// panels floated into windows of their own do not take it (`FrameInput::app_modal`).
 pub(crate) fn input_blocked(app: &TextureCraftApp, context: &egui::Context) -> bool {
     let modal = context.memory(|memory| memory.top_modal_layer()).is_some();

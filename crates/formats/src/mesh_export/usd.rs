@@ -189,7 +189,7 @@ fn scene(mesh: &Mesh, name: &str, material: impl Fn(usize, &str, &str) -> UsdPri
     }
 
     let mut layer = UsdLayer::new(root);
-    layer.doc = Some("Exported by TextureCraft".into());
+    layer.doc = Some("Exported by TextureWaraq".into());
     Ok(layer)
 }
 

@@ -120,8 +120,8 @@ fn copy_with_a_log_line_selected_puts_its_text_on_the_clipboard() {
     h.state_mut().session.log.push("a line to copy".into());
     h.state_mut().ui.dock.focus(Panel::Log);
     h.run_steps(4);
-    let line = h.get_all_by_label("[TextureCraft] a line to copy").next().unwrap().rect();
-    h.get_all_by_label("[TextureCraft] a line to copy").next().unwrap().click();
+    let line = h.get_all_by_label("[TextureWaraq] a line to copy").next().unwrap().rect();
+    h.get_all_by_label("[TextureWaraq] a line to copy").next().unwrap().click();
     h.run_steps(2);
     h.hover_at(line.center());
     h.step();
@@ -131,7 +131,7 @@ fn copy_with_a_log_line_selected_puts_its_text_on_the_clipboard() {
         OutputCommand::CopyText(text) => Some(text.clone()),
         _ => None,
     });
-    assert_eq!(last_copied.as_deref(), Some("[TextureCraft] a line to copy"), "the selected line is the last text copied");
+    assert_eq!(last_copied.as_deref(), Some("[TextureWaraq] a line to copy"), "the selected line is the last text copied");
 }
 
 #[test]

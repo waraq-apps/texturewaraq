@@ -46,7 +46,7 @@ fn serve_ends_quietly_and_mcp_reports_it_when_stdin_is_closed() {
     assert!(String::from_utf8_lossy(&output.stderr).starts_with("error: MCP start: "), "{}", String::from_utf8_lossy(&output.stderr));
 }
 
-/// With the suite's AI-MCP flag, or without it once TextureCraft's own consent is saved (and Allow
+/// With the suite's AI-MCP flag, or without it once TextureWaraq's own consent is saved (and Allow
 /// Agent Control is on), plain `mcp` needs no roots: the open window's agent folders stand in for them (the session starts, and ends
 /// at once here, stdin being closed). Otherwise the roots are still required.
 #[test]
@@ -77,7 +77,7 @@ fn plain_mcp_with_the_flag_needs_no_roots() {
         assert_eq!(out.status.code(), Some(2), "{refused}: {}", String::from_utf8_lossy(&out.stderr));
         assert!(String::from_utf8_lossy(&out.stderr).contains("--read-root"), "{refused}");
     }
-    // TextureCraft's own consent saved in its agent settings lets plain `mcp` look for the open
+    // TextureWaraq's own consent saved in its agent settings lets plain `mcp` look for the open
     // window too.
     std::fs::write(dir.join("agents.json"), r#"{"connectAgents": true}"#).unwrap();
     let own = plain("-AI-MCP");

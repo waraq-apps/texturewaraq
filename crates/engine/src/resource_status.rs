@@ -12,7 +12,7 @@ pub enum ResourceStatus {
     UpToDate,
     /// Made in the app or imported without a file path: there is nothing to compare with.
     NoSource,
-    /// A linked MaterialCraft package stored in the project, without a source file to compare.
+    /// A linked MaterialWaraq package stored in the project, without a source file to compare.
     Material,
 }
 

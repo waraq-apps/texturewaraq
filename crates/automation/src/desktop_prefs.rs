@@ -22,7 +22,7 @@ const LIBRARY_SUBFOLDER: &str = "library";
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default)]
 pub struct DesktopPrefs {
-    /// Settings › Files › Data folder: brushes, templates and export templates (empty or relative: `Documents/TextureCraft`)
+    /// Settings › Files › Data folder: brushes, templates and export templates (empty or relative: `Documents/TextureWaraq`)
     pub data_folder: String,
     /// Cores file work leaves free
     pub reserved_cores: u32,
@@ -154,7 +154,7 @@ impl DesktopPrefs {
         std::iter::once(self.data_dir().join(LIBRARY_SUBFOLDER)).chain(added).collect()
     }
 
-    /// The data folder: the chosen one when it is absolute, else `Documents/TextureCraft` in the home folder
+    /// The data folder: the chosen one when it is absolute, else `Documents/TextureWaraq` in the home folder
     pub fn data_dir(&self) -> PathBuf {
         let chosen = Path::new(self.data_folder.trim());
         if chosen.is_absolute() {

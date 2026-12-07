@@ -26,8 +26,8 @@ pub const IMAGE_EXTS: &[&str] = &["png", "jpg", "jpeg", "tga", "tif", "tiff", "b
 /// Equirect HDR images Display settings › Import HDR accepts.
 pub const ENV_EXTS: &[&str] = &["hdr", "exr"];
 
-/// Materials File › Import material adds as layers: smart materials, MaterialCraft portable
-/// materials and MaterialCraft packages.
+/// Materials File › Import material adds as layers: smart materials, MaterialWaraq portable
+/// materials and MaterialWaraq packages.
 pub const MATERIAL_EXTS: &[&str] = &["tcmat", "mcmat", "mcraft"];
 
 /// Texture size of a project made from an opened mesh (smaller on the single-threaded web).
@@ -273,9 +273,9 @@ mod web {
         pick(ctx, tr("Projects and meshes"), OPEN_EXTS, false, Pick::Open);
     }
 
-    /// File > Open Sample Project: choose a saved TextureCraft project.
+    /// File > Open Sample Project: choose a saved TextureWaraq project.
     pub fn open_sample_project(ctx: &egui::Context) {
-        pick(ctx, tr("TextureCraft project"), &[PROJECT_EXT], false, Pick::Open);
+        pick(ctx, tr("TextureWaraq project"), &[PROJECT_EXT], false, Pick::Open);
     }
 
     /// File › Import material: pick materials; they add as layers on a later frame.

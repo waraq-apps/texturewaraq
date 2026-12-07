@@ -3,7 +3,7 @@
 //! A Nightly profile holds *all* of its user state: eframe's `app.ron`/`ui.json`, the error log,
 //! session logs, autosave copies, smart materials, layouts, templates, brush and export presets.
 //! `craft-nightly` enforces the security fence, symlink/hardlink checks, `0o700` hardening, and
-//! writability probe using the TextureCraft-specific boundaries declared here.
+//! writability probe using the TextureWaraq-specific boundaries declared here.
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -15,7 +15,7 @@ pub const APP_ID: &str = "texturecraft";
 /// Human-readable application name and stable folder name.
 const BRAND: &str = "TextureCraft";
 /// eframe lowercases its folder name on Linux (`file_storage.rs`), so Stable's real settings folder
-/// is `$XDG_DATA_HOME/texturecraft`, not the capitalised `TextureCraft` the app is called.
+/// is `$XDG_DATA_HOME/texturecraft`, not the capitalised `TextureWaraq` the app is called.
 const LINUX_STORAGE_BRAND: &str = "texturecraft";
 /// The bundle identifier of the stable package (macOS library folders, the Linux Flatpak).
 const STABLE_ID: &str = "ai.storyteller.texturecraft";
@@ -25,12 +25,12 @@ const NIGHTLY_ID: &str = "ai.storyteller.texturecraft.nightly";
 /// Known folder-only entries directly inside a Nightly profile.
 const PROFILE_FOLDERS: &[&str] = &["autosave", "logs", "cache", "library", "layouts", "templates", "brushes", "export", "export-presets", "Samples"];
 
-/// Build TextureCraft's `craft_nightly::AppProfileSpec` from the current process environment.
+/// Build TextureWaraq's `craft_nightly::AppProfileSpec` from the current process environment.
 pub fn spec() -> AppProfileSpec {
     spec_with_env(|key| std::env::var_os(key))
 }
 
-/// Build TextureCraft's `craft_nightly::AppProfileSpec` using a custom environment lookup.
+/// Build TextureWaraq's `craft_nightly::AppProfileSpec` using a custom environment lookup.
 pub fn spec_with_env(env: impl Fn(&str) -> Option<OsString>) -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,

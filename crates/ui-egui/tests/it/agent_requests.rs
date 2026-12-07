@@ -129,7 +129,7 @@ fn an_agent_cannot_turn_on_its_own_consent() {
     let switch = craft_control::agents::AgentSwitch::fixed(false, false);
     let agents = texturecraft_ui_egui::agents::Agents::new(
         Some(settings_dir.to_path_buf()),
-        "TextureCraft test".into(),
+        "TextureWaraq test".into(),
         switch,
         saved.clone(),
         false,

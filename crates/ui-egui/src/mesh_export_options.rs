@@ -35,7 +35,7 @@ pub(crate) fn show(app: &mut TextureCraftApp, ctx: &egui::Context) {
     crate::windows::dialog(ctx, "mesh_export_options", tr("Mesh Export Options"), &mut open).show(ctx, |ui| {
         ui.set_width(DIALOG_WIDTH);
 
-        // TextureCraft exports the mesh as it is: triangulated, without displacement
+        // TextureWaraq exports the mesh as it is: triangulated, without displacement
         ui.add(egui::RadioButton::new(true, tr("Without displacement/tessellation")));
         option(
             ui,
@@ -44,7 +44,7 @@ pub(crate) fn show(app: &mut TextureCraftApp, ctx: &egui::Context) {
             tr("Apply triangulation"),
             &[
                 tr("Splits every face with more than three corners into triangles; triangles stay as they are."),
-                tr("TextureCraft keeps meshes as triangles, so the exported mesh is always triangulated."),
+                tr("TextureWaraq keeps meshes as triangles, so the exported mesh is always triangulated."),
             ],
         );
         option(

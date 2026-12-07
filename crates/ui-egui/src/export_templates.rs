@@ -173,7 +173,7 @@ const MARKER_RADIUS: u8 = 1;
 const MARKER_EDGE_LIGHTEN: u8 = 40;
 /// Where a map entry's name starts
 const ENTRY_NAME_LEFT: f32 = 25.0;
-/// How strongly a map TextureCraft does not have yet is dimmed
+/// How strongly a map TextureWaraq does not have yet is dimmed
 const UNAVAILABLE_FADE: f32 = 0.6;
 
 /// Naming pattern's info glyph, from the window's right edge
@@ -229,11 +229,11 @@ const BAR_WHOLE: Color32 = Color32::WHITE;
 const CLEARED_VALUE: f32 = 0.0;
 const CLEARED_ALPHA: f32 = 1.0;
 
-/// The reference's file name variables in its order; ones TextureCraft does not have are greyed
+/// The reference's file name variables in its order; ones TextureWaraq does not have are greyed
 const REFERENCE_TOKENS: [&str; 6] = ["$project", "$mesh", "$textureSet", "$udim", "$uvTileName", "$colorSpace"];
 
 /// The file types an output map lists, by extension in the reference order; the ones that
-/// TextureCraft cannot write yet are greyed
+/// TextureWaraq cannot write yet are greyed
 const MAP_FILE_TYPES: [&str; 14] = ["bmp", "jpg", "jng", "pgm", "png", "tga", "tif", "hdr", "exr", "j2k", "jp2", "webp", "psd", "sbsar"];
 
 /// An output file's channel layout.
@@ -554,7 +554,7 @@ fn preset_list(app: &mut TextureCraftApp, ui: &mut Ui, column: Rect, top: f32, n
         act = Some(ListAction::Duplicate(selected_name.clone()));
     }
 
-    // TextureCraft's template files: a focusable menu, as the row's right click is pointer only
+    // TextureWaraq's template files: a focusable menu, as the row's right click is pointer only
     let actions = drawn::icon_button(ui, icon_at(3.0), ic::DOTS_THREE, PRESET_ICON_SIZE, tr("Template actions"), true, false);
     let opened_now = actions.clicked();
     egui::Popup::menu(&actions).id(ui.make_persistent_id("exp_template_actions")).show(|ui| template_file_items(ui, &mut act, true, opened_now));
@@ -603,7 +603,7 @@ fn preset_list(app: &mut TextureCraftApp, ui: &mut Ui, column: Rect, top: f32, n
                                 act = Some(ListAction::Remove(name.clone()));
                             }
 
-                            // TextureCraft's template files, after the reference's entries
+                            // TextureWaraq's template files, after the reference's entries
                             ui.separator();
                             template_file_items(ui, &mut act, *name == selected_name, false);
                         });
@@ -1381,7 +1381,7 @@ fn source_of(map: &MapSpec, target: ChannelTarget) -> Option<&SourceRef> {
 }
 
 /// The choices of the drop popup ("Which part of <map>?"): "Red, green and blue" only for a colour map on
-/// the RGB swatch; None marks a choice TextureCraft cannot read yet (a map's gray or alpha)
+/// the RGB swatch; None marks a choice TextureWaraq cannot read yet (a map's gray or alpha)
 fn source_choices(source: &SourceRef, target: ChannelTarget) -> Vec<(&'static str, Option<SourcePick>)> {
     if source.components() != 3 {
         return vec![(n_("Gray value"), Some(SourcePick::Component(0))), (n_("Alpha channel"), None)];
@@ -1435,7 +1435,7 @@ fn read_channel_name(map: &MapSpec, source: &SourceRef, target: ChannelTarget) -
 
 /// A swatch's tooltip: "Empty (writes black)" ("Empty (writes white)" for alpha) when empty, the
 /// other way round when the swatch is inverted, else "<map>, <part>"; another constant
-/// (TextureCraft's own) gives its value
+/// (TextureWaraq's own) gives its value
 fn swatch_tooltip(map: &MapSpec, source: &SourceRef, target: ChannelTarget, inverted: bool) -> String {
     let alpha = target == ChannelTarget::One(Dest::A);
     let cleared = if alpha { CLEARED_ALPHA } else { CLEARED_VALUE };
@@ -1608,7 +1608,7 @@ fn channel_swatches(ui: &mut Ui, area: Rect, index: usize, map: &mut MapSpec, sp
     changed
 }
 
-/// TextureCraft's own swatch tools on the right click (the reference has none there): invert,
+/// TextureWaraq's own swatch tools on the right click (the reference has none there): invert,
 /// constants and the output map's channel layout. True when the map changed.
 fn swatch_extras_menu(ui: &mut Ui, map: &mut MapSpec, target: ChannelTarget) -> bool {
     let mut changed = false;
@@ -1768,7 +1768,7 @@ fn source_channel_popup(ui: &Ui, pending: &mut Option<PendingDrop>, maps: &mut [
             }
         });
     // The app's shortcuts can consume Escape before the popup sees it, so read the raw event too; the runtime keeps an
-    // Escape nothing of TextureCraft's has focus for as the window's cancel, which the framework reads
+    // Escape nothing of TextureWaraq's has focus for as the window's cancel, which the framework reads
     let escaped = crate::framework::escape_pressed(ui.ctx())
         || ui.input(|input| input.raw.events.iter().any(|event| matches!(event, egui::Event::Key { key: egui::Key::Escape, pressed: true, .. })));
     if picked.is_some() || escaped || shown.is_none_or(|menu| menu.response.should_close()) {

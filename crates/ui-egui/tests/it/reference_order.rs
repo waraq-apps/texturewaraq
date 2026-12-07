@@ -1,5 +1,5 @@
 //! The order of the menus, the tool shelf and the right bar, and what is enabled with no project open,
-//! follow the reference app's measured layout. Items TextureCraft has no equivalent of are absent.
+//! follow the reference app's measured layout. Items TextureWaraq has no equivalent of are absent.
 
 use egui::accesskit::Role;
 use egui_kittest::Harness;

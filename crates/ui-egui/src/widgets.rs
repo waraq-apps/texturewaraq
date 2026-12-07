@@ -321,7 +321,7 @@ impl IconButtonStyle {
     }
 }
 
-/// An icon-only button painted in TextureCraft's own colours. The label is its accessible name; the caller paints
+/// An icon-only button painted in TextureWaraq's own colours. The label is its accessible name; the caller paints
 /// the icon, attaches a tooltip and acts on the response. Selection is the caller's.
 struct IconButton<'a> {
     label: &'a str,

@@ -374,7 +374,7 @@ pub fn load_project(path: &std::path::Path) -> Result<ProjectFile> {
     project
 }
 
-/// Read a native smart material in place. MaterialCraft packages go to the bounded cook reader.
+/// Read a native smart material in place. MaterialWaraq packages go to the bounded cook reader.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn load_smart_material_project(file: std::fs::File) -> Result<Option<ProjectFile>> {
     crate::guard(KIND, || {
@@ -622,7 +622,7 @@ fn load_archive<R: Read + Seek>(mut zip: ZipArchive<R>, mut budget: LoadBudget) 
 
     if recovered {
         project_file.warnings.push(
-            "Warning: Some project settings or mesh maps could not be imported. TextureCraft recovered what it could, using defaults where needed.".into(),
+            "Warning: Some project settings or mesh maps could not be imported. TextureWaraq recovered what it could, using defaults where needed.".into(),
         );
     }
 
@@ -643,7 +643,7 @@ fn drop_world_space_bent_normals(pf: &mut ProjectFile) {
     pf.baked.retain(|_, maps| !maps.maps.is_empty());
     if !names.is_empty() {
         pf.warnings.push(format!(
-            "Warning: This project was saved with bent normal maps in world space. TextureCraft now bakes them in tangent space and removed the old ones from texture set {}. Bake the Bent Normals map again, or set its image again if it came from a file.",
+            "Warning: This project was saved with bent normal maps in world space. TextureWaraq now bakes them in tangent space and removed the old ones from texture set {}. Bake the Bent Normals map again, or set its image again if it came from a file.",
             names.join(", ")
         ));
     }

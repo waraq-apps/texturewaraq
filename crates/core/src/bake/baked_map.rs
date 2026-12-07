@@ -30,7 +30,7 @@ impl BakedMap {
         BakedMap::Opacity,
     ];
 
-    /// Mesh-map identifier shared with MaterialCraft
+    /// Mesh-map identifier shared with MaterialWaraq
     pub fn id(self) -> &'static str {
         match self {
             BakedMap::Normal => "normal",

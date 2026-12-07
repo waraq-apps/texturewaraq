@@ -142,7 +142,7 @@ fn show_in_folder_shows_the_folder_of_the_resource_file_and_materials_have_no_fi
     let mut h = app();
     import(&mut h, &file);
 
-    // A linked MaterialCraft material keeps its package as a resource without a file
+    // A linked MaterialWaraq material keeps its package as a resource without a file
     let layer = h.state_mut().run("layer.add.fill", json!({})).unwrap()["layer"].as_u64().unwrap();
     let session = &mut h.state_mut().session;
     session.doc.resources.insert("brick.mcmat".to_string(), std::sync::Arc::new(b"package".to_vec()));

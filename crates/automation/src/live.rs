@@ -1,4 +1,4 @@
-//! Plain `texturecraft-cli mcp`: tools go to the open TextureCraft window while agents may use it
+//! Plain `texturecraft-cli mcp`: tools go to the open TextureWaraq window while agents may use it
 //! ([`agents::allowed_now`]: the ArtCraft Launcher's switch with the suite's `AI-MCP` flag, a
 //! *Let AI agents use this window* in Edit › Settings › AI Agents without it), found through the connection file
 //! the app publishes in its settings folder, and otherwise to a session without a window, as `mcp`
@@ -6,13 +6,13 @@
 //! start, quit or move to another port while the MCP client stays connected; the client's
 //! configuration holds no port and no token.
 //!
-//! While agents may use the app but it is closed, Edit › Settings › AI Agents › When TextureCraft Is
+//! While agents may use the app but it is closed, Edit › Settings › AI Agents › When TextureWaraq Is
 //! Closed (or `--when-closed`) decides: start the app and wait for it, work without a window, or an
 //! error that says what to do. A session that went headless stays headless for the rest of the MCP
 //! session, so the project doesn't move under the agent.
 //!
 //! The lookup is the framework's, shared by every Craft app (`craft_control::agents::Live`); this
-//! module supplies TextureCraft's parts: where its settings are, its window client
+//! module supplies TextureWaraq's parts: where its settings are, its window client
 //! ([`BridgeClient::signed_in`]) and its headless session.
 
 use std::path::{Path, PathBuf};
@@ -44,7 +44,7 @@ pub struct LiveConfig {
     /// Whether the person lets agents use the open app, given the app's own consent saved in its
     /// settings folder ([`agents::allowed_now`]); tests replace it.
     pub allowed: fn(bool) -> bool,
-    /// The default agent folder for an empty folder setting (`Documents/ArtCraft/Agents/TextureCraft`);
+    /// The default agent folder for an empty folder setting (`Documents/ArtCraft/Agents/TextureWaraq`);
     /// tests replace it.
     pub default_folder: Option<PathBuf>,
 }

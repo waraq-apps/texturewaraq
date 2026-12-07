@@ -1540,7 +1540,7 @@ fn fill_symmetry_snapshots() {
     save(&mut harness, &output_dir, "symmetry-uv");
 }
 
-/// A material link as MaterialCraft leaves it on a fill: three float inputs, a preset and five outputs (the maps stay the fill's own sources)
+/// A material link as MaterialWaraq leaves it on a fill: three float inputs, a preset and five outputs (the maps stay the fill's own sources)
 fn steel_painted_worn() -> texturecraft_engine::core::MaterialLink {
     use serde_json::json;
     use texturecraft_engine::core::{LinkParam, LinkPreset, MaterialLink};
@@ -3637,7 +3637,7 @@ fn export_window_snapshots() {
     harness.set_render_cursor(false);
     {
         let e = &mut harness.state_mut().ui.export;
-        e.dir = "/home/user/Documents/TextureCraft/export".into();
+        e.dir = "/home/user/Documents/TextureWaraq/export".into();
         e.preset = "Document channels + Normal + AO (No Alpha)".into();
         e.padding = "infinite".into();
         e.skip = vec![4];

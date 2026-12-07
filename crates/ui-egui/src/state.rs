@@ -165,10 +165,10 @@ pub struct Prefs {
     pub brightness: crate::theme::Brightness,
     /// The colour of what is on, chosen or focused.
     pub accent: crate::theme::Accent,
-    /// The system draws the window's title bar instead of TextureCraft (desktop; read at startup).
+    /// The system draws the window's title bar instead of TextureWaraq (desktop; read at startup).
     pub system_title_bar: bool,
     /// Where autosaves, smart materials, presets, templates and layouts go (desktop; read at
-    /// startup). Empty or relative: `Documents/TextureCraft`.
+    /// startup). Empty or relative: `Documents/TextureWaraq`.
     pub data_folder: String,
     /// Cores a project save leaves to the UI; Settings bounds this to the available logical CPUs
     /// (desktop). At least one save worker always runs.
@@ -203,7 +203,7 @@ pub struct Prefs {
     pub background: [[f32; 3]; 2],
     /// The 3D view draws the X, Y and Z axes in its corner.
     pub show_world_axes: bool,
-    /// Settings > General > Show keyboard helper. Stored only: TextureCraft has no keyboard helper yet.
+    /// Settings > General > Show keyboard helper. Stored only: TextureWaraq has no keyboard helper yet.
     pub show_keyboard_helper: bool,
     /// Settings > General > Only display the selected material when painting. Stored only: the
     /// views always show every texture set.
@@ -214,7 +214,7 @@ pub struct Prefs {
     /// Settings > Baking options > Enable live preview baking process.
     pub live_preview_baking: bool,
     /// Settings > Preview options > Local cache directory (desktop). Empty or relative uses the
-    /// app's default cache directory. Large temporary files (cooked material maps, MaterialCraft
+    /// app's default cache directory. Large temporary files (cooked material maps, MaterialWaraq
     /// hand-offs) go to its `work` folder.
     pub local_cache_directory: String,
 }

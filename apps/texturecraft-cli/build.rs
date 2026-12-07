@@ -55,10 +55,10 @@ fn today() -> Option<String> {
 fn windows_resources() {
     let mut res = winresource::WindowsResource::new();
     res.set_icon(ICON)
-        .set("ProductName", "TextureCraft")
-        .set("FileDescription", "TextureCraft command-line tool")
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the TextureCraft contributors. MIT OR Apache-2.0.")
+        .set("ProductName", "TextureWaraq")
+        .set("FileDescription", "TextureWaraq command-line tool")
+        .set("CompanyName", "Waraq")
+        .set("LegalCopyright", "Copyright (c) the TextureCraft contributors (TextureWaraq is a modified version). MIT OR Apache-2.0.")
         .set("OriginalFilename", "texturecraft-cli.exe")
         .set("InternalName", "texturecraft-cli");
     if let Err(e) = res.compile() {

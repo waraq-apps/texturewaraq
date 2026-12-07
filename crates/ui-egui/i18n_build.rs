@@ -124,7 +124,7 @@ pub fn collect_into(dir: Option<&Path>, required: bool, deflated_in: Option<&Pat
     }
 
     if required && count == 0 {
-        return Err("no TextureCraft translation catalogs found".into());
+        return Err("no TextureWaraq translation catalogs found".into());
     }
 
     // Reject rows the runtime would skip before required builds can ship English fallbacks

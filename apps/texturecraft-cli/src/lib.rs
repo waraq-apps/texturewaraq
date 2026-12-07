@@ -1,4 +1,4 @@
-//! Headless TextureCraft command line: inspect, script, bake, export and render projects, and
+//! Headless TextureWaraq command line: inspect, script, bake, export and render projects, and
 //! serve agents over MCP or JSON lines. Never opens a window. `run` is the whole program, so it can
 //! be tested in-process as well as through the binary; `texturecraft-cli --help` lists the
 //! subcommands. The conventions are RFC-0018's: exit 0, 1 (a command failed) or 2 (a usage error),
@@ -72,7 +72,7 @@ where
 }
 
 /// [`run`] as on a computer where `mcp` never finds the open window (no AI-MCP flag and agents not
-/// turned on in TextureCraft): what the in-process tests check, whatever the machine running them has.
+/// turned on in TextureWaraq): what the in-process tests check, whatever the machine running them has.
 #[doc(hidden)]
 pub fn run_without_window<I, T>(args: I, out: &mut dyn Write, err: &mut dyn Write) -> i32
 where
@@ -84,7 +84,7 @@ where
 
 /// Whether plain `mcp` can find the open window: the app has a settings folder to publish its
 /// connection in, and the suite's AI-MCP flag is on (the launcher's switch decides) or, without it,
-/// TextureCraft's own consent is saved there (Edit › Settings › AI Agents › *Let AI agents use this
+/// TextureWaraq's own consent is saved there (Edit › Settings › AI Agents › *Let AI agents use this
 /// window*) with Allow Agent Control on. Otherwise plain `mcp` works without a window and needs both
 /// roots.
 fn window_reachable() -> bool {
@@ -98,7 +98,7 @@ where
 {
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     if let Some(flag) = launch_profile_argument(&args) {
-        outln!(err, "error: `{flag}` is a TextureCraft desktop launch option, not a CLI argument");
+        outln!(err, "error: `{flag}` is a TextureWaraq desktop launch option, not a CLI argument");
         return 2;
     }
 
@@ -385,7 +385,7 @@ fn mcp(args: &McpArgs, prefs: &DesktopPrefs, window: bool, err: &mut dyn Write) 
         Some(port) => {
             outln!(
                 err,
-                "texturecraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Let AI agents use this window in TextureCraft's Edit › Settings › AI Agents (or turn on AI agents for it in the ArtCraft settings) and run plain `texturecraft-cli mcp`, which finds the open window by itself"
+                "texturecraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Let AI agents use this window in TextureWaraq's Edit › Settings › AI Agents and run plain `texturecraft-cli mcp`, which finds the open window by itself"
             );
             TexturecraftMcp::bridge(BridgeClient::new(port, client_token(port, args.token.clone())?))
         }
@@ -403,7 +403,7 @@ fn live_config(args: &McpArgs, prefs: &DesktopPrefs) -> Result<texturecraft_auto
     use texturecraft_automation::live::LiveConfig;
     let dir = agents::settings_dir().ok_or_else(|| {
         CliError::Automation(texturecraft_automation::AutomationError::Other(
-            "can't find TextureCraft's settings folder (no home folder; set TEXTURECRAFT_DATA_DIR)".into(),
+            "can't find TextureWaraq's settings folder (no home folder; set TEXTURECRAFT_DATA_DIR)".into(),
         ))
     })?;
 

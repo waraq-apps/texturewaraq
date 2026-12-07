@@ -1,4 +1,4 @@
-//! MaterialCraft materials as fill layers. A `.mcmat` portable material becomes a fill whose
+//! MaterialWaraq materials as fill layers. A `.mcmat` portable material becomes a fill whose
 //! channel sources are its cooked maps (image resources) and whose [`MaterialLink`] keeps the
 //! graph's exposed parameters. Changing one re-cooks the maps through `materialcraft-cli` at the
 //! layer's picked resolution (default: the texture set's), with the set's baked mesh maps feeding graph inputs of the same name;
@@ -37,7 +37,7 @@ pub use link_memory_budget::LinkMemoryBudget;
 pub use material_interface::MaterialInterface;
 
 /// The undo label of parameter edits and re-cooks (a re-cook merges into the edit before it).
-const EDIT: &str = "Edit MaterialCraft material";
+const EDIT: &str = "Edit MaterialWaraq material";
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
@@ -46,7 +46,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Set material parameter",
             [],
             None,
-            "{layer?, id, value (number, [..], bool, \"#rrggbb\" or {t, v}), cook?: true} — sets an exposed input of a MaterialCraft material layer and re-cooks its maps (cook: false only stores the value)",
+            "{layer?, id, value (number, [..], bool, \"#rrggbb\" or {t, v}), cook?: true} — sets an exposed input of a MaterialWaraq material layer and re-cooks its maps (cook: false only stores the value)",
             has_layer,
             set
         ),
@@ -55,16 +55,16 @@ pub fn specs() -> Vec<CommandSpec> {
             "Apply material preset",
             [],
             None,
-            "{layer?, name, cook?: true} — applies a preset of a MaterialCraft material layer",
+            "{layer?, name, cook?: true} — applies a preset of a MaterialWaraq material layer",
             has_layer,
             preset
         ),
         cmd!(
             "material.link.cook",
-            "Re-cook MaterialCraft material",
+            "Re-cook MaterialWaraq material",
             [],
             None,
-            "{layer?} — re-cooks a MaterialCraft material layer at its picked resolution (default: the texture set's) with the set's baked mesh maps",
+            "{layer?} — re-cooks a MaterialWaraq material layer at its picked resolution (default: the texture set's) with the set's baked mesh maps",
             has_layer,
             |s, p| {
                 let id = layer_param(s, "material.link.cook", p)?;
@@ -76,7 +76,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Map material channel",
             [],
             None,
-            "{layer?, channel, output} — makes a channel of a MaterialCraft material layer read another output of the material (an output id such as \"roughness\")",
+            "{layer?, channel, output} — makes a channel of a MaterialWaraq material layer read another output of the material (an output id such as \"roughness\")",
             has_layer,
             map
         ),
@@ -85,16 +85,16 @@ pub fn specs() -> Vec<CommandSpec> {
             "Set material resolution",
             [],
             None,
-            "{layer?, relative: -3..3 | fixed: 128..8192 (power of two), cook?: true} — the size a MaterialCraft material layer cooks at: the texture set's resolution times 2^relative (0 = the texture set's), or fixed pixels across",
+            "{layer?, relative: -3..3 | fixed: 128..8192 (power of two), cook?: true} — the size a MaterialWaraq material layer cooks at: the texture set's resolution times 2^relative (0 = the texture set's), or fixed pixels across",
             has_layer,
             resolution
         ),
         cmd!(
             "material.link.saveSource",
-            "Save MaterialCraft package",
+            "Save MaterialWaraq package",
             [],
             None,
-            "{layer?, path} — writes the MaterialCraft source (.mcmat, .mcraft or .sbs) behind a material layer",
+            "{layer?, path} — writes the MaterialWaraq source (.mcmat, .mcraft or .sbs) behind a material layer",
             has_layer,
             save_source
         ),
@@ -105,11 +105,11 @@ pub fn specs() -> Vec<CommandSpec> {
 fn link_of<'a>(session: &'a Session, cmd: &str, id: LayerId) -> Result<&'a MaterialLink> {
     match &session.doc.project.layer(id)?.kind {
         LayerKind::Fill(Fill { link: Some(link), .. }) => Ok(link.as_ref()),
-        _ => Err(bad(cmd, format!("layer {} is not a MaterialCraft material", id.0))),
+        _ => Err(bad(cmd, format!("layer {} is not a MaterialWaraq material", id.0))),
     }
 }
 
-/// Value types other apps may set (MaterialCraft's portable inputs), with their component count.
+/// Value types other apps may set (MaterialWaraq's portable inputs), with their component count.
 fn components(parameter_type: &str) -> Option<usize> {
     Some(match parameter_type {
         "float" | "int" | "enum" | "bool" => 1,
@@ -315,8 +315,8 @@ fn save_source(_: &mut Session, _: &Value) -> Result<Value> {
     Err(EngineError::Other("file paths are not available in the browser".into()))
 }
 
-/// A MaterialCraft executable: `$<env>`, else next to this program, else in the sibling
-/// `MaterialCraft` folder (the launcher's layout), else `name` on `PATH`.
+/// A MaterialWaraq executable: `$<env>`, else next to this program, else in the sibling
+/// `MaterialWaraq` folder (the launcher's layout), else `name` on `PATH`.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn materialcraft_tool(name: &str, env: &str) -> std::path::PathBuf {
     if let Some(p) = std::env::var_os(env).filter(|p| !p.is_empty()) {
@@ -328,17 +328,22 @@ pub fn materialcraft_tool(name: &str, env: &str) -> std::path::PathBuf {
     app_dir.and_then(|d| find_installed_tool(&d, &exe)).unwrap_or_else(|| exe.into())
 }
 
-/// `exe` in `app_dir` (next to this program), else in the sibling `MaterialCraft` folder beside `app_dir`
-/// (`<root>/TextureCraft` and `<root>/MaterialCraft`, as the ArtCraft Launcher installs them). `None` if neither has it.
+/// `exe` in `app_dir` (next to this program), else in the sibling `MaterialWaraq` folder beside `app_dir`
+/// (`<root>/TextureWaraq` and `<root>/MaterialWaraq`, as the ArtCraft Launcher installs them). `None` if neither has it.
 /// Versioned `<app>/<version>/` layouts and macOS `.app` bundles are not searched.
 #[cfg(not(target_arch = "wasm32"))]
 fn find_installed_tool(app_dir: &std::path::Path, exe: &str) -> Option<std::path::PathBuf> {
-    let beside = app_dir.join(exe);
-    let sibling = app_dir.parent().map(|root| root.join("MaterialCraft").join(exe));
-    std::iter::once(beside).chain(sibling).find(|p| p.is_file())
+    // The Waraq build of the app is MaterialWaraq.exe; the CLI keeps its materialcraft-cli name.
+    let waraq = exe.strip_prefix("materialcraft").filter(|rest| !rest.starts_with('-')).map(|rest| format!("MaterialWaraq{rest}"));
+    let names: Vec<&str> = waraq.as_deref().into_iter().chain([exe]).collect();
+    let beside = names.iter().map(|name| app_dir.join(name));
+    let sibling = app_dir.parent().into_iter().flat_map(|root| {
+        ["MaterialWaraq", "MaterialCraft"].into_iter().flat_map(|folder| names.iter().map(move |name| root.join(folder).join(name)))
+    });
+    beside.chain(sibling).find(|p| p.is_file())
 }
 
-/// A command for a MaterialCraft executable that opens no console window.
+/// A command for a MaterialWaraq executable that opens no console window.
 #[cfg(not(target_arch = "wasm32"))]
 fn quiet(program: &std::path::Path) -> std::process::Command {
     #[allow(unused_mut)]
@@ -348,14 +353,14 @@ fn quiet(program: &std::path::Path) -> std::process::Command {
     c
 }
 
-/// Open `package` (a published material or authoring package) in the MaterialCraft app (`$MATERIALCRAFT`, next to this
-/// program, in the sibling `MaterialCraft` folder, or on `PATH`).
+/// Open `package` (a published material or authoring package) in the MaterialWaraq app (`$MATERIALCRAFT`, next to this
+/// program, in the sibling `MaterialWaraq` folder, or on `PATH`).
 #[cfg(not(target_arch = "wasm32"))]
 pub fn open_in_materialcraft(package: &std::path::Path) -> Result<()> {
     let app = materialcraft_tool("materialcraft", "MATERIALCRAFT");
     quiet(&app).arg(package).spawn().map(drop).map_err(|e| {
         EngineError::Other(format!(
-            "MaterialCraft ({}) did not start: {e}. Install MaterialCraft next to TextureCraft or in a sibling MaterialCraft folder, or set MATERIALCRAFT",
+            "MaterialWaraq ({}) did not start: {e}. Install MaterialWaraq next to TextureWaraq or in a sibling MaterialWaraq folder, or set MATERIALCRAFT",
             app.display()
         ))
     })
@@ -365,7 +370,7 @@ pub fn open_in_materialcraft(package: &std::path::Path) -> Result<()> {
 #[cfg(not(target_arch = "wasm32"))]
 const HANDOFF_PREFIX: &str = "texturecraft-open-";
 
-/// Folders from earlier hand-offs older than this are removed (MaterialCraft may still have a young one open).
+/// Folders from earlier hand-offs older than this are removed (MaterialWaraq may still have a young one open).
 #[cfg(not(target_arch = "wasm32"))]
 const HANDOFF_MAX_AGE: std::time::Duration = std::time::Duration::from_secs(7 * 24 * 3600);
 
@@ -374,7 +379,7 @@ const HANDOFF_MAX_AGE: std::time::Duration = std::time::Duration::from_secs(7 * 
 /// file's path (for [`open_in_materialcraft`]). A fixed `<temp>/<name>` is guessable: on a shared `/tmp` another user
 /// could plant a file or link there first and the write would go through it. The folder name is random, is created
 /// exclusively (mode `0700` on Unix) and the file is created with `create_new` (mode `0600`), so nothing planted is ever written through.
-/// The folder stays after the call because MaterialCraft needs the file while it is open; folders over a week old go.
+/// The folder stays after the call because MaterialWaraq needs the file while it is open; folders over a week old go.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn stage_handoff_package(file_name: &str, package: &[u8]) -> Result<std::path::PathBuf> {
     stage_handoff_package_in(&crate::work_folder::work_folder(), file_name, package)
@@ -383,7 +388,7 @@ pub fn stage_handoff_package(file_name: &str, package: &[u8]) -> Result<std::pat
 #[cfg(not(target_arch = "wasm32"))]
 fn stage_handoff_package_in(base: &std::path::Path, file_name: &str, package: &[u8]) -> Result<std::path::PathBuf> {
     use std::io::Write;
-    let io = |e: std::io::Error| EngineError::Other(format!("cannot stage the package for MaterialCraft: {e}"));
+    let io = |e: std::io::Error| EngineError::Other(format!("cannot stage the package for MaterialWaraq: {e}"));
     if file_name.is_empty() || std::path::Path::new(file_name).file_name() != Some(std::ffi::OsStr::new(file_name)) {
         return Err(EngineError::Other(format!("`{file_name}` is not a plain file name")));
     }
@@ -454,7 +459,7 @@ fn cook_source(
     } else if is_mcraft(&bytes) {
         MCRAFT_EXT
     } else {
-        return Err(EngineError::Other("expected a MaterialCraft material or project archive".into()));
+        return Err(EngineError::Other("expected a MaterialWaraq material or project archive".into()));
     };
 
     let job = LinkJob {
@@ -501,7 +506,7 @@ pub fn cook_link_file(
 }
 
 impl Session {
-    /// Add a MaterialCraft material (`.mcmat` bytes, or a `.mcraft` package cooked first) as a
+    /// Add a MaterialWaraq material (`.mcmat` bytes, or a `.mcraft` package cooked first) as a
     /// fill layer at `place` (one undo step). Returns the new layer.
     pub fn add_linked_material_bytes_at(&mut self, bytes: &[u8], place: Place) -> Result<LayerId> {
         let ts = self.ts();
@@ -534,7 +539,7 @@ impl Session {
     pub fn add_cooked_material_to_set(&mut self, m: &CookedMaterial, source: Arc<Vec<u8>>, source_ext: &str, ts: usize, place: Place) -> Result<LayerId> {
         self.link_memory_budget().check(material_bytes(m).saturating_add(source.capacity() as u64))?;
         if m.maps.is_empty() {
-            return Err(EngineError::Other(format!("{} has no maps TextureCraft can paint with", m.interface.name)));
+            return Err(EngineError::Other(format!("{} has no maps TextureWaraq can paint with", m.interface.name)));
         }
 
         let label = format!("Add {}", m.interface.name);
@@ -667,7 +672,7 @@ impl Session {
                 return Err(EngineError::Other(format!("layer {} is not a fill", id.0)));
             };
 
-            let link = fill.link.as_mut().ok_or_else(|| EngineError::Other(format!("layer {} is not a MaterialCraft material", id.0)))?;
+            let link = fill.link.as_mut().ok_or_else(|| EngineError::Other(format!("layer {} is not a MaterialWaraq material", id.0)))?;
             if let Some(resolution) = resolution_change {
                 link.resolution = resolution;
             }
@@ -797,9 +802,9 @@ mod tests {
     #[test]
     fn launcher_layout_finds_the_sibling_materialcraft_folder() {
         let root = tempfile::tempdir().unwrap();
-        let app = root.path().join("TextureCraft");
+        let app = root.path().join("TextureWaraq");
         std::fs::create_dir_all(&app).unwrap();
-        let tool = touch(&root.path().join("MaterialCraft"), "materialcraft-cli");
+        let tool = touch(&root.path().join("MaterialWaraq"), "materialcraft-cli");
         assert_eq!(super::find_installed_tool(&app, "materialcraft-cli"), Some(tool));
     }
 
@@ -807,9 +812,9 @@ mod tests {
     #[test]
     fn a_tool_beside_the_program_wins_over_the_sibling_folder() {
         let root = tempfile::tempdir().unwrap();
-        let app = root.path().join("TextureCraft");
+        let app = root.path().join("TextureWaraq");
         let beside = touch(&app, "materialcraft-cli");
-        touch(&root.path().join("MaterialCraft"), "materialcraft-cli");
+        touch(&root.path().join("MaterialWaraq"), "materialcraft-cli");
         assert_eq!(super::find_installed_tool(&app, "materialcraft-cli"), Some(beside));
     }
 
@@ -817,8 +822,8 @@ mod tests {
     #[test]
     fn a_missing_tool_is_none_so_the_caller_falls_back_to_path() {
         let root = tempfile::tempdir().unwrap();
-        let app = root.path().join("TextureCraft");
-        std::fs::create_dir_all(root.path().join("MaterialCraft")).unwrap();
+        let app = root.path().join("TextureWaraq");
+        std::fs::create_dir_all(root.path().join("MaterialWaraq")).unwrap();
         assert_eq!(super::find_installed_tool(&app, "materialcraft-cli"), None);
     }
 
@@ -826,9 +831,9 @@ mod tests {
     #[test]
     fn a_folder_named_like_the_tool_is_not_the_tool() {
         let root = tempfile::tempdir().unwrap();
-        let app = root.path().join("TextureCraft");
+        let app = root.path().join("TextureWaraq");
         std::fs::create_dir_all(app.join("materialcraft-cli")).unwrap();
-        std::fs::create_dir_all(root.path().join("MaterialCraft").join("materialcraft-cli")).unwrap();
+        std::fs::create_dir_all(root.path().join("MaterialWaraq").join("materialcraft-cli")).unwrap();
         assert_eq!(super::find_installed_tool(&app, "materialcraft-cli"), None);
     }
 
@@ -845,7 +850,7 @@ mod tests {
     #[test]
     fn a_missing_app_folder_is_none() {
         let root = tempfile::tempdir().unwrap();
-        let gone = root.path().join("nowhere").join("TextureCraft");
+        let gone = root.path().join("nowhere").join("TextureWaraq");
         assert_eq!(super::find_installed_tool(&gone, "materialcraft-cli"), None);
     }
 

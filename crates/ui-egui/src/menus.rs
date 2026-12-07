@@ -106,14 +106,14 @@ pub const CATALOG: &[Item] = &[
     it("Help", "Documentation", "ui.help.docs", None),
     it("Help", "Shortcuts List", "ui.help.shortcuts", None),
     sep("Help"),
-    it("Help", "Discord", "ui.help.discord", None),
+    it("Help", "More Waraq Apps", "ui.help.website", None),
     it("Help", "Report a Bug", "ui.help.bug", None),
     it("Help", "Show Log", "ui.help.showLog", None),
     it("Help", "Export Log", "ui.help.exportLog", None),
     sep("Help"),
     #[cfg(not(target_arch = "wasm32"))]
     it("Help", "Check for Updates", "ui.help.checkForUpdates", None),
-    it("Help", "About TextureCraft", "ui.about", None),
+    it("Help", "About TextureWaraq", "ui.about", None),
 ];
 
 /// Ids the shell handles itself.
@@ -126,7 +126,7 @@ fn ui_needs_project(id: &str) -> bool {
     matches!(id, "ui.export" | "ui.projectConfig" | "ui.uvChecker" | "ui.mode.bake" | "ui.mode.paint" | "ui.mode.render" | "ui.saveAsTemplate")
 }
 
-/// Menu items the reference has and TextureCraft has no function for yet: shown greyed with the
+/// Menu items the reference has and TextureWaraq has no function for yet: shown greyed with the
 /// hint "Not available yet", never run, and not listed as implemented
 pub const UNAVAILABLE: [&str; 4] = ["ui.saveReduced", "ui.view.pythonConsole", "ui.view.onlineAssets", "ui.toolbar.plugins"];
 
@@ -282,13 +282,12 @@ pub fn invoke(app: &mut TextureCraftApp, ctx: &egui::Context, id: &str) {
         "ui.about" => app.ui.windows.about = true,
         #[cfg(not(target_arch = "wasm32"))]
         "ui.help.checkForUpdates" => crate::updates_ui::request_check(app, ctx),
-        "ui.help.discord" => ctx.open_url(egui::OpenUrl::new_tab("https://discord.gg/artcraft")),
-        "ui.help.website" => ctx.open_url(egui::OpenUrl::new_tab("https://getartcraft.com/apps/texturecraft")),
-        "ui.help.docs" => ctx.open_url(egui::OpenUrl::new_tab("https://github.com/storytold/texturecraft#readme")),
-        "ui.help.releaseNotes" => ctx.open_url(egui::OpenUrl::new_tab("https://github.com/storytold/texturecraft/releases")),
+        "ui.help.website" => ctx.open_url(egui::OpenUrl::new_tab("https://waraqapps.com")),
+        "ui.help.docs" => ctx.open_url(egui::OpenUrl::new_tab("https://github.com/waraq-apps/texturewaraq#readme")),
+        "ui.help.releaseNotes" => ctx.open_url(egui::OpenUrl::new_tab("https://github.com/waraq-apps/texturewaraq/releases")),
         "ui.help.showLog" => crate::windows::show_log(app, ctx),
         "ui.help.exportLog" => crate::windows::export_log(app),
-        "ui.help.bug" => ctx.open_url(egui::OpenUrl::new_tab("https://github.com/storytold/texturecraft/issues")),
+        "ui.help.bug" => ctx.open_url(egui::OpenUrl::new_tab("https://github.com/waraq-apps/texturewaraq/issues")),
         _ => {
             if crate::windows::file_action(app, ctx, id) {
                 return;

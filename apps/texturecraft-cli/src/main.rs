@@ -1,4 +1,4 @@
-//! Headless TextureCraft command line. Never opens a window. See the library crate for the commands.
+//! Headless TextureWaraq command line. Never opens a window. See the library crate for the commands.
 #![forbid(unsafe_code)]
 
 fn main() {

@@ -1,4 +1,4 @@
-//! MaterialCraft materials (`.mcmat`) as linked fill layers: import, parameters, re-cooks,
+//! MaterialWaraq materials (`.mcmat`) as linked fill layers: import, parameters, re-cooks,
 //! undo, mesh-map inputs and saving. Cooking through a real `materialcraft-cli` runs only when
 //! `MATERIALCRAFT_CLI` points at one.
 
@@ -367,7 +367,7 @@ fn projects_save_the_link_and_its_package() {
     assert!(other.doc.resources.contains_key(&link(&other, copy).package));
 }
 
-/// The whole path through a real MaterialCraft: a package cooks on import, then re-cooks.
+/// The whole path through a real MaterialWaraq: a package cooks on import, then re-cooks.
 #[test]
 fn cooks_through_materialcraft_cli_when_available() {
     let Some(cli) = std::env::var_os("MATERIALCRAFT_CLI") else {
@@ -494,7 +494,7 @@ fn installing_a_bake_reuses_its_encoded_map_buffers() {
 
 #[cfg(target_os = "linux")]
 #[test]
-#[ignore = "requires MaterialCraft CLI and at least 8 GiB of available memory"]
+#[ignore = "requires MaterialWaraq CLI and at least 8 GiB of available memory"]
 fn three_8k_maps_respect_budget_and_survive_reopen() {
     use texturecraft_engine::formats::save_ram_budget;
     use texturecraft_engine::link_cmds::cook_link_file;
@@ -539,7 +539,7 @@ fn three_8k_maps_respect_budget_and_survive_reopen() {
 
     let error = cook_link_file(&path, RESOLUTION, None, companion_limited, Arc::default()).unwrap_err();
 
-    assert!(error.to_string().contains("MaterialCraft cook failed"), "{error}");
+    assert!(error.to_string().contains("MaterialWaraq cook failed"), "{error}");
     assert!(error.to_string().contains("configured cap"), "{error}");
     assert_eq!(session.to_project_bytes().unwrap(), original);
 
@@ -552,7 +552,7 @@ fn three_8k_maps_respect_budget_and_survive_reopen() {
 
     let layer = session.add_cooked_material(&cook, source.package, source.source_ext, Place::Selection).unwrap();
     let save_blocked = session.to_project_bytes().unwrap_err();
-    assert!(save_blocked.to_string().contains("a MaterialCraft cook is using the RAM allowance"));
+    assert!(save_blocked.to_string().contains("a MaterialWaraq cook is using the RAM allowance"));
     drop(cook);
     let encoded = session.to_project_bytes().unwrap();
 

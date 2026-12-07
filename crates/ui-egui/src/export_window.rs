@@ -166,7 +166,7 @@ const MAP_FORMAT_WIDTH: f32 = 61.2;
 /// Width of a map's own size list
 const MAP_SIZE_WIDTH: f32 = 100.0;
 
-/// The console's least width: the reference's 300 at TextureCraft's narrower window
+/// The console's least width: the reference's 300 at TextureWaraq's narrower window
 pub(crate) const CONSOLE_WIDTH: f32 = 284.0;
 /// The file tree's least width
 const MIN_TREE_WIDTH: f32 = 300.0;
@@ -203,7 +203,7 @@ const TREE_BITS_GAP: f32 = 14.0;
 pub(crate) const SIZES: [u32; 7] = [128, 256, 512, 1024, 2048, 4096, 8192];
 
 /// Templates the reference lists above the separator, in its order (one more carries a vendor
-/// name and is left out). TextureCraft has some of them; the others are listed greyed.
+/// name and is left out). TextureWaraq has some of them; the others are listed greyed.
 const FIRST_GROUP: [&str; 7] = [
     "2D View",
     "Document channels + Normal + AO (No Alpha)",
@@ -217,7 +217,7 @@ const FIRST_GROUP: [&str; 7] = [
 /// First-group templates a texture set cannot override to (the reference leaves them out there)
 const NOT_PER_SET: [&str; 4] = ["Sketchfab", "USDz (Apple AR)", "glTF PBR Metal Roughness", "glTF PBR Metal Roughness + Displacement texture (experimental)"];
 
-/// The File type list in the reference order: (name, the format; None for the ones TextureCraft
+/// The File type list in the reference order: (name, the format; None for the ones TextureWaraq
 /// cannot write yet, listed greyed)
 pub(crate) const FILE_TYPES: [(&str, Option<FileFormat>); 14] = [
     ("bmp", Some(FileFormat::Bmp)),
@@ -349,7 +349,7 @@ pub(super) fn template_label<'a>(session: &texturecraft_engine::Session, name: &
     if session.has_user_export_preset(name) { name } else { label }
 }
 
-/// The template list: the first group (name, whether TextureCraft has it), then the others
+/// The template list: the first group (name, whether TextureWaraq has it), then the others
 /// (built-in and user templates) sorted by name.
 pub(crate) fn template_groups(app: &TextureCraftApp, builtins: &[ExportPreset]) -> (Vec<(&'static str, bool)>, Vec<String>) {
     let first = FIRST_GROUP.iter().map(|name| (*name, builtins.iter().any(|p| p.name == *name))).collect();

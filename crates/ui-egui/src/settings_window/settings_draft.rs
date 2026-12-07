@@ -61,7 +61,7 @@ impl SettingsDraft {
         self.agents.get(AGENTS)
     }
 
-    /// TextureCraft's own agents consent the AI Agents page shows now (`connectAgents`).
+    /// TextureWaraq's own agents consent the AI Agents page shows now (`connectAgents`).
     #[cfg(not(target_arch = "wasm32"))]
     pub fn connect_agents(&self) -> Option<bool> {
         self.agents.get(&format!("{AGENTS}.{}", texturecraft_automation::agents::CONNECT_AGENTS))
@@ -77,7 +77,7 @@ impl SettingsDraft {
     }
 }
 
-/// The agent settings as the AI Agents page edits them: the framework's, and TextureCraft's own consent.
+/// The agent settings as the AI Agents page edits them: the framework's, and TextureWaraq's own consent.
 #[cfg(not(target_arch = "wasm32"))]
 fn shown_agent_settings(agents: &crate::agents::Agents) -> serde_json::Value {
     let mut shown = serde_json::to_value(agents.settings()).unwrap_or_default();

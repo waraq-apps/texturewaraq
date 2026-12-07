@@ -148,7 +148,13 @@ pub(crate) fn show(app: &mut TextureCraftApp, ctx: &egui::Context) {
                                             if let Some(agents) = &app.agents {
                                                 let status = agents.status().clone();
                                                 let mcp_flag = agents.mcp_flag();
-                                                craft_automation::ui::agents::AgentsPage::new(AGENTS, &mut draft.agents, &status).mcp_flag(mcp_flag).show(ui);
+                                                craft_ui::runtime::env::with_env(
+                                                    ui,
+                                                    |env| env.words = Some(craft_ui::runtime::env::WordsOverride::Overlay(agent_words())),
+                                                    |ui| {
+                                                        craft_automation::ui::agents::AgentsPage::new(AGENTS, &mut draft.agents, &status).mcp_flag(mcp_flag).show(ui)
+                                                    },
+                                                );
                                                 if !mcp_flag {
                                                     own_consent(ui, &mut draft.agents, &status);
                                                 }
@@ -197,7 +203,22 @@ fn agents_page_shown(app: &TextureCraftApp) -> bool {
     app.agents.is_some()
 }
 
-/// Under the AI Agents page without the suite's `AI-MCP` flag: TextureCraft's own consent (`connectAgents`, off by
+/// The shared page's two sentences that name upstream's launcher, in TextureWaraq's words. The id and English text
+/// must equal craft-automation's, or the row is ignored.
+#[cfg(not(target_arch = "wasm32"))]
+fn agent_words() -> craft_i18n::WordRows {
+    craft_i18n::WordRows::new()
+        .row(
+            craft_i18n::Word::keyed("agents.intro", "AI apps such as Claude can open, edit and save documents in this window while ArtCraft Launcher › Settings › AI agents › Let AI agents use Craft apps is on. Only programs on this computer can connect."),
+            tr("AI apps such as Claude can open, edit and save documents in this window while Let AI agents use this window is on. Only programs on this computer can connect."),
+        )
+        .row(
+            craft_i18n::Word::keyed("agents.off", "Off: turn on AI agents in ArtCraft Launcher › Settings › AI agents."),
+            tr("Off: turn on Let AI agents use this window."),
+        )
+}
+
+/// Under the AI Agents page without the suite's `AI-MCP` flag: TextureWaraq's own consent (`connectAgents`, off by
 /// default), what it does, and where the link stands (the shared page shows its status only with the flag).
 #[cfg(not(target_arch = "wasm32"))]
 fn own_consent(ui: &mut Ui, draft: &mut craft_ui::patterns::preferences::SettingsDraft, status: &craft_automation::agents::AgentLinkStatus) {
@@ -213,7 +234,7 @@ fn own_consent(ui: &mut Ui, draft: &mut craft_ui::patterns::preferences::Setting
     let line = if status.launch_flags {
         words.managed.as_str().to_owned()
     } else if let Some(problem) = &status.problem {
-        words.problem(problem, texturecraft_automation::agents::APP_NAME)
+        words.problem(problem, "TextureWaraq")
     } else if let Some(port) = status.port {
         words.listening.fill(&[("port", &port.to_string())])
     } else {
@@ -602,7 +623,7 @@ fn general(
     });
 
     #[cfg(not(target_arch = "wasm32"))]
-    ui.small(tr("Cooked material maps and packages for MaterialCraft go to its work folder."));
+    ui.small(tr("Cooked material maps and packages for MaterialWaraq go to its work folder."));
 
     row(ui, tr("Local cache budget (in MB)"), |ui, label| {
         ui.spacing_mut().item_spacing.x = 2.0;
@@ -637,7 +658,7 @@ fn general(
                     .custom_parser(move |text| if text.trim().eq_ignore_ascii_case(auto) { Some(0.0) } else { text.trim().parse().ok() }),
             )
             .labelled_by(label)
-            .on_hover_text(tr("Memory for maps TextureCraft can rebuild: generator fields, curvature and micro details, layers below the painted one, path tiles and thumbnails. On Auto they are kept while the system has memory to spare and the least recently used go first when it gets tight or they pass Max RAM for file work. A number caps them in MB as well."))
+            .on_hover_text(tr("Memory for maps TextureWaraq can rebuild: generator fields, curvature and micro details, layers below the painted one, path tiles and thumbnails. On Auto they are kept while the system has memory to spare and the least recently used go first when it gets tight or they pass Max RAM for file work. A number caps them in MB as well."))
             .changed();
         if changed {
             prefs.cache_budget_mib = (mib > 0).then_some(mib);
@@ -665,7 +686,7 @@ fn general(
         if crate::has_data_root() {
             ui.label(RichText::new(crate::data_dir().display().to_string()).small().color(tokens.text_dim))
                 .labelled_by(label)
-                .on_hover_text(tr("TextureCraft Nightly keeps its data in its own profile."));
+                .on_hover_text(tr("TextureWaraq Nightly keeps its data in its own profile."));
             return;
         }
 
@@ -735,7 +756,7 @@ fn general(
 }
 
 /// The built-in library locations as (name, path): the user's assets in the data folder, the
-/// assets built into TextureCraft, and the font folders text alphas read.
+/// assets built into TextureWaraq, and the font folders text alphas read.
 pub fn built_in_locations() -> Vec<(String, String)> {
     let starter = ("starter_assets".to_owned(), tr("(built in)").to_owned());
     #[cfg(target_arch = "wasm32")]
