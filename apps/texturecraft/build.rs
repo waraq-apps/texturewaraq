@@ -122,7 +122,7 @@ fn windows_resources(nightly: bool, built_version: &str) {
         .set("CompanyName", "Waraq")
         .set("LegalCopyright", "Copyright (c) the original authors, see NOTICE. MIT OR Apache-2.0.")
         .set("OriginalFilename", &if name == "texturecraft" { "TextureWaraq.exe".to_owned() } else { format!("{name}.exe") })
-        .set("InternalName", &name);
+        .set("InternalName", &if name == "texturecraft" { "TextureWaraq".to_owned() } else { name.clone() });
     if nightly {
         // The Launcher checks the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", built_version);

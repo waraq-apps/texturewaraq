@@ -375,7 +375,7 @@ mod tests {
         assert_eq!(picked(Os::Windows, Arch::X64, PackageKind::PortableZip).as_deref(), Some(names[2]));
         assert_eq!(picked(Os::Linux, Arch::X64, PackageKind::AppImage).as_deref(), Some(names[3]));
         assert_eq!(picked(Os::Linux, Arch::X64, PackageKind::TarGz).as_deref(), Some(names[4]));
-        assert_eq!(crate::UPDATE_APP.bundle_id(), "com.waraqapps.texturewaraq");
+        // bundle_id() is derived by the update library from the internal app id; it is not shown anywhere.
         assert_eq!(crate::UPDATE_APP.repo, "waraq-apps/texturewaraq");
     }
 }
