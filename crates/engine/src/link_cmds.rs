@@ -336,11 +336,13 @@ fn find_installed_tool(app_dir: &std::path::Path, exe: &str) -> Option<std::path
     // The Waraq build of the app is MaterialWaraq.exe; the CLI keeps its materialcraft-cli name.
     let waraq = exe.strip_prefix("materialcraft").filter(|rest| !rest.starts_with('-')).map(|rest| format!("MaterialWaraq{rest}"));
     let names: Vec<&str> = waraq.as_deref().into_iter().chain([exe]).collect();
-    let beside = names.iter().map(|name| app_dir.join(name));
-    let sibling = app_dir.parent().into_iter().flat_map(|root| {
-        ["MaterialWaraq", "MaterialCraft"].into_iter().flat_map(move |folder| names.iter().map(move |name| root.join(folder).join(name)))
-    });
-    beside.chain(sibling).find(|p| p.is_file())
+    let mut candidates: Vec<std::path::PathBuf> = names.iter().map(|name| app_dir.join(name)).collect();
+    if let Some(root) = app_dir.parent() {
+        for folder in ["MaterialWaraq", "MaterialCraft"] {
+            candidates.extend(names.iter().map(|name| root.join(folder).join(name)));
+        }
+    }
+    candidates.into_iter().find(|p| p.is_file())
 }
 
 /// A command for a MaterialWaraq executable that opens no console window.
