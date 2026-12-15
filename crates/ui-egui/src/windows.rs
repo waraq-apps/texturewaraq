@@ -405,7 +405,6 @@ fn about(app: &mut TextureCraftApp, ctx: &egui::Context) {
             ui.label(RichText::new(tr("More Waraq apps")).strong().color(tk.text_strong));
             ui.label(crate::waraq::apps_line());
             ui.add_space(6.0);
-            ui.label(RichText::new(tr("TextureWaraq is a modified version of TextureCraft by storytold (MIT OR Apache-2.0).")).color(tk.text_dim));
         });
     });
     app.ui.windows.about = open;

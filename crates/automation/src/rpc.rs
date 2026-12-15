@@ -1,6 +1,6 @@
 //! Headless JSON-lines server with the app's control-channel envelope:
 //! `{"id","method","params"}` → `{"id","ok":true,"result"}` | `{"id","ok":false,"error"}`.
-//! `texturecraft-cli serve` runs it on stdio or on a loopback TCP port (first request `auth`).
+//! `texturewaraq-cli serve` runs it on stdio or on a loopback TCP port (first request `auth`).
 //!
 //! Methods: the app's `ping`, `command.run {id, params?}`, `command.list {filter?}`,
 //! `session.inspect`, plus `command.batch {steps}`, `project.open {path}`,

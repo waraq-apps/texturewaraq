@@ -22,7 +22,7 @@ APP_NOTICES = ("README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUT
 OPTIONAL_NOTICES = ("LICENSE", "COPYRIGHT")
 IDENTITY = "A" * 40
 TEAM = "DJ6XS33FX8"
-APP_CONFIG_ID = "ai.storyteller.texturecraft.nightly"
+APP_CONFIG_ID = "com.waraqapps.texturewaraq.nightly"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 VERSION = "0.24.0-nightly.20261124.7.2.g" + COMMIT[:12]
 ASSET = f"texturecraft-{VERSION}-macos-aarch64-nightly.zip"
@@ -134,7 +134,7 @@ class Signature(unittest.TestCase):
             self.assertFalse(self.check(self.DETAILS.replace(missing, "")), missing)
         self.assertFalse(self.check(self.DETAILS.replace("flags=0x10000(runtime)", "flags=0x0(none)")))
         self.assertFalse(self.check(self.DETAILS, team="ZZZZZZZZZZ"))
-        self.assertFalse(self.check(self.DETAILS.replace(APP_CONFIG_ID, "ai.storyteller.texturecraft")))
+        self.assertFalse(self.check(self.DETAILS.replace(APP_CONFIG_ID, "com.waraqapps.texturewaraq")))
 
 
 class Assessment(unittest.TestCase):
@@ -306,7 +306,7 @@ class PackageFixture:
         for relative in (*notices, "packaging/env.sh", "packaging/nightly-common.sh", "packaging/nightly_paths.py",
                          "packaging/macos/nightly.sh", "packaging/macos/nightly-lib.sh",
                          "packaging/macos/Info.plist.in", "packaging/macos/nightly_plist.py",
-                         "assets/app-icon/texturecraft-nightly.icns"):
+                         "assets/app-icon/texturewaraq-nightly.icns"):
             target = checkout / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / relative, target)
@@ -353,7 +353,7 @@ class Build(unittest.TestCase):
         archive = f.package(fonts)
         source = HERE.parents[1]
         resources = f"{APP}/Contents/Resources"
-        icon = "texturecraft-nightly.icns"
+        icon = "texturewaraq-nightly.icns"
         notice_files = {name: (source / name).read_bytes() for name in APP_NOTICES}
         notice_files.update({name: (source / name).read_bytes() for name in OPTIONAL_NOTICES if (source / name).is_file()})
         notice_files.update({f"OFL-{family}.txt": data for family, data in fonts.items()})

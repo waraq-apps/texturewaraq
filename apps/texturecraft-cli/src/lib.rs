@@ -1,6 +1,6 @@
 //! Headless TextureWaraq command line: inspect, script, bake, export and render projects, and
 //! serve agents over MCP or JSON lines. Never opens a window. `run` is the whole program, so it can
-//! be tested in-process as well as through the binary; `texturecraft-cli --help` lists the
+//! be tested in-process as well as through the binary; `texturewaraq-cli --help` lists the
 //! subcommands. The conventions are RFC-0018's: exit 0, 1 (a command failed) or 2 (a usage error),
 //! results on stdout, `error: <message>` on stderr.
 #![forbid(unsafe_code)]
@@ -26,7 +26,7 @@ use args::{
 };
 use error::{CliError, unicode};
 
-/// Writes a line. A closed pipe (`texturecraft-cli info x | head`) is not worth an error: the rest
+/// Writes a line. A closed pipe (`texturewaraq-cli info x | head`) is not worth an error: the rest
 /// of the output is dropped.
 macro_rules! outln {
     ($to:expr, $($arg:tt)*) => {
@@ -385,7 +385,7 @@ fn mcp(args: &McpArgs, prefs: &DesktopPrefs, window: bool, err: &mut dyn Write) 
         Some(port) => {
             outln!(
                 err,
-                "texturecraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Let AI agents use this window in TextureWaraq's Edit › Settings › AI Agents and run plain `texturecraft-cli mcp`, which finds the open window by itself"
+                "texturewaraq-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on Let AI agents use this window in TextureWaraq's Edit › Settings › AI Agents and run plain `texturewaraq-cli mcp`, which finds the open window by itself"
             );
             TexturecraftMcp::bridge(BridgeClient::new(port, client_token(port, args.token.clone())?))
         }
@@ -429,8 +429,8 @@ fn serve(args: &ServeArgs, prefs: &DesktopPrefs, err: &mut dyn Write) -> Result<
             let addr = listener.local_addr().map_err(CliError::Serve)?;
             let (token, file) = server_token(addr.port())?;
             match file {
-                Some(f) => outln!(err, "texturecraft-cli: serving on {addr}; token in {}", f.display()),
-                None => outln!(err, "texturecraft-cli: serving on {addr}; token from TEXTURECRAFT_CONTROL_TOKEN"),
+                Some(f) => outln!(err, "texturewaraq-cli: serving on {addr}; token in {}", f.display()),
+                None => outln!(err, "texturewaraq-cli: serving on {addr}; token from TEXTURECRAFT_CONTROL_TOKEN"),
             }
             rpc::serve_listener(listener, h, token)?;
         }

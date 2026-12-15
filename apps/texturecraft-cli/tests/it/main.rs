@@ -12,9 +12,9 @@ use std::path::{Path, PathBuf};
 
 /// Nextest supplies the runtime path when a test archive runs on another machine.
 fn cli_binary() -> OsString {
-    std::env::var_os("CARGO_BIN_EXE_texturecraft-cli")
-        .or_else(|| std::env::var_os("NEXTEST_BIN_EXE_texturecraft-cli"))
-        .unwrap_or_else(|| env!("CARGO_BIN_EXE_texturecraft-cli").into())
+    std::env::var_os("CARGO_BIN_EXE_texturewaraq-cli")
+        .or_else(|| std::env::var_os("NEXTEST_BIN_EXE_texturewaraq-cli"))
+        .unwrap_or_else(|| env!("CARGO_BIN_EXE_texturewaraq-cli").into())
 }
 
 /// The binary under test. Built for the tests, it links the renderer with `test-support` (a
@@ -49,7 +49,7 @@ where
 
 /// A new, empty folder for one test.
 pub fn workdir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("texturecraft-cli-{}-{name}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("texturewaraq-cli-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir

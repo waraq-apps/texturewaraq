@@ -88,7 +88,6 @@
 	Aperture	Blende
 	Apply Diffusion	Diffusion anwenden
 	Apply smart mask {name}	Smart-Maske {name} anwenden
-	ArtCraft website...	ArtCraft-Website...
 	Assets	Assets
 	Attenuation	Abschwächung
 	Auto	Auto
@@ -488,7 +487,6 @@
 	Invert quick mask	Schnellmaske invertieren
 	Invert show/hide	Ein-/Ausblenden umkehren
 	Jitters	Streuung
-	Join the ArtCraft community on Discord	Der ArtCraft-Community auf Discord beitreten
 	Join the community (Discord)...	Der Community beitreten (Discord)...
 	Keep editing	Weiter bearbeiten
 	Key light (shadow-casting light, direct only)	Führungslicht (schattenwerfendes Licht, nur direkt)
@@ -521,7 +519,6 @@
 	Lock Output Size	Ausgabegröße sperren
 	Log	Protokoll
 	Low Poly Mesh Suffix	Suffix für Low-Poly-Mesh
-	Made by the ArtCraft team and community.	Entwickelt vom ArtCraft-Team und der Community.
 	Magenta / green	Magenta / Grün
 	Main shader	Haupt-Shader
 	Manage layouts	Anordnungen verwalten
@@ -984,7 +981,7 @@
 	Use an equirectangular .hdr or .exr image as the environment	Ein equirektangulares .hdr- oder .exr-Bild als Umgebung verwenden
 	Use as brush alpha	Als Pinsel-Alpha verwenden
 	Use Low Poly Mesh as High Poly Mesh	Low-Poly-Mesh als High-Poly-Mesh verwenden
-	Use the control channel or `texturecraft-cli render` for screenshots	Für Screenshots den Steuerkanal oder `texturecraft-cli render` verwenden
+	Use the control channel or `texturewaraq-cli render` for screenshots	Für Screenshots den Steuerkanal oder `texturewaraq-cli render` verwenden
 	Use the operating system's window frame and buttons instead of TextureWaraq's own title bar	Fensterrahmen und Fenstertasten des Betriebssystems statt der eigenen Titelleiste von TextureWaraq verwenden
 	Use this brush (keeps its size)	Diesen Pinsel verwenden (Größe bleibt)
 	UV checker	UV-Schachbrett

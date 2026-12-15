@@ -1,4 +1,4 @@
-//! Plain `texturecraft-cli mcp`: tools go to the open TextureWaraq window while agents may use it
+//! Plain `texturewaraq-cli mcp`: tools go to the open TextureWaraq window while agents may use it
 //! ([`agents::allowed_now`]: the ArtCraft Launcher's switch with the suite's `AI-MCP` flag, a
 //! *Let AI agents use this window* in Edit › Settings › AI Agents without it), found through the connection file
 //! the app publishes in its settings folder, and otherwise to a session without a window, as `mcp`
@@ -44,7 +44,7 @@ pub struct LiveConfig {
     /// Whether the person lets agents use the open app, given the app's own consent saved in its
     /// settings folder ([`agents::allowed_now`]); tests replace it.
     pub allowed: fn(bool) -> bool,
-    /// The default agent folder for an empty folder setting (`Documents/ArtCraft/Agents/TextureWaraq`);
+    /// The default agent folder for an empty folder setting (`Documents/Waraq/Agents/TextureWaraq`);
     /// tests replace it.
     pub default_folder: Option<PathBuf>,
 }
@@ -61,7 +61,7 @@ impl LiveConfig {
             launch: None,
             launch_timeout: LAUNCH_TIMEOUT,
             allowed: agents::allowed_now,
-            default_folder: shared::default_folder(APP_NAME),
+            default_folder: agents::default_agent_folder(),
         }
     }
 }

@@ -11,12 +11,12 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and the
 # app (`texturecraft --version`) is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.TextureCraft.bundle.yml.
+# Manifest: packaging/linux/flatpak/com.waraqapps.TextureWaraq.bundle.yml.
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.texturecraft
+APP_ID=com.waraqapps.texturewaraq
 FLATPAK_ID="$APP_ID"
 # The remote indexes both app IDs on the stable ref branch; IDs isolate installations.
 FLATPAK_BRANCH=stable
@@ -86,7 +86,7 @@ WRAPPER
   chmod 755 "$WORK/stage/bin/texturecraft"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=TextureCraft$|Name=TextureCraft Nightly|" \
-      -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.texturecraft.nightly-v1|' \
+      -e 's|^StartupWMClass=.*|StartupWMClass=com.waraqapps.texturewaraq.nightly-v1|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
@@ -100,7 +100,7 @@ WRAPPER
   rm -f "$WORK/stage/share/metainfo/$APP_ID.metainfo.xml"
   rm -rf "$WORK/stage/share/mime"
   rm -rf "$WORK/stage/share/icons/hicolor"
-  NIGHTLY_ICON="$ROOT/assets/app-icon/texturecraft-nightly.png"
+  NIGHTLY_ICON="$ROOT/assets/app-icon/texturewaraq-nightly.png"
   if [[ ! -f "$NIGHTLY_ICON" ]]; then
     NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
   fi
@@ -108,16 +108,16 @@ WRAPPER
     "$WORK/stage/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png"
   # Omit conflicting MIME registrations and disable host Flatpak updater talk-name until
   # craft_update supports the nightly FLATPAK_ID. A Nightly bundle is also GUI-only: its tarball has
-  # no texturecraft-cli, and a CLI would read Stable's Documents/TextureCraft brushes.
+  # no texturewaraq-cli, and a CLI would read Stable's Documents/TextureCraft brushes.
   sed -e "s|ai\.storyteller\.texturecraft|$FLATPAK_ID|g" \
       -e '/share\/mime\/packages\//d' \
       -e '/^\( *\)# \.tcraft, plus mesh types/d' \
       -e '/bin\/texturecraft-cli/d' \
       -e '/--talk-name=org\.freedesktop\.Flatpak/d' \
       -e 's|- install -Dm755 bin/texturecraft /app/bin/texturecraft|- install -Dm755 bin/texturecraft-bin /app/libexec/texturecraft\n      - install -Dm755 bin/texturecraft /app/bin/texturecraft|' \
-      "$HERE/flatpak/ai.storyteller.TextureCraft.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
+      "$HERE/flatpak/com.waraqapps.TextureWaraq.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
 else
-  cp "$HERE/flatpak/ai.storyteller.TextureCraft.bundle.yml" "$WORK/$FLATPAK_ID.yml"
+  cp "$HERE/flatpak/com.waraqapps.TextureWaraq.bundle.yml" "$WORK/$FLATPAK_ID.yml"
 fi
 
 flatpak remote-add --user --if-not-exists flathub "$FLATHUB"

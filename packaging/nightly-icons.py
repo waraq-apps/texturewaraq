@@ -23,7 +23,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "assets" / "app-icon"
-STABLE_ID = "ai.storyteller.texturecraft"
+STABLE_ID = "com.waraqapps.texturewaraq"
 
 # The palette the artwork is drawn in, read from the tile itself (the three colours it is made of).
 INK = (11, 11, 12)
@@ -229,24 +229,24 @@ def nightly_frames(container):
 def targets():
     """Every Nightly asset the app and its packaging use, as (path, bytes)."""
     assets = []
-    icon_frames = nightly_frames((ICONS / "texturecraft.icns").read_bytes())
-    assets.append((ICONS / "texturecraft-nightly.icns", write_icns([(name, png) for _kind, name, _size, png in icon_frames])))
-    ico_frames = nightly_frames((ICONS / "texturecraft.ico").read_bytes())
-    assets.append((ICONS / "texturecraft-nightly.ico", write_ico([(size, png) for _kind, _name, size, png in ico_frames])))
+    icon_frames = nightly_frames((ICONS / "texturewaraq.icns").read_bytes())
+    assets.append((ICONS / "texturewaraq-nightly.icns", write_icns([(name, png) for _kind, name, _size, png in icon_frames])))
+    ico_frames = nightly_frames((ICONS / "texturewaraq.ico").read_bytes())
+    assets.append((ICONS / "texturewaraq-nightly.ico", write_ico([(size, png) for _kind, _name, size, png in ico_frames])))
     for size in NIGHTLY_SIZES:
         source = ICONS / "hicolor" / f"{size}x{size}" / "apps" / f"{STABLE_ID}.png"
         width, height, rgba = decode_png(source.read_bytes())
         assets.append((ICONS / "nightly" / f"{size}.png", encode_png(width, height, recolour(rgba))))
-    width, height, rgba = decode_png((ICONS / "texturecraft-1024.png").read_bytes())
-    assets.append((ICONS / "texturecraft-nightly-1024.png", encode_png(width, height, recolour(rgba))))
+    width, height, rgba = decode_png((ICONS / "texturewaraq-1024.png").read_bytes())
+    assets.append((ICONS / "texturewaraq-nightly-1024.png", encode_png(width, height, recolour(rgba))))
     # The window icon is the same 256 render the Nightly set carries.
     window = ICONS / "nightly" / "256.png"
-    assets.append((ICONS / "texturecraft-nightly.png", next(data for path, data in assets if path == window)))
+    assets.append((ICONS / "texturewaraq-nightly.png", next(data for path, data in assets if path == window)))
     return assets
 
 
 def provenance(assets):
-    inputs = [ICONS / "texturecraft.icns", ICONS / "texturecraft.ico", ICONS / "texturecraft-1024.png"]
+    inputs = [ICONS / "texturewaraq.icns", ICONS / "texturewaraq.ico", ICONS / "texturewaraq-1024.png"]
     inputs += [ICONS / "hicolor" / f"{size}x{size}" / "apps" / f"{STABLE_ID}.png" for size in NIGHTLY_SIZES]
     digest = lambda data: hashlib.sha256(data).hexdigest()
     return {

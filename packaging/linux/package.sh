@@ -17,7 +17,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.texturecraft
+APP_ID=com.waraqapps.texturewaraq
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -50,7 +50,7 @@ if [[ "${TEXTURECRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly
   export TEXTURECRAFT_BUILD_CHANNEL=nightly-v1
   export TEXTURECRAFT_OVERRIDE_VERSION="$VERSION"
 fi
-NIGHTLY_ICON="$ROOT/assets/app-icon/texturecraft-nightly.png"
+NIGHTLY_ICON="$ROOT/assets/app-icon/texturewaraq-nightly.png"
 if [[ ! -f "$NIGHTLY_ICON" ]]; then
   NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
 fi
@@ -65,7 +65,7 @@ echo "==> TextureCraft $VERSION for Linux $ARCH ($FORMATS, channel=${TEXTURECRAF
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   (cd "$ROOT" && cargo build --release --locked -p texturecraft -p texturecraft-cli ${CROSS_TARGET:+--target "$CROSS_TARGET"})
-  # The man-and-completions example writes texturecraft-cli's man pages and shell completions
+  # The man-and-completions example writes texturewaraq-cli's man pages and shell completions
   # below (Stable only: a Nightly ships no CLI). It is built in its own cargo run: built with the
   # binaries, its dev-dependencies' features would be unified into them. It is run here, so a
   # cross build builds it for the host.
@@ -82,13 +82,13 @@ rm -rf "$WORK"
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
 install -Dm755 "$BIN/texturecraft" "$STAGE/usr/bin/texturecraft"
 "${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/texturecraft" 2>/dev/null || true
-# The Nightly formats ship the GUI only (the kit's rule). texturecraft-cli loads its brush presets
+# The Nightly formats ship the GUI only (the kit's rule). texturewaraq-cli loads its brush presets
 # from the host's Documents/TextureCraft, which is Stable's folder (`crates/automation`'s Headless),
 # so a Nightly CLI would read and rewrite Stable's brushes. Stable keeps its CLI.
 if [[ "$IS_NIGHTLY" = 0 ]]; then
   install -Dm755 "$BIN/texturecraft-cli" "$STAGE/usr/bin/texturecraft-cli"
   "${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/texturecraft-cli" 2>/dev/null || true
-  # texturecraft-cli's man pages and shell completions (RFC-0018 rule 1.9), from its clap
+  # texturewaraq-cli's man pages and shell completions (RFC-0018 rule 1.9), from its clap
   # definition, written by the example built above (a --skip-build run needs it built too). zsh
   # reads site-functions on Fedora and openSUSE; the deb also links the completion into Debian's
   # vendor-completions (nfpm.yaml).
@@ -105,7 +105,7 @@ if [[ "$IS_NIGHTLY" = 0 ]]; then
 fi
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.texturecraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=com.waraqapps.texturewaraq.nightly-v1|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -159,7 +159,7 @@ if has deb || has rpm; then
   NFPM_STAGE="$STAGE"
   export NFPM_NAME="texturecraft"
   export NFPM_BIN="texturecraft"
-  export NFPM_CLI="texturecraft-cli"
+  export NFPM_CLI="texturewaraq-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
     export NFPM_NAME="texturecraft-nightly"

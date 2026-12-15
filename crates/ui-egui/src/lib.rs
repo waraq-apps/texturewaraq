@@ -255,7 +255,7 @@ pub use texturecraft_render::gpu_memory;
 /// The app as the updater knows it: its releases, and the icon and color of its update prompt.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::App = craft_update::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.texturecraft.png")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.waraqapps.texturewaraq.png")),
     accent: Some([0xc2, 0x67, 0x2b]),
     developer: "Waraq",
     ..craft_update::App::new("texturecraft", "TextureWaraq", "3D texture painting", "waraq-apps/texturewaraq")
@@ -1721,7 +1721,7 @@ pub fn data_folder(pref: &str) -> std::path::PathBuf {
     }
 
     let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_else(|_| ".".into());
-    std::path::Path::new(&home).join("Documents").join("TextureCraft")
+    std::path::Path::new(&home).join("Documents").join("TextureWaraq")
 }
 
 /// An absolute preview cache override, or the app's default under the user's cache directory.

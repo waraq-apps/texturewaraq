@@ -366,9 +366,9 @@ Everything TextureCraft does today, by area. What's still missing is in [`ROADMA
 
 Everything you can do in the window, an agent can do too:
 
-- **CLI:** `texturecraft-cli new builtin:material_ball out.tcraft`, `bake`, `export`, `render`,
+- **CLI:** `texturewaraq-cli new builtin:material_ball out.tcraft`, `bake`, `export`, `render`,
   `run <command> <params>`, `batch`, `commands`, `info`.
-- **MCP server:** `texturecraft-cli mcp` gives Claude and other agents tools to create projects,
+- **MCP server:** `texturewaraq-cli mcp` gives Claude and other agents tools to create projects,
   add layers and masks, paint strokes, add high polys and a cage, bake, export textures and the
   mesh, reimport a changed mesh, render previews and inspect everything they changed, with file
   access limited to the folders you give it.

@@ -64,7 +64,7 @@ fi
 
 rm -rf "$WORK"
 mkdir -p "$WORK/bin"
-for bin in texturecraft texturecraft-cli; do
+for bin in texturecraft texturewaraq-cli; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   lipo -create -output "$WORK/bin/$bin" "${inputs[@]}"
@@ -117,10 +117,10 @@ echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
 cp "$WORK/bin/texturecraft" "$APP/Contents/MacOS/TextureCraft"
-# The CLI too, beside the app's executable: the ArtCraft Launcher finds `texturecraft-cli` next to it
-# and registers `texturecraft-cli mcp` for agents, which starts the app beside it when it is closed.
+# The CLI too, beside the app's executable: the ArtCraft Launcher finds `texturewaraq-cli` next to it
+# and registers `texturewaraq-cli mcp` for agents, which starts the app beside it when it is closed.
 cp "$WORK/bin/texturecraft-cli" "$APP/Contents/MacOS/texturecraft-cli"
-cp "$ROOT/assets/app-icon/texturecraft.icns" "$APP/Contents/Resources/TextureCraft.icns"
+cp "$ROOT/assets/app-icon/texturewaraq.icns" "$APP/Contents/Resources/TextureCraft.icns"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" \
   -e "s/@BUILD_SHA@/${TEXTURECRAFT_BUILD_SHA:-unknown}/g" \
   "$HERE/Info.plist.in" >"$APP/Contents/Info.plist"
@@ -132,7 +132,7 @@ copy_docs "$APP/Contents/Resources"
 # Sign inside-out: nested code first, then the bundle itself (no --deep on the final signature).
 # The bundled CLI is nested executable code, signed as the standalone CLI is (its own identifier,
 # hardened runtime), before the app's executable and the bundle are sealed.
-sign --options runtime --identifier ai.storyteller.texturecraft-cli "$APP/Contents/MacOS/texturecraft-cli"
+sign --options runtime --identifier com.waraqapps.texturewaraq-cli "$APP/Contents/MacOS/texturecraft-cli"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/TextureCraft"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
@@ -174,7 +174,7 @@ cp "$WORK/bin/texturecraft-cli" "$CLI_DIR/"
 copy_docs "$CLI_DIR"
 # Same Developer ID and hardened runtime as the app, with an explicit reverse-DNS identifier
 # (codesign would otherwise use the bare file name).
-sign --options runtime --identifier ai.storyteller.texturecraft-cli "$CLI_DIR/texturecraft-cli"
+sign --options runtime --identifier com.waraqapps.texturewaraq-cli "$CLI_DIR/texturecraft-cli"
 codesign --verify --strict --verbose=2 "$CLI_DIR/texturecraft-cli"
 rm -f "$CLI_ZIP"
 ditto -c -k --keepParent "$CLI_DIR" "$CLI_ZIP"

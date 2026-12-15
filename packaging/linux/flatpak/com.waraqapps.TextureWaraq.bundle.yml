@@ -9,9 +9,9 @@
 # Wayland, xkbcommon and Vulkan at runtime; the freedesktop runtime has all of them, and the
 # GPU driver comes from its org.freedesktop.Platform.GL extension.
 #
-# ai.storyteller.TextureCraft.yml (same directory) is the from-source manifest for Flathub. Keep
+# com.waraqapps.TextureWaraq.yml (same directory) is the from-source manifest for Flathub. Keep
 # runtime-version and finish-args identical in both (packaging-lint checks this).
-id: ai.storyteller.texturecraft
+id: com.waraqapps.texturewaraq
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
@@ -42,11 +42,11 @@ modules:
     build-commands:
       - install -Dm755 bin/texturecraft /app/bin/texturecraft
       - install -Dm755 bin/texturecraft-cli /app/bin/texturecraft-cli
-      - install -Dm644 share/applications/ai.storyteller.texturecraft.desktop /app/share/applications/ai.storyteller.texturecraft.desktop
+      - install -Dm644 share/applications/com.waraqapps.texturewaraq.desktop /app/share/applications/com.waraqapps.texturewaraq.desktop
       # .tcraft, plus mesh types older shared-mime-info databases lack.
-      - install -Dm644 share/mime/packages/ai.storyteller.texturecraft.xml /app/share/mime/packages/ai.storyteller.texturecraft.xml
+      - install -Dm644 share/mime/packages/com.waraqapps.texturewaraq.xml /app/share/mime/packages/com.waraqapps.texturewaraq.xml
       # Already has the release's version and date substituted by package.sh.
-      - install -Dm644 share/metainfo/ai.storyteller.texturecraft.metainfo.xml /app/share/metainfo/ai.storyteller.texturecraft.metainfo.xml
+      - install -Dm644 share/metainfo/com.waraqapps.texturewaraq.metainfo.xml /app/share/metainfo/com.waraqapps.texturewaraq.metainfo.xml
       - mkdir -p /app/share/icons /app/share/doc && cp -R share/icons/hicolor /app/share/icons/ && cp -R share/doc/texturecraft /app/share/doc/
     sources:
       - type: dir

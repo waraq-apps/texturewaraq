@@ -11,7 +11,7 @@ name = "texturecraft_cli"
 path = "src/lib.rs"
 
 [[bin]]
-name = "texturecraft-cli"
+name = "texturewaraq-cli"
 path = "src/main.rs"
 
 [lints]

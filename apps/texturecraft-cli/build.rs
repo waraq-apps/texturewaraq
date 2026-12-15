@@ -1,5 +1,5 @@
 // Provenance for the headless CLI: the same commit and date variables as the app, and (Windows
-// only) its own icon and VERSIONINFO into `texturecraft-cli.exe`.
+// only) its own icon and VERSIONINFO into `texturewaraq-cli.exe`.
 //
 // This is deliberately not an `include!` of the app's build script: that one resolves a `#[path]`
 // submodule and reads the Nightly channel, neither of which a CLI build has any use for, and a
@@ -7,7 +7,7 @@
 
 use std::process::Command;
 
-const ICON: &str = "../../assets/app-icon/texturecraft.ico";
+const ICON: &str = "../../assets/app-icon/texturewaraq.ico";
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
@@ -58,14 +58,14 @@ fn windows_resources() {
         .set("ProductName", "TextureWaraq")
         .set("FileDescription", "TextureWaraq command-line tool")
         .set("CompanyName", "Waraq")
-        .set("LegalCopyright", "Copyright (c) the TextureCraft contributors (TextureWaraq is a modified version). MIT OR Apache-2.0.")
-        .set("OriginalFilename", "texturecraft-cli.exe")
-        .set("InternalName", "texturecraft-cli");
+        .set("LegalCopyright", "Copyright (c) the original authors, see NOTICE. MIT OR Apache-2.0.")
+        .set("OriginalFilename", "texturewaraq-cli.exe")
+        .set("InternalName", "texturewaraq-cli");
     if let Err(e) = res.compile() {
         if std::env::var_os("TEXTURECRAFT_REQUIRE_WINRES").is_some() {
-            println!("cargo::error=embedding Windows resources into texturecraft-cli.exe failed: {e}");
+            println!("cargo::error=embedding Windows resources into texturewaraq-cli.exe failed: {e}");
         } else {
-            println!("cargo:warning=texturecraft-cli.exe built without icon/version resources: {e}");
+            println!("cargo:warning=texturewaraq-cli.exe built without icon/version resources: {e}");
         }
     }
 }

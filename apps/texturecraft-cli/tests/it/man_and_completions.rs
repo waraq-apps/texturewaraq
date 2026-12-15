@@ -18,7 +18,7 @@ fn command_is_consistent() {
 fn completions_generate_for_every_shell() {
     for &shell in Shell::value_variants() {
         let mut out = Vec::new();
-        clap_complete::generate(shell, &mut texturecraft_cli::command(), "texturecraft-cli", &mut out);
+        clap_complete::generate(shell, &mut texturecraft_cli::command(), "texturewaraq-cli", &mut out);
         assert!(!out.is_empty(), "{shell}");
     }
 }
@@ -34,7 +34,7 @@ fn man_pages_render_for_the_command_and_every_subcommand() {
 }
 
 /// The example writes the five completion files under the names `packaging/linux/package.sh` and
-/// `packaging/freebsd/package.sh` install, `texturecraft-cli.1` and a page per subcommand, and no
+/// `packaging/freebsd/package.sh` install, `texturewaraq-cli.1` and a page per subcommand, and no
 /// pages for the `help` subcommand.
 #[test]
 fn the_example_writes_the_files_the_packages_install() {
@@ -44,11 +44,11 @@ fn the_example_writes_the_files_the_packages_install() {
 
     let mut written: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
     written.sort();
-    let completions = ["texturecraft-cli.bash", "_texturecraft-cli", "texturecraft-cli.fish", "texturecraft-cli.elv", "_texturecraft-cli.ps1"];
+    let completions = ["texturewaraq-cli.bash", "_texturewaraq-cli", "texturewaraq-cli.fish", "texturewaraq-cli.elv", "_texturewaraq-cli.ps1"];
     let subcommands = ["info", "commands", "run", "batch", "bake", "export", "render", "new", "mcp", "serve"];
     let mut expected: Vec<String> = completions.map(String::from).into();
-    expected.push("texturecraft-cli.1".into());
-    expected.extend(subcommands.iter().map(|s| format!("texturecraft-cli-{s}.1")));
+    expected.push("texturewaraq-cli.1".into());
+    expected.extend(subcommands.iter().map(|s| format!("texturewaraq-cli-{s}.1")));
     expected.sort();
     assert_eq!(written, expected);
     std::fs::remove_dir_all(&dir).unwrap();

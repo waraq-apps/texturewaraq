@@ -1,4 +1,4 @@
-//! Drives the `texturecraft-cli` binary.
+//! Drives the `texturewaraq-cli` binary.
 
 use std::path::Path;
 use std::process::Output;
@@ -30,9 +30,9 @@ fn p(path: &Path) -> &str {
 #[test]
 fn version_and_usage_errors() {
     let v = ok(&["--version"]);
-    assert!(v.starts_with("texturecraft-cli "), "{v}");
+    assert!(v.starts_with("texturewaraq-cli "), "{v}");
     assert_eq!(v.lines().count(), 1);
-    assert!(ok(&["--help"]).contains("Usage: texturecraft-cli [OPTIONS] <COMMAND>"));
+    assert!(ok(&["--help"]).contains("Usage: texturewaraq-cli [OPTIONS] <COMMAND>"));
     assert_eq!(cli(&[]).status.code(), Some(2));
     assert_eq!(cli(&["frobnicate"]).status.code(), Some(2));
     assert_eq!(cli(&["info", "--bogus"]).status.code(), Some(2));

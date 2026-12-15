@@ -29,7 +29,7 @@ class ArchivePolicy(unittest.TestCase):
         self.stage = self.root / "stage"
         self.stage.mkdir()
         self.output = self.root / "nightly.tar.gz"
-        self.required = {"texturecraft", "texturecraft-bin", "texturecraft-nightly.png", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md"}
+        self.required = {"texturecraft", "texturecraft-bin", "texturewaraq-nightly.png", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md"}
         for name in self.required:
             (self.stage / name).write_bytes(b"generated fixture: " + name.encode())
         (self.stage / "texturecraft").chmod(0o755)
@@ -65,7 +65,7 @@ class ArchivePolicy(unittest.TestCase):
                 (self.stage / name).write_bytes(content)
 
     def test_unexpected_cli_portable_or_installer_member_refuses(self):
-        for name in ["texturecraft-cli", "portable.txt", "texturecraft.desktop"]:
+        for name in ["texturewaraq-cli", "portable.txt", "texturecraft.desktop"]:
             with self.subTest(name=name):
                 bad = self.stage / name
                 bad.write_bytes(b"generated fixture")
@@ -75,7 +75,7 @@ class ArchivePolicy(unittest.TestCase):
                 bad.unlink()
 
     def test_symlink_refuses_before_output(self):
-        icon = self.stage / "texturecraft-nightly.png"
+        icon = self.stage / "texturewaraq-nightly.png"
         icon.unlink()
         icon.symlink_to(self.stage / "README.md")
         with self.assertRaisesRegex(ValueError, "regular file|symlinks or aliases"):
@@ -83,7 +83,7 @@ class ArchivePolicy(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_directory_refuses_before_output(self):
-        icon = self.stage / "texturecraft-nightly.png"
+        icon = self.stage / "texturewaraq-nightly.png"
         icon.unlink()
         icon.mkdir()
         with self.assertRaisesRegex(ValueError, "regular file"):

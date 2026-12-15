@@ -438,7 +438,7 @@ impl TexturecraftMcp {
             ),
             _ => format!(
                 "`{method}` needs the open TextureWaraq window: turn on TextureWaraq › Edit › Settings › AI Agents for TextureWaraq and run plain \
-                 `texturecraft-cli mcp` (without --headless; headless renders: viewport_render)"
+                 `texturewaraq-cli mcp` (without --headless; headless renders: viewport_render)"
             ),
         }
     }
@@ -638,7 +638,7 @@ impl TexturecraftMcp {
 
     #[tool(description = "Where TextureWaraq opens and saves files for agents. Put files TextureWaraq should open in read_folder (or \
         a folder below it) and find what it saves in write_folder; the file tools take forward-slash paths relative to them. Both are \
-        usually TextureWaraq's agent folder in Documents/ArtCraft/Agents; the person may have set others in Edit > Settings > AI Agents. \
+        usually TextureWaraq's agent folder in Documents/Waraq/Agents; the person may have set others in Edit > Settings > AI Agents. \
         null means there is no such folder now. `confined` says that TextureWaraq refuses paths outside them.")]
     async fn agent_folders(&self) -> Result<CallToolResult, McpError> {
         to_result(self.folders().await)
@@ -647,7 +647,7 @@ impl TexturecraftMcp {
 
 #[tool_handler(
     router = self.tool_router,
-    name = "texturecraft",
+    name = "texturewaraq",
     instructions = "TextureWaraq 3D texture painter. Every edit is an engine command: `command_list` shows ids and params, \
         `command_run`/`command_batch` run them. Start with `project_new` (built-in mesh) or `project_open`/`mesh_import` (files \
         relative to the workspace root), check your work with `session_inspect` and `viewport_render`, paint with `paint_stroke`, \

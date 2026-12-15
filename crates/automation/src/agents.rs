@@ -4,7 +4,7 @@
 //! launcher's *Settings › AI agents* switch names it, without the flag Edit › Settings › AI Agents ›
 //! *Let AI agents use this window* is on), the desktop app serves agents on loopback and publishes
 //! where in its settings folder (`craft_automation::agents::AgentLink`, in `texturecraft-ui-egui`). Plain
-//! `texturecraft-cli mcp` reads that file before every tool call ([`crate::live`], over the shared
+//! `texturewaraq-cli mcp` reads that file before every tool call ([`crate::live`], over the shared
 //! `craft_control::agents::Live`), so an MCP client's configuration holds no port and no token, and
 //! the app may start, quit or move to another port while the client stays connected. Adding
 //! TextureWaraq to MCP clients is the launcher's job (one entry for every Craft app); TextureWaraq
@@ -26,14 +26,19 @@ use crate::{AuthorizedWorkspace, AutomationError};
 
 /// The id the ArtCraft Launcher's app list names TextureWaraq by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "texturecraft";
-/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/TextureWaraq`).
-pub const APP_NAME: &str = "TextureCraft";
+/// The app's name in messages and its default agent folder (`Documents/Waraq/Agents/TextureWaraq`).
+pub const APP_NAME: &str = "TextureWaraq";
+/// The default agent folder, `Documents/Waraq/Agents/TextureWaraq` in the user's home folder (`None` without a home).
+pub fn default_agent_folder() -> Option<std::path::PathBuf> {
+    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")).filter(|h| !h.is_empty())?;
+    Some(std::path::PathBuf::from(home).join("Documents").join("Waraq").join("Agents").join(APP_NAME))
+}
 /// The desktop app's file name beside the CLI (without `.exe`).
-pub const APP_EXE: &str = "texturecraft";
+pub const APP_EXE: &str = "TextureWaraq";
 /// The agent settings in the settings folder: `{"controlPort", "readRoot", "writeRoot",
 /// "whenAppClosed", "allowAgentControl"}` (`craft_control::agents::AgentSettings`) and
 /// `"connectAgents"` (TextureWaraq's own consent, [`read_connect_agents`]). The app writes it
-/// when they change, so `texturecraft-cli mcp` reads the current choice before every tool call.
+/// when they change, so `texturewaraq-cli mcp` reads the current choice before every tool call.
 pub const SETTINGS_FILE: &str = "agents.json";
 /// The control method the `agent_folders` tool calls in the window.
 pub const FOLDERS_METHOD: &str = "agent.folders";
@@ -145,7 +150,7 @@ pub fn own_consent_allows(dir: &Path) -> bool {
 }
 
 /// Saves `settings` and the consent `connect_agents` in `dir` (created when missing), replacing the
-/// file in one step so a `texturecraft-cli mcp` reading it at the same time sees the old or the new
+/// file in one step so a `texturewaraq-cli mcp` reading it at the same time sees the old or the new
 /// settings, never half.
 pub fn write_settings(dir: &Path, settings: &AgentSettings, connect_agents: bool) -> Result<(), String> {
     let mut value = serde_json::to_value(settings).map_err(|e| e.to_string())?;
@@ -199,7 +204,7 @@ pub fn folders_answer(workspace: &AuthorizedWorkspace) -> Value {
     answer
 }
 
-/// Starts the desktop app beside the CLI at `cli` (`texturecraft-cli` and `texturecraft` ship
+/// Starts the desktop app beside the CLI at `cli` (`texturewaraq-cli` and `texturecraft` ship
 /// together); `None` when this install has none.
 pub fn launcher(cli: &Path) -> Option<shared::LaunchFn> {
     shared::launcher(cli, APP_EXE)

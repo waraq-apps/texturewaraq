@@ -11,7 +11,7 @@ pub const FLOOR: usize = 51;
 /// `headless` is `no` or `partial`; `reach` is `window` (needs a desktop window, dialog or pointer),
 /// `os` (needs an OS or online service the engine doesn't wrap) or `engine-gap` (could be an engine
 /// command, isn't one yet). `yes` is never written here: an item is `yes` only when its id is an
-/// engine command (`texturecraft_engine::find`), the registry `texturecraft-cli` and the MCP server
+/// engine command (`texturecraft_engine::find`), the registry `texturewaraq-cli` and the MCP server
 /// load. A `ui.*` id is live in the desktop app only. An unmarked id is `unknown`.
 pub const HEADLESS: &[(&str, &str, &str, &str)] = &[
     ("ui.newProject", "partial", "window", "the dialog is desktop-only; `project.new` creates the project"),
@@ -113,7 +113,7 @@ pub fn report() -> String {
         count("partial"),
         count("unknown")
     ));
-    out.push_str("An item is `headless: yes` when its id is an engine command, so `texturecraft-cli` and the MCP server reach it. ");
+    out.push_str("An item is `headless: yes` when its id is an engine command, so `texturewaraq-cli` and the MCP server reach it. ");
     out.push_str("A `ui.*` id is live in the desktop app only; its value is the hand mark in `HEADLESS` (`crates/ui-egui/src/parity.rs`).\n\n");
     for top in crate::menus::TOP {
         out.push_str(&format!("## {top}\n\n| Item | Id | Shortcut | Status | Headless |\n|---|---|---|---|---|\n"));

@@ -91,7 +91,6 @@
 	Aperture	فتحة العدسة
 	Apply Diffusion	تطبيق الانتشار
 	Apply smart mask {name}	تطبيق القناع الذكي {name}
-	ArtCraft website...	موقع ArtCraft الإلكتروني...
 	Assets	الأصول
 	Attenuation	التوهين
 	Auto Tonemapping	تعيين درجات الألوان تلقائيًا
@@ -507,7 +506,6 @@
 	Invert quick mask	عكس القناع السريع
 	Invert show/hide	عكس الإظهار/الإخفاء
 	Jitters	اضطرابات (Jitters)
-	Join the ArtCraft community on Discord	انضم إلى مجتمع ArtCraft على Discord
 	Join the community (Discord)...	الانضمام إلى المجتمع (Discord)...
 	Keep editing	متابعة التحرير
 	Key light (shadow-casting light, direct only)	الضوء الرئيسي (ضوء ملقي للظلال، مباشر فقط)
@@ -544,7 +542,6 @@
 	Low	منخفض
 	Low Poly Mesh Suffix	لاحقة المجسم منخفض الدقة
 	Luminosity	اللمعان (Luminosity)
-	Made by the ArtCraft team and community.	صُنع بواسطة فريق ArtCraft والمجتمع.
 	Magenta / green	أرجواني / أخضر
 	Main shader	المظلل الرئيسي
 	Manage layouts	إدارة التخطيطات
@@ -1033,7 +1030,7 @@
 	Use an equirectangular .hdr or .exr image as the environment	استخدم صورة .hdr أو .exr متساوية المستطيلات كبيئة
 	Use as brush alpha	استخدام كألفا للفرشاة
 	Use Low Poly Mesh as High Poly Mesh	استخدام المجسم منخفض الدقة كمجسم عالي الدقة
-	Use the control channel or `texturecraft-cli render` for screenshots	استخدم قناة التحكم أو الأمر `texturecraft-cli render` لالتقاط لقطات الشاشة
+	Use the control channel or `texturewaraq-cli render` for screenshots	استخدم قناة التحكم أو الأمر `texturewaraq-cli render` لالتقاط لقطات الشاشة
 	Use the operating system's window frame and buttons instead of TextureWaraq's own title bar	استخدام إطار وأزرار نافذة نظام التشغيل بدلاً من شريط عنوان TextureWaraq الخاص
 	Use this brush (keeps its size)	استخدام هذه الفرشاة (مع الحفاظ على حجمها)
 	UV checker	رقعة فحص UV
@@ -1090,8 +1087,7 @@
 # TextureWaraq
 	More Waraq Apps	المزيد من برامج ورق
 	More Waraq apps	برامج ورق الأخرى
-	TextureWaraq is a modified version of TextureCraft by storytold (MIT OR Apache-2.0).	TextureWaraq نسخة معدّلة من TextureCraft من إنتاج storytold (رخصة MIT أو Apache-2.0).
 	AI apps such as Claude can open, edit and save documents in this window while Let AI agents use this window is on. Only programs on this computer can connect.	تستطيع تطبيقات الذكاء الاصطناعي مثل Claude فتح المستندات وتحريرها وحفظها في هذه النافذة ما دام خيار «السماح لوكلاء الذكاء الاصطناعي باستخدام هذه النافذة» مفعّلًا. لا تتصل إلا البرامج التي على هذا الحاسوب.
 	Off: turn on Let AI agents use this window.	متوقف: فعّل «السماح لوكلاء الذكاء الاصطناعي باستخدام هذه النافذة».
 	Let AI agents use this window	السماح لوكلاء الذكاء الاصطناعي باستخدام هذه النافذة
-	AI apps on this computer then reach this window through texturecraft-cli mcp, which finds it by itself.	عندها تصل تطبيقات الذكاء الاصطناعي على هذا الحاسوب إلى هذه النافذة عبر texturecraft-cli mcp الذي يجدها بنفسه.
+	AI apps on this computer then reach this window through texturewaraq-cli mcp, which finds it by itself.	عندها تصل تطبيقات الذكاء الاصطناعي على هذا الحاسوب إلى هذه النافذة عبر texturewaraq-cli mcp الذي يجدها بنفسه.

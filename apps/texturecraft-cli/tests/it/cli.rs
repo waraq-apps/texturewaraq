@@ -51,7 +51,7 @@ fn help_and_the_version_go_to_stdout_with_exit_0() {
     for args in [&["--help"][..], &["-h"], &["help"], &["--version"], &["-V"]] {
         let got = invoke(args.iter().copied());
         assert_eq!((got.code, got.err.as_str()), (0, ""), "{args:?}");
-        assert!(got.out.contains("texturecraft-cli"), "{args:?}: {}", got.out);
+        assert!(got.out.contains("texturewaraq-cli"), "{args:?}: {}", got.out);
     }
     let help = invoke(["--help"]).out;
     assert!(help.contains("Exit status:") && help.contains("128 + the signal number"), "{help}");
@@ -59,7 +59,7 @@ fn help_and_the_version_go_to_stdout_with_exit_0() {
         for flag in ["--help", "-h"] {
             let got = invoke([sub, flag]);
             assert_eq!((got.code, got.err.as_str()), (0, ""), "{sub} {flag}");
-            assert!(got.out.contains(&format!("Usage: texturecraft-cli {sub}")), "{sub}: {}", got.out);
+            assert!(got.out.contains(&format!("Usage: texturewaraq-cli {sub}")), "{sub}: {}", got.out);
         }
         assert_eq!(invoke(["help", sub]).out, invoke([sub, "--help"]).out, "{sub}");
     }
@@ -68,12 +68,12 @@ fn help_and_the_version_go_to_stdout_with_exit_0() {
 #[test]
 fn every_subcommand_takes_the_version_and_there_is_no_version_subcommand() {
     let top = invoke(["--version"]).out;
-    let want = top.strip_prefix("texturecraft-cli ").unwrap().trim_end().to_string();
+    let want = top.strip_prefix("texturewaraq-cli ").unwrap().trim_end().to_string();
     assert!(want.starts_with(texturecraft_engine::VERSION), "{want}");
     for sub in SUBCOMMANDS {
         for flag in ["--version", "-V"] {
             let got = invoke([sub, flag]);
-            assert_eq!((got.code, got.out.as_str(), got.err.as_str()), (0, format!("texturecraft-cli-{sub} {want}\n").as_str(), ""), "{sub} {flag}");
+            assert_eq!((got.code, got.out.as_str(), got.err.as_str()), (0, format!("texturewaraq-cli-{sub} {want}\n").as_str(), ""), "{sub} {flag}");
         }
     }
     usage_error(&["version"]);
@@ -83,7 +83,7 @@ fn every_subcommand_takes_the_version_and_there_is_no_version_subcommand() {
 fn no_arguments_is_a_usage_error_that_prints_the_help_on_stderr() {
     let got = invoke(Vec::<OsString>::new());
     assert_eq!((got.code, got.out.as_str()), (2, ""));
-    assert!(got.err.contains("Usage: texturecraft-cli [OPTIONS] <COMMAND>"), "{}", got.err);
+    assert!(got.err.contains("Usage: texturewaraq-cli [OPTIONS] <COMMAND>"), "{}", got.err);
 }
 
 #[test]

@@ -228,7 +228,7 @@ fn own_consent(ui: &mut Ui, draft: &mut craft_ui::patterns::preferences::Setting
     if ui.checkbox(&mut on, tr("Let AI agents use this window")).changed() {
         draft.set(&key, &on);
     }
-    ui.label(tr("AI apps on this computer then reach this window through texturecraft-cli mcp, which finds it by itself."));
+    ui.label(tr("AI apps on this computer then reach this window through texturewaraq-cli mcp, which finds it by itself."));
     let env = craft_ui::runtime::env::Env::of(ui);
     let words = env.words::<craft_automation::ui::agents::AgentsWords>();
     let line = if status.launch_flags {
@@ -250,7 +250,7 @@ fn agents_page_shown(_: &TextureCraftApp) -> bool {
     false
 }
 
-/// OK on the AI Agents page: the agent settings saved where `texturecraft-cli mcp` reads them and applied to the
+/// OK on the AI Agents page: the agent settings saved where `texturewaraq-cli mcp` reads them and applied to the
 /// agent link. A save that fails keeps the settings in use and says why.
 #[cfg(not(target_arch = "wasm32"))]
 fn apply_agent_settings(app: &mut TextureCraftApp, draft: &SettingsDraft) {

@@ -142,11 +142,11 @@ and pass a Launcher protocol or a `--version`/`-V` query through untouched (so t
 `texturecraft-nightly --version` still answer). The plain `nightly.tar.gz` (and `package.sh`'s tree tarball, which installs the same file) uses craft-common-actions'
 shared launcher template (#363, rendered for this app) instead: its `texturecraft` adds its own
 tokens unless the first argument is already a `--launch-profile` pair, execs `texturecraft-bin` beside it with
-`--profile-root <${XDG_DATA_HOME:-~/.local/share}/ai.storyteller.texturecraft.nightly> --`, and asks a
+`--profile-root <${XDG_DATA_HOME:-~/.local/share}/com.waraqapps.texturewaraq.nightly> --`, and asks a
 bare `--version`/`-V` in the Launcher's own form. The profile is outside stable's folders and outside
 the unpacked or installed copy, which the flavor's fence would otherwise refuse.
 
-Every Nightly Linux format is GUI only. `texturecraft-cli` stays in the Stable packages: a headless
+Every Nightly Linux format is GUI only. `texturewaraq-cli` stays in the Stable packages: a headless
 run loads its brush presets from `Documents/TextureCraft`, which is Stable's folder on every
 platform and cannot be redirected by the launch profile, so a Nightly CLI would read and rewrite
 Stable's brushes. The Flatpak smoke test therefore asks the app (`flatpak run --command=texturecraft`),

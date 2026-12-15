@@ -338,7 +338,7 @@ fn find_installed_tool(app_dir: &std::path::Path, exe: &str) -> Option<std::path
     let names: Vec<&str> = waraq.as_deref().into_iter().chain([exe]).collect();
     let beside = names.iter().map(|name| app_dir.join(name));
     let sibling = app_dir.parent().into_iter().flat_map(|root| {
-        ["MaterialWaraq", "MaterialCraft"].into_iter().flat_map(|folder| names.iter().map(move |name| root.join(folder).join(name)))
+        ["MaterialWaraq", "MaterialCraft"].into_iter().flat_map(move |folder| names.iter().map(move |name| root.join(folder).join(name)))
     });
     beside.chain(sibling).find(|p| p.is_file())
 }

@@ -4,7 +4,7 @@
 # as arguments, so packaging/macos/nightly_sign_tests.py runs them without macOS.
 
 MAC_NIGHTLY_APP='TextureCraft Nightly.app'
-MAC_NIGHTLY_ID='ai.storyteller.texturecraft.nightly'
+MAC_NIGHTLY_ID='com.waraqapps.texturewaraq.nightly'
 MAC_NIGHTLY_EXECUTABLE='TextureCraft'
 # nightly.sh copies it into the bundle; the file is linted on its own, without -x, so shellcheck
 # cannot see that use.

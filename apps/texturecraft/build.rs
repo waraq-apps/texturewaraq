@@ -1,6 +1,6 @@
 // Build provenance for every target, plus the Windows icon and VERSIONINFO.
 //
-// Shared by `texturecraft` and `texturecraft-cli` (whose build.rs `include!`s this file).
+// Shared by `texturecraft` and `texturewaraq-cli` (whose build.rs `include!`s this file).
 //
 // - Sets `TEXTURECRAFT_VERSION` for `env!`: the prepared Nightly feed identity when
 //   `TEXTURECRAFT_BUILD_CHANNEL=nightly-v1`, else the workspace package version. A Nightly build
@@ -120,7 +120,7 @@ fn windows_resources(nightly: bool, built_version: &str) {
         .set("ProductName", if nightly { "TextureWaraq Nightly" } else { "TextureWaraq" })
         .set("FileDescription", description)
         .set("CompanyName", "Waraq")
-        .set("LegalCopyright", "Copyright (c) the TextureCraft contributors (TextureWaraq is a modified version). MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) the original authors, see NOTICE. MIT OR Apache-2.0.")
         .set("OriginalFilename", &if name == "texturecraft" { "TextureWaraq.exe".to_owned() } else { format!("{name}.exe") })
         .set("InternalName", &name);
     if nightly {

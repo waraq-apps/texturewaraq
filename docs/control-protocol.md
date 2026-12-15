@@ -6,9 +6,9 @@ Everything TextureCraft does is an engine command with a stable id (`layer.add.f
 | Surface | Start it with | Use it for |
 |---|---|---|
 | Control channel | `texturecraft --control <port>` | Drive the running desktop app: commands, inspect, menus, screenshots |
-| MCP server | `texturecraft-cli mcp` | AI agents (Claude Code, Claude Desktop, any MCP client): plain `mcp` in the open window while agents may use TextureCraft, or `--headless` with both roots ([setup](#setting-up-an-mcp-client)) |
-| JSON-lines server | `texturecraft-cli serve [--port <port>]` | Scripts that keep one headless session open |
-| CLI subcommands | `texturecraft-cli info/run/batch/bake/export/render/new` | One-shot jobs in shells and pipelines |
+| MCP server | `texturewaraq-cli mcp` | AI agents (Claude Code, Claude Desktop, any MCP client): plain `mcp` in the open window while agents may use TextureCraft, or `--headless` with both roots ([setup](#setting-up-an-mcp-client)) |
+| JSON-lines server | `texturewaraq-cli serve [--port <port>]` | Scripts that keep one headless session open |
+| CLI subcommands | `texturewaraq-cli info/run/batch/bake/export/render/new` | One-shot jobs in shells and pipelines |
 
 Programmatic calls never open dialogs: a command runs with its defaults. Only `ui.menu.invoke`
 behaves like a menu click. `session.inspect` shows every layer, mask, effect, fill source and
@@ -302,7 +302,7 @@ characters; surrounding whitespace is ignored), otherwise a fresh random 256-bit
 writes to `<temp>/texturecraft-control-<port>.token` (`<temp>` is `%TEMP%` on Windows, `$TMPDIR`
 or `/tmp` elsewhere). On Unix the file is created new and readable by its owner only; when an
 existing file there cannot be replaced (another user's, in a shared `/tmp`), the control server
-stays off: set `TEXTURECRAFT_CONTROL_TOKEN` instead. Clients (`texturecraft-cli mcp --bridge`)
+stays off: set `TEXTURECRAFT_CONTROL_TOKEN` instead. Clients (`texturewaraq-cli mcp --bridge`)
 only read a token file that is a regular file owned by them with no group or other permissions.
 
 A connection must authenticate within 10 seconds. Any other first request, or a wrong token, is
@@ -484,7 +484,7 @@ A `prefs` object without `language` sets the system language (`""`), the default
 
 ## MCP server
 
-`texturecraft-cli mcp` speaks MCP on stdin/stdout (stdout carries only protocol messages).
+`texturewaraq-cli mcp` speaks MCP on stdin/stdout (stdout carries only protocol messages).
 
 - **Open window** (plain `mcp`): while agents may use TextureCraft (Edit › Settings › AI Agents ›
   *Let AI agents use this window*; with the suite's `AI-MCP` flag, ArtCraft Launcher › Settings ›
@@ -577,7 +577,7 @@ switch decides instead (the page then also sets the agent folders and what happe
 TextureCraft is closed). While agents are allowed, the window serves its control channel on loopback (`127.0.0.1`, Edit › Settings
 › AI Agents › *Control Port*, 0 picks a free port) and publishes where in its settings folder
 (`agent-connection.json`, beside `ui.json`: the port, its process id and the token file
-`agent-control.token`, owner-only). Plain `texturecraft-cli mcp` reads that file before every tool call,
+`agent-control.token`, owner-only). Plain `texturewaraq-cli mcp` reads that file before every tool call,
 checks that the process is still running, and signs in with the challenge handshake: the window
 first proves it holds the token, and the token itself never crosses the wire. When agents are turned
 off, the server stops and the file goes, without a restart; a file a crashed run left behind is
@@ -587,7 +587,7 @@ with `--control` the launch options manage the control channel for the whole run
 control server whatever they say, which the deprecated `mcp --bridge <port>` can use.
 
 Agents open and save files only in the agent folders of Edit › Settings › AI Agents (*Folder agents
-can open from*, *Folder agents can save to*, set there with the `AI-MCP` flag), or `Documents/ArtCraft/Agents/TextureCraft` for an
+can open from*, *Folder agents can save to*, set there with the `AI-MCP` flag), or `Documents/Waraq/Agents/TextureCraft` for an
 empty one; `agent_folders` names them. In the window:
 
 - The path tools (`project_open`, `project_save`, `mesh_import`, `mesh_reimport`, `mesh_export`,
@@ -603,12 +603,12 @@ empty one; `agent_folders` names them. In the window:
   `file.close`, `project.new`, `project.sample`): it saves first, or asks the person.
 - Screenshots are downscaled to 2048 px a side, so a reply stays within the agent server's 8 MiB.
 
-TextureCraft writes no MCP client configuration: register `texturecraft-cli mcp` as below. The
+TextureCraft writes no MCP client configuration: register `texturewaraq-cli mcp` as below. The
 ArtCraft Launcher, where it is used, adds one `ArtCraft` entry for every Craft app instead.
 
 ### Setting up an MCP client
 
-An MCP client starts `texturecraft-cli mcp` itself and speaks MCP with it on stdin/stdout; you
+An MCP client starts `texturewaraq-cli mcp` itself and speaks MCP with it on stdin/stdout; you
 register the command. Install the CLI from the root of a checkout with
 `cargo install --path apps/texturecraft-cli --locked` (it lands in Cargo's `bin` folder), or build
 it with `cargo build --release -p texturecraft-cli` and use `target/release/texturecraft-cli`
@@ -624,7 +624,7 @@ claude mcp add texturecraft -- /abs/path/to/texturecraft-cli mcp --headless --re
 
 **In the open window**: turn agents on in TextureCraft (Edit › Settings › AI Agents › *Let AI
 agents use this window*; with the suite's `AI-MCP` flag the ArtCraft Launcher's switch instead, see
-[Agents in the open window](#agents-in-the-open-window)), then register plain `texturecraft-cli mcp`,
+[Agents in the open window](#agents-in-the-open-window)), then register plain `texturewaraq-cli mcp`,
 no `--headless` and no roots. Tool calls go to the open window, found through
 `agent-connection.json`; the agent folders hold its files. A session that went without a window
 (TextureCraft closed, or agents off) stays so until the MCP client restarts it, so restart the client
@@ -643,7 +643,7 @@ Windows, headless:
 {
   "mcpServers": {
     "texturecraft": {
-      "command": "C:\\Users\\me\\.cargo\\bin\\texturecraft-cli.exe",
+      "command": "C:\\Users\\me\\.cargo\\bin\\texturewaraq-cli.exe",
       "args": ["mcp", "--headless", "--read-root", "C:\\Users\\me\\Texturing", "--write-root", "C:\\Users\\me\\Texturing"]
     }
   }
@@ -654,7 +654,7 @@ For the open window, `args` is `["mcp"]`.
 
 ## Headless JSON-lines server
 
-`texturecraft-cli serve` keeps one headless session open and answers the control channel's
+`texturewaraq-cli serve` keeps one headless session open and answers the control channel's
 envelope on stdin/stdout (no authentication: the caller started the process). With
 `--port <port>` it listens on `127.0.0.1:<port>` instead, with the same `auth` handshake and
 token rules as the app (a generated token goes to `<temp>/texturecraft-control-<port>.token`).
@@ -692,7 +692,7 @@ Brush preset operations are engine commands. Send each through `command.run` wit
 
 ```sh
 printf '%s\n' '{"id":1,"method":"command.run","params":{"id":"project.new","params":{"mesh":"torus"}}}' \
-              '{"id":2,"method":"render","params":{"width":512,"height":512}}' | texturecraft-cli serve
+              '{"id":2,"method":"render","params":{"width":512,"height":512}}' | texturewaraq-cli serve
 ```
 
 ## Resources Updater
@@ -959,18 +959,18 @@ set.
 ## CLI
 
 ```sh
-texturecraft-cli --version                                   # texturecraft-cli 0.1.0 (abc1234 2026-10-14)
-texturecraft-cli info model.glb                              # triangles, materials, UV report
-texturecraft-cli info project.tcraft                         # texture sets, layers, baked maps
-texturecraft-cli commands --filter mask --json
-texturecraft-cli new builtin:material_ball ball.tcraft --resolution 1024 --sample   # mesh maps baked at ≤ 1024 px
-texturecraft-cli new model.glb model.tcraft --resolution 2048
-texturecraft-cli run ball.tcraft layer.add.fill '{"color":"#c08040","metallic":1}' -o ball.tcraft --in-place
-texturecraft-cli batch script.json
-texturecraft-cli bake model.tcraft --resolution 2048 --maps ambientOcclusion,curvature,thickness --in-place
-texturecraft-cli export model.tcraft out/ --preset "Unreal Engine (Packed)" --format png --size 2048
-texturecraft-cli render ball.tcraft ball.png --size 1280x800 --view 3d --yaw 30 --pitch 15
-texturecraft-cli render scene.tcraft hero.png --size 1200x900 --camera Hero --samples 2048   # a saved camera (camera.add), path traced
+texturewaraq-cli --version                                   # texturewaraq-cli 0.1.0 (abc1234 2026-10-14)
+texturewaraq-cli info model.glb                              # triangles, materials, UV report
+texturewaraq-cli info project.tcraft                         # texture sets, layers, baked maps
+texturewaraq-cli commands --filter mask --json
+texturewaraq-cli new builtin:material_ball ball.tcraft --resolution 1024 --sample   # mesh maps baked at ≤ 1024 px
+texturewaraq-cli new model.glb model.tcraft --resolution 2048
+texturewaraq-cli run ball.tcraft layer.add.fill '{"color":"#c08040","metallic":1}' -o ball.tcraft --in-place
+texturewaraq-cli batch script.json
+texturewaraq-cli bake model.tcraft --resolution 2048 --maps ambientOcclusion,curvature,thickness --in-place
+texturewaraq-cli export model.tcraft out/ --preset "Unreal Engine (Packed)" --format png --size 2048
+texturewaraq-cli render ball.tcraft ball.png --size 1280x800 --view 3d --yaw 30 --pitch 15
+texturewaraq-cli render scene.tcraft hero.png --size 1200x900 --camera Hero --samples 2048   # a saved camera (camera.add), path traced
 ```
 
 `<input>` is a `.tcraft` project, a mesh file or `builtin:<id>`. A batch script is a list of
@@ -1002,12 +1002,12 @@ traces (`--samples`). Like the desktop app, it takes the high-performance GPU; `
 (part of the adapter's name or backend) or `WGPU_POWER_PREF` (`high`, `low` or `none`) picks another.
 `WGPU_BACKEND` narrows the list first, so a name on a backend it leaves out matches nothing.
 
-`texturecraft-cli` follows [RFC-0018](https://github.com/storytold/craft-contrib/blob/main/rfcs/0018-cli-conventions.md)
-(command-line conventions); `texturecraft-cli --help` and `<subcommand> --help` are the reference for every flag.
+`texturewaraq-cli` follows [RFC-0018](https://github.com/storytold/craft-contrib/blob/main/rfcs/0018-cli-conventions.md)
+(command-line conventions); `texturewaraq-cli --help` and `<subcommand> --help` are the reference for every flag.
 Exit status: 0 success, 1 a command failed, 2 a usage error (an unknown or repeated flag, a bad value, flags that
 conflict or that the subcommand doesn't use, all checked before any file is touched), and 128 plus the signal number
 when a signal ends the process. Errors are `error: <message>` on stderr. `--version`/`-V` work on every subcommand
-(`texturecraft-cli 0.6.1 (<commit> <date>)`, with no `version` subcommand), and no arguments print the help on
+(`texturewaraq-cli 0.6.1 (<commit> <date>)`, with no `version` subcommand), and no arguments print the help on
 stderr and exit 2. `info`, `run`, `batch` and `bake` print JSON because agents read it; `commands --json` prints the
 list as JSON where it prints a table without it.
 
@@ -1017,7 +1017,7 @@ list as JSON where it prints a table without it.
   or replaces a file. The app's own `TEXTURECRAFT_NO_PREFS` is a setting of the app, not a flag fallback.
 - **Replacing files.** `run -o` and `bake -o` onto the project they opened, and `bake` of a project without `-o`,
   need `--in-place`; `render` and `new` never replace their input, and `bake` of a mesh needs `-o`.
-- **Packages.** The Linux packages (deb, rpm, tar.gz) and the FreeBSD package install `texturecraft-cli`'s man pages
+- **Packages.** The Linux packages (deb, rpm, tar.gz) and the FreeBSD package install `texturewaraq-cli`'s man pages
   and its bash, zsh and fish completions. Nightly packages ship no CLI, so none; macOS and Windows are outside
   RFC-0018's scope.
 - **Not yet.** The ast-grep scan of RFC-0018 section 3 is not switched on.

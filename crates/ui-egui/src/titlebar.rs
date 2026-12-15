@@ -45,11 +45,11 @@ const CORNER: f32 = 12.0;
 /// The app icon's PNGs (`assets/app-icon/hicolor`), smallest first: the strip draws the one that
 /// fills [`ICON`] points at the screen's scale without being stretched.
 const ICONS: [(f32, &[u8]); 5] = [
-    (16.0, include_bytes!("../../../assets/app-icon/hicolor/16x16/apps/ai.storyteller.texturecraft.png")),
-    (24.0, include_bytes!("../../../assets/app-icon/hicolor/24x24/apps/ai.storyteller.texturecraft.png")),
-    (32.0, include_bytes!("../../../assets/app-icon/hicolor/32x32/apps/ai.storyteller.texturecraft.png")),
-    (48.0, include_bytes!("../../../assets/app-icon/hicolor/48x48/apps/ai.storyteller.texturecraft.png")),
-    (64.0, include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png")),
+    (16.0, include_bytes!("../../../assets/app-icon/hicolor/16x16/apps/com.waraqapps.texturewaraq.png")),
+    (24.0, include_bytes!("../../../assets/app-icon/hicolor/24x24/apps/com.waraqapps.texturewaraq.png")),
+    (32.0, include_bytes!("../../../assets/app-icon/hicolor/32x32/apps/com.waraqapps.texturewaraq.png")),
+    (48.0, include_bytes!("../../../assets/app-icon/hicolor/48x48/apps/com.waraqapps.texturewaraq.png")),
+    (64.0, include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/com.waraqapps.texturewaraq.png")),
 ];
 
 /// The override variable's prefix: `TEXTURECRAFT_TITLEBAR`.
@@ -166,7 +166,7 @@ pub(crate) fn about_icon(ui: &mut Ui) {
     let texture = match ui.data(|d| d.get_temp::<Option<egui::TextureHandle>>(id)) {
         Some(t) => t,
         None => {
-            let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.texturecraft.png");
+            let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.waraqapps.texturewaraq.png");
             let t = craft_image_codecs::decode(png).ok().map(|img| {
                 let size = [img.width() as usize, img.height() as usize];
                 let rgba = img.to_rgba8();

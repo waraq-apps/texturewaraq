@@ -1,5 +1,5 @@
 //! Tokens and bounded framing for the loopback JSON-lines transports (the app's control channel
-//! and `texturecraft-cli serve` share the token conventions).
+//! and `texturewaraq-cli serve` share the token conventions).
 
 use std::io::{BufRead, Read, Write};
 use std::net::{Shutdown, TcpStream};

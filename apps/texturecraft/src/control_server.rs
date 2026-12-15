@@ -3,7 +3,7 @@
 //! `{"method":"auth","params":{"token":"…"}}` with the token from `TEXTURECRAFT_CONTROL_TOKEN`
 //! or, when that is unset, the token written (owner-only) to
 //! `<temp>/texturecraft-control-<port>.token`. Token handling, request framing and connection
-//! limits are shared with `texturecraft-cli serve` (`texturecraft_automation::security`).
+//! limits are shared with `texturewaraq-cli serve` (`texturecraft_automation::security`).
 
 use std::io::{BufReader, Write};
 use std::net::{TcpListener, TcpStream};
@@ -21,7 +21,7 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// Listen on `127.0.0.1:port` and return the requests for the UI thread to answer
 /// ([`ControlRequest::reply`]). With `confined` (`--read-root`/`--write-root` given) `command.run` refuses
-/// host paths, as `texturecraft-cli serve` does. Bind or token failures are printed and leave the channel empty.
+/// host paths, as `texturewaraq-cli serve` does. Bind or token failures are printed and leave the channel empty.
 pub fn start(port: u16, ctx: egui::Context, confined: bool) -> Receiver<ControlRequest> {
     let (tx, rx) = channel::<ControlRequest>();
     let listener = match TcpListener::bind(("127.0.0.1", port)) {
@@ -119,7 +119,7 @@ fn serve(stream: TcpStream, token: &str, tx: &Sender<ControlRequest>, ctx: &egui
         if deadline.is_some() {
             let supplied = params.get("token").and_then(Value::as_str).unwrap_or_default();
             if method != "auth" || !token_matches(token, supplied) {
-                // One attempt per connection, as on `texturecraft-cli serve`
+                // One attempt per connection, as on `texturewaraq-cli serve`
                 reply(&mut out, id, json!({"ok": false, "error": "authenticate first: {\"method\":\"auth\",\"params\":{\"token\":…}}"}));
                 return;
             }

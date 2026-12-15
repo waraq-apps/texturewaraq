@@ -88,7 +88,6 @@
 	Aperture	Ouverture
 	Apply Diffusion	Appliquer la diffusion
 	Apply smart mask {name}	Application du masque intelligent {name}
-	ArtCraft website...	Site web d'ArtCraft...
 	Assets	Ressources
 	Attenuation	Atténuation
 	Auto	Auto
@@ -482,7 +481,6 @@
 	Invert quick mask	Inverser le masque rapide
 	Invert show/hide	Inverser afficher/masquer
 	Jitters	Variations
-	Join the ArtCraft community on Discord	Rejoindre la communauté ArtCraft sur Discord
 	Join the community (Discord)...	Rejoindre la communauté (Discord)...
 	Keep editing	Continuer la modification
 	Key light (shadow-casting light, direct only)	Lumière principale (projette des ombres, directe uniquement)
@@ -516,7 +514,6 @@
 	Log	Journal
 	Low	Bas
 	Low Poly Mesh Suffix	Suffixe du maillage low poly
-	Made by the ArtCraft team and community.	Créé par l'équipe et la communauté ArtCraft.
 	Magenta / green	Magenta / vert
 	Main shader	Shader principal
 	Manage layouts	Gérer les dispositions
@@ -976,7 +973,7 @@
 	Use an equirectangular .hdr or .exr image as the environment	Utiliser une image équirectangulaire .hdr ou .exr comme environnement
 	Use as brush alpha	Utiliser comme alpha du pinceau
 	Use Low Poly Mesh as High Poly Mesh	Utiliser le maillage low poly comme maillage high poly
-	Use the control channel or `texturecraft-cli render` for screenshots	Utilisez le canal de contrôle ou `texturecraft-cli render` pour les captures d'écran
+	Use the control channel or `texturewaraq-cli render` for screenshots	Utilisez le canal de contrôle ou `texturewaraq-cli render` pour les captures d'écran
 	Use the operating system's window frame and buttons instead of TextureWaraq's own title bar	Utiliser le cadre et les boutons de fenêtre du système d'exploitation au lieu de la barre de titre de TextureWaraq
 	Use this brush (keeps its size)	Utiliser ce pinceau (garde sa taille)
 	UV checker	Damier UV

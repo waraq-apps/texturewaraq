@@ -23,7 +23,7 @@ L3  render    wgpu viewport renderer (PBR, IBL, post effects, UV view), headless
               GPU path tracing and GPU mesh-map ray casts (compute)
 L4  automation MCP server, JSON-lines RPC, bridge to the running app
 L5  ui-egui   the egui shell (swappable)
-    apps      texturecraft (desktop), texturecraft-cli, texturecraft-web
+    apps      texturecraft (desktop), texturewaraq-cli, texturecraft-web
 ```
 
 `cargo xtask layers` enforces that a crate depends only on lower layers and that nothing below

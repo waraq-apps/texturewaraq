@@ -1,6 +1,6 @@
-//! Writes texturecraft-cli's shell completions ([`clap_complete`]: bash, zsh, fish, elvish,
-//! PowerShell) and man pages ([`clap_mangen`]: `texturecraft-cli.1` and one per subcommand, such as
-//! `texturecraft-cli-info.1`) into a directory. The Linux and FreeBSD packages ship them
+//! Writes texturewaraq-cli's shell completions ([`clap_complete`]: bash, zsh, fish, elvish,
+//! PowerShell) and man pages ([`clap_mangen`]: `texturewaraq-cli.1` and one per subcommand, such as
+//! `texturewaraq-cli-info.1`) into a directory. The Linux and FreeBSD packages ship them
 //! (`packaging/linux/package.sh`, `packaging/freebsd/package.sh`):
 //!
 //! ```sh
@@ -35,9 +35,9 @@ pub(crate) fn generate(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     let mut cmd = texturecraft_cli::command();
     for &shell in Shell::value_variants() {
-        clap_complete::generate_to(shell, &mut cmd, "texturecraft-cli", dir)?;
+        clap_complete::generate_to(shell, &mut cmd, "texturewaraq-cli", dir)?;
     }
     // A fresh command: `clap_complete::generate_to` built `cmd`, adding the `help` subcommand,
-    // which `clap_mangen` would otherwise give pages of its own (`texturecraft-cli-help-convert.1`).
+    // which `clap_mangen` would otherwise give pages of its own (`texturewaraq-cli-help-convert.1`).
     clap_mangen::generate_to(texturecraft_cli::command(), dir)
 }

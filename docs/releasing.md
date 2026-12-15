@@ -82,12 +82,12 @@ gh run view $RID -R storytold/texturecraft --log | grep -E "status: Accepted|sta
   file in the table below plus `SHA256SUMS.txt`.
 - Download, check and launch at least one artifact per platform:
   - Windows: `signtool verify /pa /v texturecraft-<v>-windows-x64.msi` succeeds and names the
-    org's publisher; install, open a `.tcraft` by double-click, `texturecraft-cli --version` from the
+    org's publisher; install, open a `.tcraft` by double-click, `texturewaraq-cli --version` from the
     install dir, uninstall.
   - macOS: `spctl -a -vvv -t install texturecraft-<v>-macos-universal.dmg` says *Notarized
     Developer ID*; the app opens with no Gatekeeper prompt.
   - Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`, then run the AppImage and install the
-    `.deb` or `.rpm`; `texturecraft --version`, `texturecraft-cli --version`.
+    `.deb` or `.rpm`; `texturecraft --version`, `texturewaraq-cli --version`.
   - Web: unzip `texturecraft-web-<v>.zip`, serve it (`python3 -m http.server`), open it in a
     WebGPU browser.
 
@@ -111,10 +111,10 @@ All file names are `texturecraft-<version>-<platform>-<arch>.<ext>`, written to 
 | FreeBSD 15.1+ x86_64 and aarch64 (aarch64 is cross-compiled in the x86_64 VM) | `-freebsd-<arch>.tar.gz` | `packaging/freebsd/package.sh` |
 | Web | `texturecraft-web-<version>.zip` (trunk, `wasm-release` profile; hosting notes in `packaging/web/README.md`) | `packaging/web/package.sh` |
 
-Every desktop package ships both binaries, `texturecraft` and `texturecraft-cli` (on macOS the CLI
+Every desktop package ships both binaries, `texturecraft` and `texturewaraq-cli` (on macOS the CLI
 is its own zip next to the DMG). Release builds embed the craft-fonts interface font (Inter) and CJK UI fonts
 (`CRAFT_FONTS_REF` in `release.yml`) and ship their `OFL-<family>.txt` licences with the other
-notices. The packaging scripts smoke-test `texturecraft-cli --version` where they can run the
+notices. The packaging scripts smoke-test `texturewaraq-cli --version` where they can run the
 staged binary. The FreeBSD aarch64 release cross-build skips that check. The Linux job also runs
 the AppImage with `--version` as a non-blocking check. Both binaries must print their version and
 exit without opening a window.
@@ -123,11 +123,11 @@ exit without opening a window.
 
 | What | Value |
 |---|---|
-| Bundle / app id | `ai.storyteller.texturecraft` |
-| Project format | `.tcraft`, MIME `application/x-texturecraft`, UTI `ai.storyteller.texturecraft.project` (owned) |
+| Bundle / app id | `com.waraqapps.texturewaraq` |
+| Project format | `.tcraft`, MIME `application/x-texturecraft`, UTI `com.waraqapps.texturewaraq.project` (owned) |
 | Also opens | `.glb .gltf .fbx .dae .usd .usda .usdc .usdz .abc .obj .ply .stl` (formats `mesh_import::MESH_EXTENSIONS`; "Open with" only, never the default app). Declared in `texturecraft.wxs`, `Info.plist.in`, the `.desktop` file, `mime.xml` and the AppStream metainfo: keep all five in step |
 | WiX UpgradeCode | `7E670E60-BB22-4E6B-8749-DD3FD4CA8979`, never change it |
-| Flathub manifest | `packaging/linux/flatpak/ai.storyteller.TextureCraft.yml` (release bundle: `…TextureCraft.bundle.yml`) |
+| Flathub manifest | `packaging/linux/flatpak/com.waraqapps.TextureWaraq.yml` (release bundle: `…TextureCraft.bundle.yml`) |
 | macOS minimum | 11.0 (`LSMinimumSystemVersion`, `MACOSX_DEPLOYMENT_TARGET`) |
 
 ## Version and build info in the binaries
@@ -140,7 +140,7 @@ exit without opening a window.
 - `TEXTURECRAFT_BUILD_DATE`: `YYYY-MM-DD` (UTC). CI sets it once per run; otherwise today's date,
   or `SOURCE_DATE_EPOCH`'s for reproducible builds.
 
-On Windows targets it also embeds `assets/app-icon/texturecraft.ico` and VERSIONINFO
+On Windows targets it also embeds `assets/app-icon/texturewaraq.ico` and VERSIONINFO
 (ProductName TextureCraft); `package.ps1` sets `TEXTURECRAFT_REQUIRE_WINRES=1` so a release can't
 ship an exe without them. The version itself is `CARGO_PKG_VERSION`.
 
@@ -171,11 +171,11 @@ trust closure: all of `.github/` and `packaging/`, including `packaging/env.sh`,
 
 ## Icons
 
-`assets/app-icon/texturecraft.svg` is the engraved zebra (the owner's original drawing, vectorised
-to three colours); `texturecraft-small.svg` is a lighter
+`assets/app-icon/texturewaraq.svg` is the engraved zebra (the owner's original drawing, vectorised
+to three colours); `texturewaraq-small.svg` is a lighter
 trace for the hicolor scalable icon. `packaging/icons.sh` renders everything else with resvg and
-`cargo xtask ico|icns`: the hicolor PNGs (16-512 px) and scalable SVG, `texturecraft-1024.png`,
-`texturecraft.ico` and `texturecraft.icns`. The outputs are committed; rerun it after changing the
+`cargo xtask ico|icns`: the hicolor PNGs (16-512 px) and scalable SVG, `texturewaraq-1024.png`,
+`texturewaraq.ico` and `texturewaraq.icns`. The outputs are committed; rerun it after changing the
 artwork and keep `ATTRIBUTION.md` in step. See `assets/app-icon/README.md`.
 
 ## Local checks

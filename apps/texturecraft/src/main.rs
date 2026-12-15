@@ -29,7 +29,7 @@ use texturecraft_ui_egui::ui_state_store;
 use texturecraft_ui_egui::{TextureCraftApp, UiState};
 
 /// The app name eframe keeps the settings under (`eframe::storage_dir`).
-const APP_NAME: &str = "TextureCraft";
+const APP_NAME: &str = "TextureWaraq";
 
 /// The data folder Dylan's #801 packaging lets a Stable wrapper set. A Nightly launch never reads
 /// it: its profile arrives as the Launcher's literal selector/root pair, and nothing else.
@@ -40,9 +40,9 @@ const DEFAULT_SIZE: [f32; 2] = [1600.0, 960.0];
 /// The smallest size the window can be resized to, in points.
 const MIN_SIZE: [f32; 2] = [960.0, 600.0];
 
-const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.texturecraft.png");
+const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/com.waraqapps.texturewaraq.png");
 /// The Nightly window icon: the same artwork on the deeper background the package icon uses.
-const NIGHTLY_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/texturecraft-nightly.png");
+const NIGHTLY_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/texturewaraq-nightly.png");
 
 /// The version line: a Nightly build names its exact feed identity and channel, and every other
 /// build keeps the workspace version with the commit and date it was built from.
@@ -109,7 +109,7 @@ fn parse_args_from<I: IntoIterator<Item = String>>(it: I) -> Result<Option<Args>
             "--read-root" | "--write-root" | "--automation-read-root" | "--automation-write-root" => {
                 let dir = it.next().ok_or_else(|| format!("{a} needs a directory"))?;
 
-                // Same fail-closed check as `texturecraft-cli serve`: the root must open
+                // Same fail-closed check as `texturewaraq-cli serve`: the root must open
                 let root = Some(std::path::Path::new(&dir));
                 let opened = if a.ends_with("read-root") { AuthorizedWorkspace::new(root, None) } else { AuthorizedWorkspace::new(None, root) };
                 opened.map_err(|e| e.to_string())?;
@@ -199,7 +199,7 @@ fn storage_dir() -> Option<std::path::PathBuf> {
 ///
 /// The last one is passed in rather than left to eframe. With `with_app_id` set (the Linux window
 /// class the Stable entry needs), eframe derives its folder from the app id, so Stable's `app.ron`
-/// — window state and the user's export presets — would move to `ai.storyteller.texturecraft` while
+/// — window state and the user's export presets — would move to `com.waraqapps.texturewaraq` while
 /// `ui.json` and `errors.log` stayed behind. `persistence_path` therefore names the file explicitly.
 fn settings_folder(
     profile: Option<&std::path::Path>,
@@ -274,7 +274,7 @@ impl eframe::App for Shell {
 
 /// Agents in the open window: while agents may use TextureWaraq (with the suite's `AI-MCP` flag the
 /// ArtCraft Launcher's switch, Settings › AI agents; without it Edit › Settings › AI Agents › *Let AI
-/// agents use this window*), the agent link serves the control channel for `texturecraft-cli mcp` and publishes
+/// agents use this window*), the agent link serves the control channel for `texturewaraq-cli mcp` and publishes
 /// `agent-connection.json` in the settings folder `dir` (`texturecraft_ui_egui::agents`), with the
 /// agent settings Edit › Settings › AI Agents saves there. `--control` manages its own server for the
 /// whole run instead.
@@ -416,7 +416,7 @@ fn main() {
 
     // Keep the control token out of the shared temp folder for a private Nightly profile
     if nightly && args.control.is_some() {
-        eprintln!("texturecraft: TextureWaraq Nightly cannot start a control server (--control); use the stable app or texturecraft-cli");
+        eprintln!("texturecraft: TextureWaraq Nightly cannot start a control server (--control); use the stable app or texturewaraq-cli");
         std::process::exit(2);
     }
 
@@ -609,7 +609,7 @@ fn fatal(msg: &str, dialog: bool) {
 mod tests {
     use super::*;
 
-    /// `texturecraft-cli mcp` finds the window's connection file in the folder the app keeps its
+    /// `texturewaraq-cli mcp` finds the window's connection file in the folder the app keeps its
     /// settings in; it looks it up without eframe, so the two must name the same folder.
     #[test]
     fn the_cli_looks_for_agents_in_the_apps_settings_folder() {

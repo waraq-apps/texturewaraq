@@ -13,7 +13,7 @@ pub use library_location::LibraryLocation;
 const DATA_DIR_ENV: &str = "TEXTURECRAFT_DATA_DIR";
 
 /// The name the desktop app keeps its settings under
-const APP_NAME: &str = "TextureCraft";
+const APP_NAME: &str = "TextureWaraq";
 
 /// The data folder's subfolder holding the user's saved smart materials and smart masks
 const LIBRARY_SUBFOLDER: &str = "library";

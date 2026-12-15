@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "texturecraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('texturecraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.texturecraft.nightly-v1'
+    AppId = 'com.waraqapps.texturewaraq.nightly-v1'
   }
 }
 
@@ -114,7 +114,7 @@ Copy-Item -LiteralPath $Exe -Destination (Join-Path $Stage 'texturecraft.exe')
 # Signing happens only in the separate trusted step, using sign.ps1 -Required.
 # The intermediate name cannot satisfy the feed-ready archive contract.
 Copy-NightlyNotices $Root $env:CRAFT_FONTS_DIR $Stage
-if ((Get-ChildItem -LiteralPath $Stage -Filter '*.exe').Count -ne 1 -or (Test-Path (Join-Path $Stage 'texturecraft-cli.exe')) -or (Test-Path (Join-Path $Stage 'portable.txt'))) {
+if ((Get-ChildItem -LiteralPath $Stage -Filter '*.exe').Count -ne 1 -or (Test-Path (Join-Path $Stage 'texturewaraq-cli.exe')) -or (Test-Path (Join-Path $Stage 'portable.txt'))) {
   throw 'nightly stage contains an unexpected executable or portable fallback marker'
 }
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
@@ -124,7 +124,7 @@ Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $Zip
 $Archive = [System.IO.Compression.ZipFile]::OpenRead($Zip)
 try {
   $Names = @($Archive.Entries | ForEach-Object { $_.FullName })
-  if ('texturecraft.exe' -notin $Names -or 'texturecraft-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
+  if ('texturecraft.exe' -notin $Names -or 'texturewaraq-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
     throw 'nightly ZIP payload violates the GUI-only profile contract'
   }
 } finally { $Archive.Dispose() }

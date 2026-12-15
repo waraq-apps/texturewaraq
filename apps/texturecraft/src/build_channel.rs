@@ -21,7 +21,7 @@ pub fn is_nightly_version(version: &str) -> bool {
 
 /// The Windows icon embedded in the executable: the nightly art only in a nightly build.
 pub fn windows_icon_path(nightly: bool) -> &'static str {
-    if nightly { "../../assets/app-icon/texturecraft-nightly.ico" } else { "../../assets/app-icon/texturecraft.ico" }
+    if nightly { "../../assets/app-icon/texturewaraq-nightly.ico" } else { "../../assets/app-icon/texturewaraq.ico" }
 }
 
 #[cfg(test)]
@@ -30,8 +30,8 @@ mod tests {
 
     #[test]
     fn windows_resource_uses_the_flavor_specific_icon_without_changing_stable() {
-        assert_eq!(windows_icon_path(false), "../../assets/app-icon/texturecraft.ico");
-        assert_eq!(windows_icon_path(true), "../../assets/app-icon/texturecraft-nightly.ico");
+        assert_eq!(windows_icon_path(false), "../../assets/app-icon/texturewaraq.ico");
+        assert_eq!(windows_icon_path(true), "../../assets/app-icon/texturewaraq-nightly.ico");
     }
 
     #[test]

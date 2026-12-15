@@ -89,7 +89,6 @@
 	Aperture	Apertura
 	Apply Diffusion	Aplicar difusión
 	Apply smart mask {name}	Aplicar máscara inteligente {name}
-	ArtCraft website...	Sitio web de ArtCraft...
 	Assets	Recursos
 	Attenuation	Atenuación
 	Auto Tonemapping	Mapeo tonal automático
@@ -482,7 +481,6 @@
 	Invert quick mask	Invertir máscara rápida
 	Invert show/hide	Invertir mostrar/ocultar
 	Jitters	Variaciones
-	Join the ArtCraft community on Discord	Únete a la comunidad de ArtCraft en Discord
 	Join the community (Discord)...	Unirse a la comunidad (Discord)...
 	Keep editing	Seguir editando
 	Key light (shadow-casting light, direct only)	Luz principal (proyecta sombras, solo directa)
@@ -516,7 +514,6 @@
 	Log	Registro
 	Low	Bajo
 	Low Poly Mesh Suffix	Sufijo de malla low poly
-	Made by the ArtCraft team and community.	Creado por el equipo y la comunidad de ArtCraft.
 	Magenta / green	Magenta / verde
 	Main shader	Sombreador principal
 	Manage layouts	Administrar disposiciones
@@ -972,7 +969,7 @@
 	Use an equirectangular .hdr or .exr image as the environment	Usar una imagen equirrectangular .hdr o .exr como entorno
 	Use as brush alpha	Usar como alfa del pincel
 	Use Low Poly Mesh as High Poly Mesh	Usar la malla low poly como malla high poly
-	Use the control channel or `texturecraft-cli render` for screenshots	Usa el canal de control o `texturecraft-cli render` para las capturas
+	Use the control channel or `texturewaraq-cli render` for screenshots	Usa el canal de control o `texturewaraq-cli render` para las capturas
 	Use the operating system's window frame and buttons instead of TextureWaraq's own title bar	Usar el marco y los botones de ventana del sistema operativo en lugar de la barra de título propia de TextureWaraq
 	Use this brush (keeps its size)	Usar este pincel (conserva su tamaño)
 	UV checker	Damero UV

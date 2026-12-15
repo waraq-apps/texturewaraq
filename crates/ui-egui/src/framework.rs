@@ -73,7 +73,7 @@ pub fn install_headless(ctx: &egui::Context) {
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
         Host::builder(AppInfo { id: "texturecraft", name: "TextureWaraq", version: texturecraft_engine::VERSION })
-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.texturecraft.png"))
+            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.waraqapps.texturewaraq.png"))
             .build(),
     )
 }

@@ -98,7 +98,7 @@ fn view_buttons(app: &mut TextureCraftApp, ui: &mut egui::Ui) {
             app.run("viewport.view", json!({"mode": mode}));
         }
         if icon_button(ui, ic::CAMERA, tr("Screenshot of the viewport"), false, button_size).clicked() {
-            app.toast(tr("Use the control channel or `texturecraft-cli render` for screenshots"), false);
+            app.toast(tr("Use the control channel or `texturewaraq-cli render` for screenshots"), false);
         }
     });
     ui.add(egui::Separator::default().spacing(BAR_SEPARATOR_WIDTH));

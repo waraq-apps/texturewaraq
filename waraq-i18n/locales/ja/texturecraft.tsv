@@ -88,7 +88,6 @@
 	Aperture	絞り
 	Apply Diffusion	拡散を適用
 	Apply smart mask {name}	スマートマスク {name} を適用
-	ArtCraft website...	ArtCraft ウェブサイト...
 	Assets	アセット
 	Attenuation	減衰
 	Auto Tonemapping	自動トーンマッピング
@@ -488,7 +487,6 @@
 	Invert quick mask	クイックマスクを反転
 	Invert show/hide	表示/非表示を反転
 	Jitters	ジッター
-	Join the ArtCraft community on Discord	DiscordでArtCraftコミュニティに参加
 	Join the community (Discord)...	コミュニティに参加 (Discord)...
 	Keep editing	編集を続ける
 	Key light (shadow-casting light, direct only)	キーライト (影を落とすライト、直接光のみ)
@@ -522,7 +520,6 @@
 	Lock Output Size	出力サイズをロック
 	Log	ログ
 	Low Poly Mesh Suffix	ローポリメッシュの接尾辞
-	Made by the ArtCraft team and community.	ArtCraftチームとコミュニティによって制作。
 	Magenta / green	マゼンタ / グリーン
 	Main shader	メインシェーダー
 	Manage layouts	配置を管理
@@ -989,7 +986,7 @@
 	Use an equirectangular .hdr or .exr image as the environment	正距円筒図法の .hdr または .exr 画像を環境として使用
 	Use as brush alpha	ブラシのアルファとして使用
 	Use Low Poly Mesh as High Poly Mesh	ローポリメッシュをハイポリメッシュとして使用
-	Use the control channel or `texturecraft-cli render` for screenshots	スクリーンショットにはコントロールチャンネルまたは `texturecraft-cli render` を使用
+	Use the control channel or `texturewaraq-cli render` for screenshots	スクリーンショットにはコントロールチャンネルまたは `texturewaraq-cli render` を使用
 	Use the operating system's window frame and buttons instead of TextureWaraq's own title bar	TextureWaraq 独自のタイトルバーの代わりに、OS のウィンドウ枠とボタンを使います
 	Use this brush (keeps its size)	このブラシを使用（サイズはそのまま）
 	UV checker	UVチェッカー

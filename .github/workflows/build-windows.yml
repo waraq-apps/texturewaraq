@@ -122,7 +122,7 @@ jobs:
             $pe = [BitConverter]::ToInt32($bytes, 0x3C)
             return @{ Machine = [BitConverter]::ToUInt16($bytes, $pe + 4); Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C) }
           }
-          foreach ($check in @(@('texturecraft.exe', 2), @('texturecraft-cli.exe', 3))) {
+          foreach ($check in @(@('texturecraft.exe', 2), @('texturewaraq-cli.exe', 3))) {
             $h = Get-PeHeader (Join-Path $Bin $check[0])
             if ($h.Machine -ne 0x8664) { throw "$($check[0]) is not x64" }
             if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
@@ -134,7 +134,7 @@ jobs:
           $Dir = Join-Path 'dist' $Name
           New-Item -ItemType Directory -Force -Path $Dir | Out-Null
           Copy-Item (Join-Path $Bin 'texturecraft.exe') (Join-Path $Dir 'TextureWaraq.exe')
-          Copy-Item (Join-Path $Bin 'texturecraft-cli.exe') $Dir
+          Copy-Item (Join-Path $Bin 'texturewaraq-cli.exe') $Dir
           foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md', 'WARAQ-NOTICE.md') { Copy-Item $f $Dir }
           Copy-Item crates/ui-egui/assets/fonts/OFL-IBMPlexSansArabic.txt $Dir
           foreach ($f in 'inter', 'biz-ud-pgothic', 'noto-sans-cjk-sc') {
@@ -143,8 +143,8 @@ jobs:
           }
           $Zip = "dist\$Name.zip"
           Compress-Archive -Path $Dir -DestinationPath $Zip
-          & (Join-Path $Dir 'texturecraft-cli.exe') --version
-          if ($LASTEXITCODE -ne 0) { throw 'texturecraft-cli --version failed' }
+          & (Join-Path $Dir 'texturewaraq-cli.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw 'texturewaraq-cli --version failed' }
           $Sha = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
           $Size = (Get-Item $Zip).Length
           Get-ChildItem $Dir | Format-Table Name, Length
@@ -154,6 +154,35 @@ jobs:
           "version=$Version" >> $env:GITHUB_OUTPUT
           "sha=$Sha" >> $env:GITHUB_OUTPUT
           "size=$Size" >> $env:GITHUB_OUTPUT
+      - name: No-craft gate (names, text files, exe properties)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = '${{ steps.pack.outputs.zip }}'
+          $out = Join-Path $env:RUNNER_TEMP 'gate'
+          Expand-Archive -Path $zip -DestinationPath $out -Force
+          $bad = @()
+          $pattern = 'craft|storyteller|storytold'
+          # Only the original licence files may keep the original names: LICENSE-MIT, LICENSE-APACHE, NOTICE.
+          $exempt = @('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE')
+          foreach ($f in Get-ChildItem $out -Recurse -File) {
+            if ($f.Name -match $pattern) { $bad += "file name: $($f.Name)" }
+            if ($exempt -contains $f.Name) { continue }
+            if ($f.Extension -in '.md', '.txt') {
+              foreach ($m in (Select-String -Path $f.FullName -Pattern $pattern)) { $bad += "$($f.Name):$($m.LineNumber): $($m.Line.Trim())" }
+            }
+            if ($f.Extension -eq '.exe') {
+              $v = $f.VersionInfo
+              foreach ($pair in @(@('CompanyName', $v.CompanyName), @('FileDescription', $v.FileDescription), @('ProductName', $v.ProductName), @('LegalCopyright', $v.LegalCopyright), @('OriginalFilename', $v.OriginalFilename), @('InternalName', $v.InternalName), @('Comments', $v.Comments))) {
+                if ("$($pair[1])" -match $pattern) { $bad += "$($f.Name) $($pair[0]): $($pair[1])" }
+              }
+            }
+          }
+          # The icon folder of the source tree and the Arabic catalogue are checked too.
+          Get-ChildItem assets\app-icon -Recurse -File | Where-Object { $_.Name -match $pattern } | ForEach-Object { $bad += "icon file: $($_.FullName)" }
+          foreach ($l in Select-String -Path 'waraq-i18n\locales\ar\*.tsv' -Pattern 'artcraft|storytold|storyteller|texturecraft') { $bad += "ar catalogue: $($l.Line.Trim())" }
+          if ($bad.Count -gt 0) { $bad | ForEach-Object { Write-Output $_ }; throw "no-craft gate failed: $($bad.Count) hit(s)" }
+          Write-Output 'no-craft gate passed'
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.pack.outputs.name }}
@@ -189,13 +218,13 @@ jobs:
           while gh release view "v$VERSION-waraq.$n" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; do n=$((n + 1)); done
           tag="v$VERSION-waraq.$n"
           {
-            echo "TextureWaraq portable build for Windows x64 (TextureCraft $VERSION, rebranded)."
+            echo "TextureWaraq $VERSION, portable build for Windows x64."
             echo
             echo "- File: \`$NAME.zip\` ($SIZE bytes)"
             echo "- SHA-256: \`$SHA256\`"
             echo "- Commit: $GITHUB_SHA"
             echo "- Not code-signed."
             echo
-            echo "TextureWaraq is a modified version of TextureCraft by storytold (https://github.com/storytold/texturecraft), MIT OR Apache-2.0. Changes: name, icons, About and Help links, updater repository, Arabic font, removed ArtCraft community links."
+            echo "Licence: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE, NOTICE inside the zip)."
           } > notes.md
           gh release create "$tag" "$zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TextureWaraq $tag" --notes-file notes.md

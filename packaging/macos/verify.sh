@@ -105,7 +105,7 @@ archs="$(lipo -archs "$CLI")"
 for a in $WANT_ARCHS; do
   case " $archs " in
     *" $a "*) ;;
-    *) echo "error: texturecraft-cli lacks $a (has: $archs)" >&2; exit 1 ;;
+    *) echo "error: texturewaraq-cli lacks $a (has: $archs)" >&2; exit 1 ;;
   esac
 done
 
@@ -115,22 +115,22 @@ details="$(codesign -d --verbose=2 "$CLI" 2>&1)"
 printf '%s\n' "$details" | grep -E '^(Identifier|Format|CodeDirectory|Authority|Timestamp|TeamIdentifier)[= ]' || true
 
 printf '%s\n' "$details" | grep -Eq '^CodeDirectory .*flags=0x[0-9a-f]+\([^)]*runtime' \
-  || fail "texturecraft-cli is not signed with the hardened runtime"
+  || fail "texturewaraq-cli is not signed with the hardened runtime"
 printf '%s\n' "$details" | grep -q '^Authority=Developer ID Application:' \
-  || fail "texturecraft-cli is not signed with a Developer ID Application identity"
+  || fail "texturewaraq-cli is not signed with a Developer ID Application identity"
 printf '%s\n' "$details" | grep -q '^Timestamp=' \
-  || fail "texturecraft-cli signature has no secure timestamp"
+  || fail "texturewaraq-cli signature has no secure timestamp"
 if [[ -n "${APPLE_TEAM_ID:-}" ]]; then
   printf '%s\n' "$details" | grep -qx "TeamIdentifier=$APPLE_TEAM_ID" \
-    || fail "texturecraft-cli is signed by a different team"
+    || fail "texturewaraq-cli is signed by a different team"
 fi
 if gk="$(assess --assess --type install -vv "$CLI")"; then
   printf '%s\n' "$gk"
   printf '%s\n' "$gk" | grep -q 'source=Notarized Developer ID' \
-    || fail "Gatekeeper accepts texturecraft-cli but not as notarized"
+    || fail "Gatekeeper accepts texturewaraq-cli but not as notarized"
 else
   printf '%s\n' "$gk"
-  fail "Gatekeeper rejects texturecraft-cli (not notarized?)"
+  fail "Gatekeeper rejects texturewaraq-cli (not notarized?)"
 fi
 "$CLI" --version
 

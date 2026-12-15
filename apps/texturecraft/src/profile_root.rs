@@ -13,14 +13,14 @@ use craft_nightly::AppProfileSpec;
 /// Canonical lowercase app identifier used for the default nightly profile path.
 pub const APP_ID: &str = "texturecraft";
 /// Human-readable application name and stable folder name.
-const BRAND: &str = "TextureCraft";
+const BRAND: &str = "TextureWaraq";
 /// eframe lowercases its folder name on Linux (`file_storage.rs`), so Stable's real settings folder
 /// is `$XDG_DATA_HOME/texturecraft`, not the capitalised `TextureWaraq` the app is called.
 const LINUX_STORAGE_BRAND: &str = "texturecraft";
 /// The bundle identifier of the stable package (macOS library folders, the Linux Flatpak).
-const STABLE_ID: &str = "ai.storyteller.texturecraft";
+const STABLE_ID: &str = "com.waraqapps.texturewaraq";
 /// The package id of the Nightly Flatpak bundle (`packaging/linux/flatpak-bundle.sh`).
-const NIGHTLY_ID: &str = "ai.storyteller.texturecraft.nightly";
+const NIGHTLY_ID: &str = "com.waraqapps.texturewaraq.nightly";
 
 /// Known folder-only entries directly inside a Nightly profile.
 const PROFILE_FOLDERS: &[&str] = &["autosave", "logs", "cache", "library", "layouts", "templates", "brushes", "export", "export-presets", "Samples"];
@@ -152,10 +152,10 @@ mod tests {
 
         let spec = spec_with_env(|key| env.get(key).cloned());
         assert_eq!(spec.app_id, "texturecraft");
-        assert_eq!(spec.display_name, "TextureCraft");
-        assert_eq!(spec.stable_dir_names, &["TextureCraft", "texturecraft"]);
-        assert_eq!(spec.stable_package_id, "ai.storyteller.texturecraft");
-        assert_eq!(spec.nightly_package_id, "ai.storyteller.texturecraft.nightly");
+        assert_eq!(spec.display_name, "TextureWaraq");
+        assert_eq!(spec.stable_dir_names, &["TextureWaraq", "texturecraft"]);
+        assert_eq!(spec.stable_package_id, "com.waraqapps.texturewaraq");
+        assert_eq!(spec.nightly_package_id, "com.waraqapps.texturewaraq.nightly");
         assert_eq!(spec.profile_root_env, None);
         assert!(spec.forbidden_env_vars.is_empty());
         assert!(spec.portable_markers.is_empty());

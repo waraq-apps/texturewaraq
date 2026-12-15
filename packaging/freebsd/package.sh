@@ -16,7 +16,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 LINUX="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.texturecraft
+APP_ID=com.waraqapps.texturewaraq
 
 SKIP_BUILD=0
 DRY_RUN=0
@@ -54,7 +54,7 @@ echo "==> TextureCraft $VERSION for FreeBSD $ARCH"
 
 # The release VM has 12 GB; full parallelism on the biggest crates runs it out of memory.
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
-# The man-and-completions example writes texturecraft-cli's man pages and shell completions below.
+# The man-and-completions example writes texturewaraq-cli's man pages and shell completions below.
 # It is built in its own cargo run: built with the binaries, its dev-dependencies' features would
 # be unified into them.
 if [[ "$SKIP_BUILD" = 0 ]]; then
@@ -75,7 +75,7 @@ if [[ "$DRY_RUN" = 1 ]]; then
   BIN="$WORK/stub-bin"
   OUT_DIR="$WORK"
   mkdir -p "$BIN"
-  for b in texturecraft texturecraft-cli; do
+  for b in texturecraft texturewaraq-cli; do
     printf '#!/bin/sh\necho "%s %s (dry-run stub)"\n' "$b" "$VERSION" >"$BIN/$b"
     chmod 755 "$BIN/$b"
   done
@@ -84,7 +84,7 @@ if [[ "$DRY_RUN" = 1 ]]; then
   cat >"$BIN/examples/man-and-completions" <<'STUB'
 #!/bin/sh
 mkdir -p "$1"
-for f in texturecraft-cli.bash _texturecraft-cli texturecraft-cli.fish texturecraft-cli.elv _texturecraft-cli.ps1 texturecraft-cli.1 texturecraft-cli-info.1; do
+for f in texturewaraq-cli.bash _texturecraft-cli texturewaraq-cli.fish texturewaraq-cli.elv _texturecraft-cli.ps1 texturewaraq-cli.1 texturecraft-cli-info.1; do
   echo "dry-run stub" >"$1/$f"
 done
 STUB
@@ -104,7 +104,7 @@ sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$TEXTURECRAFT_BUILD_DATE/g" \
   "$LINUX/$APP_ID.metainfo.xml.in" >"$STAGE/share/metainfo/$APP_ID.metainfo.xml"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/share/icons/"
 copy_docs "$STAGE/share/doc/texturecraft"
-# texturecraft-cli's man pages and shell completions, from its clap definition, written by the
+# texturewaraq-cli's man pages and shell completions, from its clap definition, written by the
 # example built above (a --skip-build run needs it built too). Under /usr/local, man pages go in
 # man/ and the completions in the directories bash, zsh and fish read there.
 if [[ "$DRY_RUN" = 1 ]]; then

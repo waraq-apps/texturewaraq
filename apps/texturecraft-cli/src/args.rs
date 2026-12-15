@@ -24,7 +24,7 @@ const INPUTS: &str = "An <INPUT> is a .tcraft project, a mesh file (.glb .gltf .
 
 /// Headless TextureWaraq
 #[derive(Parser, Debug)]
-#[command(name = "texturecraft-cli", propagate_version = true, arg_required_else_help = true, after_help = EXIT_STATUS)]
+#[command(name = "texturewaraq-cli", propagate_version = true, arg_required_else_help = true, after_help = EXIT_STATUS)]
 pub(crate) struct Cli {
     #[command(subcommand)]
     pub(crate) command: Command,
@@ -73,7 +73,7 @@ pub(crate) enum Command {
     /// While agents may use TextureWaraq (Edit › Settings › AI Agents › Let AI agents use this
     /// window, or with the suite's AI-MCP flag TextureWaraq › Edit › Settings › AI Agents), each tool
     /// call goes to the open window, found by itself: no port or token to configure.
-    /// Its files are opened and saved only in the agent folders (Documents/ArtCraft/Agents/TextureWaraq
+    /// Its files are opened and saved only in the agent folders (Documents/Waraq/Agents/TextureWaraq
     /// by default, set in Edit › Settings › AI Agents with the AI-MCP flag; the roots, when given,
     /// replace them). Otherwise, and with --headless, a session without a window, with file access
     /// only below the roots, which it then needs. While TextureWaraq is closed, --when-closed decides
@@ -355,7 +355,7 @@ impl UsageError {
     /// The clap error, printed with the usage and exited with 2 like clap's own.
     pub(crate) fn into_clap(self, subcommand: &str) -> clap::Error {
         let mut command = crate::command();
-        // Built, so a subcommand's usage names the program: `texturecraft-cli run`.
+        // Built, so a subcommand's usage names the program: `texturewaraq-cli run`.
         command.build();
         let mut command = command.find_subcommand_mut(subcommand).map_or_else(crate::command, std::mem::take);
         command.error(ErrorKind::ArgumentConflict, self.to_string())
@@ -475,7 +475,7 @@ impl Command {
 /// Parses the arguments (without the program name). Help and the version come back as errors too,
 /// which print to stdout and exit 0. `window` says whether `mcp` can find the open window.
 pub(crate) fn parse(args: &[OsString], window: &dyn Fn() -> bool) -> Result<Cli, clap::Error> {
-    let matches = crate::command().try_get_matches_from(std::iter::once(OsString::from("texturecraft-cli")).chain(args.iter().cloned()))?;
+    let matches = crate::command().try_get_matches_from(std::iter::once(OsString::from("texturewaraq-cli")).chain(args.iter().cloned()))?;
     let cli = Cli::from_arg_matches(&matches)?;
     // An inherited TEXTURECRAFT_CONTROL_TOKEN must not force --bridge: the variable is how a
     // client authenticates when --bridge is already set. Only an explicit --token flag requires it.

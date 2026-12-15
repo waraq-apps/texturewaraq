@@ -1,12 +1,12 @@
 //! Agents in the open window. While agents may use TextureWaraq (with the suite's `AI-MCP` flag the
 //! ArtCraft Launcher's switch, Settings › AI agents; without it Edit › Settings › AI Agents › *Let AI
 //! agents use this window*, [`texturecraft_automation::agents::read_connect_agents`]), the window serves its control channel on loopback for them, with a token kept in
-//! its settings folder, and publishes where in `agent-connection.json` beside it; `texturecraft-cli
+//! its settings folder, and publishes where in `agent-connection.json` beside it; `texturewaraq-cli
 //! mcp` reads that file on every tool call. When the switch turns off, the server stops and the file
 //! goes, without a restart. The link, the switch and the Agents page are the framework's
 //! (`craft_automation::agents`, `craft_automation::ui::agents`); TextureWaraq runs the requests
 //! through its own control methods ([`crate::control`]) and holds them to the agent folders: the
-//! folders set in Edit › Settings › AI Agents, or `Documents/ArtCraft/Agents/TextureWaraq` for an
+//! folders set in Edit › Settings › AI Agents, or `Documents/Waraq/Agents/TextureWaraq` for an
 //! empty one ([`AgentScope`]).
 //!
 //! `texturecraft --control` manages its own server for the whole run instead; the Agents page then
@@ -25,7 +25,7 @@ use texturecraft_automation::agents::APP_NAME;
 
 use crate::control::ControlRequest;
 
-/// Saves the agent settings and the app's own consent where `texturecraft-cli mcp` reads them; `Err`
+/// Saves the agent settings and the app's own consent where `texturewaraq-cli mcp` reads them; `Err`
 /// says why it couldn't.
 pub type SaveFn = Box<dyn Fn(&AgentSettings, bool) -> Result<(), String>>;
 
@@ -69,7 +69,7 @@ impl Agents {
             save,
             channel: None,
             scope: None,
-            default_folder: craft_control::agents::default_folder(APP_NAME),
+            default_folder: texturecraft_automation::agents::default_agent_folder(),
         }
     }
 
@@ -270,7 +270,7 @@ mod tests {
 
     /// Without the suite's `AI-MCP` flag the app's own consent lets agents into the open window, as
     /// PhotoCraft's `connectAgents` does: off by default nothing listens; on, the link starts and
-    /// publishes the connection `texturecraft-cli mcp` finds; Allow Agent Control off, or the consent
+    /// publishes the connection `texturewaraq-cli mcp` finds; Allow Agent Control off, or the consent
     /// off again, stops it without a restart. The launcher's list means nothing then.
     #[test]
     fn without_the_flag_the_apps_own_consent_lets_agents_in() {
