@@ -61,11 +61,6 @@ jobs:
           "WARAQ_I18N_DIR=$env:GITHUB_WORKSPACE\waraq-i18n" >> $env:GITHUB_ENV
           "WARAQ_FONTS_DIR=$env:GITHUB_WORKSPACE\waraq-fonts" >> $env:GITHUB_ENV
           "WARAQ_SHOTS=$env:GITHUB_WORKSPACE\waraq-shots" >> $env:GITHUB_ENV
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cargo-lock
-          path: Cargo.lock
-          if-no-files-found: ignore
       - name: Arabic renders
         run: cargo test --profile verify -p texturewaraq-ui-egui --test waraq_arabic -- --include-ignored --test-threads=1
       - uses: actions/upload-artifact@v4
@@ -77,6 +72,12 @@ jobs:
       - name: Workspace tests
         if: success() || failure()
         run: cargo test --profile verify --workspace --exclude texturewaraq-web --exclude xtask --no-fail-fast
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock
+          path: Cargo.lock
+          if-no-files-found: ignore
 
   build:
     name: Windows x64 portable

@@ -1093,3 +1093,27 @@
 	Off: turn on Let AI agents use this window.	متوقف: فعّل «السماح لوكلاء الذكاء الاصطناعي باستخدام هذه النافذة».
 	Let AI agents use this window	السماح لوكلاء الذكاء الاصطناعي باستخدام هذه النافذة
 	AI apps on this computer then reach this window through texturewaraq-cli mcp, which finds it by itself.	عندها تصل تطبيقات الذكاء الاصطناعي على هذا الحاسوب إلى هذه النافذة عبر texturewaraq-cli mcp الذي يجدها بنفسه.
+	New Project	مشروع جديد
+	Open Sample Project	فتح مشروع تجريبي
+	Remove Unused Resources	إزالة الموارد غير المستخدمة
+	Import Resources	استيراد الموارد
+	Export Textures	تصدير الخامات
+	Export Mesh	تصدير المجسم
+	Project Configuration	تكوين المشروع
+	Reimport Mesh	إعادة استيراد المجسم
+	Display Material	عرض المادة
+	Display Next Channel	عرض القناة التالية
+	Display Previous Channel	عرض القناة السابقة
+	Display Next Mesh Map	عرض خريطة المجسم التالية
+	Display Previous Mesh Map	عرض خريطة المجسم السابقة
+	Show Entire Mesh/Path	إظهار المجسم أو المسار كاملاً
+	Enable Quick Mask	تفعيل القناع السريع
+	Edit Quick Mask	تحرير القناع السريع
+	Invert Quick Mask	عكس القناع السريع
+	Release Notes	ملاحظات الإصدار
+	Documentation	التوثيق
+	Shortcuts List	قائمة الاختصارات
+	Report a Bug	الإبلاغ عن خطأ
+	Show Log	عرض السجل
+	Export Log	تصدير السجل
+	Check for Updates	التحقق من وجود تحديثات
