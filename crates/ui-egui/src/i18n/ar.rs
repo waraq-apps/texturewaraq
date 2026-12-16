@@ -343,7 +343,7 @@ pub const TABLE: &[(&str, &str)] = &[
         "For the whole project: how normal map images set as mesh maps are read (set them again after a change), and the default for export",
         "للمشروع كله: طريقة قراءة صور خرائط النواظم المعيَّنة كخرائط للمجسم (أعد تعيينها بعد التغيير) والقيمة الافتراضية للتصدير",
     ),
-    ("Free and open source (MIT OR Apache-2.0), written in Rust.", "مجاني ومفتوح المصدر (MIT أو Apache-2.0)، كُتب بلغة Rust."),
+    ("Open source (MIT OR Apache-2.0), written in Rust.", "مفتوح المصدر (MIT أو Apache-2.0)، كُتب بلغة Rust."),
     ("From template", "من قالب"),
     ("From template / project", "من قالب / مشروع"),
     ("Full", "كامل"),

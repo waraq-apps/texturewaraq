@@ -398,7 +398,7 @@ fn about(app: &mut TextureWaraqApp, ctx: &egui::Context) {
             ui.label(trf("Version {version}", &[("version", &crate::os_window::display_version())]));
             ui.add_space(6.0);
             ui.label(tr("3D texture painting: layers, masks, smart materials, mesh map baking and export."));
-            ui.label(tr("Free and open source (MIT OR Apache-2.0), written in Rust."));
+            ui.label(tr("Open source (MIT OR Apache-2.0), written in Rust."));
             ui.add_space(6.0);
             ui.hyperlink_to("waraqapps.com", "https://waraqapps.com");
             ui.add_space(6.0);

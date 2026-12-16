@@ -399,7 +399,7 @@
 	Follow path	اتباع المسار
 	For the whole project: how normal map images set as mesh maps are read (set them again after a change), and the default for export	للمشروع كله: طريقة قراءة صور خرائط النواظم المعيَّنة كخرائط للمجسم (أعد تعيينها بعد التغيير) والقيمة الافتراضية للتصدير
 	Frame texture set	تأطير مجموعة الخامات
-	Free and open source (MIT OR Apache-2.0), written in Rust.	مجاني ومفتوح المصدر (MIT أو Apache-2.0)، كُتب بلغة Rust.
+	Open source (MIT OR Apache-2.0), written in Rust.	مفتوح المصدر (MIT أو Apache-2.0)، كُتب بلغة Rust.
 	From template	من قالب
 	From template / project	من قالب / مشروع
 	Front view	عرض أمامي
@@ -1117,3 +1117,16 @@
 	Show Log	عرض السجل
 	Export Log	تصدير السجل
 	Check for Updates	التحقق من وجود تحديثات
+	Recent Projects	المشاريع الأخيرة
+	More Save Options	خيارات حفظ أخرى
+	Save As Template	حفظ كقالب
+	Save and Reduce File Size	حفظ وتقليل حجم الملف
+	Save As Copy	حفظ نسخة
+	Baking Log	سجل الخبز
+	Renderer Settings	إعدادات المصيّر
+	Texture Set List	قائمة مجموعات الخامات
+	Toolbars	أشرطة الأدوات
+	Docks	الألواح
+	Painting Mode	وضع الرسم
+	Rendering Mode	وضع التصيير
+	Baking Mode	وضع الخبز
