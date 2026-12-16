@@ -79,6 +79,28 @@ jobs:
           path: Cargo.lock
           if-no-files-found: ignore
 
+  # The shared Arabic render check of the Waraq apps (its own job: it needs no secret).
+  arabic-check:
+    name: Arabic render check
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: waraq-apps/waraq-libs
+          ref: arabic-check-v1
+          path: .waraq-libs
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run the check against this app's egui
+        shell: bash
+        run: bash .waraq-libs/tools/arabic-check/run.sh Cargo.toml
+
   build:
     name: Windows x64 portable
     runs-on: windows-latest
@@ -226,7 +248,7 @@ jobs:
   release:
     name: GitHub release
     if: github.event_name == 'workflow_dispatch' && inputs.release
-    needs: [build, tests]
+    needs: [build, tests, arabic-check]
     runs-on: ubuntu-latest
     permissions:
       contents: write
