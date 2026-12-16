@@ -239,4 +239,3 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  # Publishes only when asked, and only when the build AND the tests passed.
