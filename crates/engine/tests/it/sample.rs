@@ -1,9 +1,9 @@
 //! The startup sample project must be ready to paint: an empty paint layer on top, selected.
 
 use serde_json::json;
-use texturecraft_engine::core::LayerKind;
-use texturecraft_engine::geom::glam::Vec2;
-use texturecraft_engine::{execute, project_cmds::sample_session};
+use texturewaraq_engine::core::LayerKind;
+use texturewaraq_engine::geom::glam::Vec2;
+use texturewaraq_engine::{execute, project_cmds::sample_session};
 
 #[test]
 fn the_sample_opens_on_an_empty_top_paint_layer_that_shows_strokes() {

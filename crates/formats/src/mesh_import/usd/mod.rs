@@ -19,8 +19,8 @@ mod tests;
 
 use std::collections::HashMap;
 
-use craft_usd::scene::{Layer, MAX_DEPTH, PrimSpec, Prop, SceneError, Specifier, Val};
-use texturecraft_geom::glam::{DMat4, DQuat, DVec3, DVec4, Mat3, Mat4, Vec2, Vec3, Vec4};
+use waraq_usd::scene::{Layer, MAX_DEPTH, PrimSpec, Prop, SceneError, Specifier, Val};
+use texturewaraq_geom::glam::{DMat4, DQuat, DVec3, DVec4, Mat3, Mat4, Vec2, Vec3, Vec4};
 
 use super::external::below;
 use super::{Corner, MAX_ZIP_ENTRIES, PolygonSink, RawBaseColor, RawCamera, RawMesh, lens_fov, zip_entry};
@@ -43,7 +43,7 @@ pub(crate) fn read(file_name: &str, bytes: &[u8]) -> Result<RawMesh> {
 
 /// A `.usda` / `.usdc` / `.usd` layer, by content.
 fn read_layer(bytes: &[u8]) -> Result<Layer> {
-    craft_usd::scene::read_layer(bytes).map_err(|e| match e {
+    waraq_usd::scene::read_layer(bytes).map_err(|e| match e {
         SceneError::Malformed(m) => malformed(KIND, m),
         SceneError::TooLarge(m) => FormatError::TooLarge(m),
         SceneError::Unsupported(m) => FormatError::Unsupported(m),

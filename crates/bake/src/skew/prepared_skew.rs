@@ -1,9 +1,9 @@
 use crate::BakeError;
 use crate::BakePaintMap;
 use std::collections::HashMap;
-use texturecraft_core::{SkewCorrectionMethod, SkewSettings};
-use texturecraft_geom::glam::Vec3;
-use texturecraft_geom::{Mesh, Surface};
+use texturewaraq_core::{SkewCorrectionMethod, SkewSettings};
+use texturewaraq_geom::glam::Vec3;
+use texturewaraq_geom::{Mesh, Surface};
 
 const HARD_EDGE_COS: f32 = 0.866;
 

@@ -1,7 +1,7 @@
 use super::{BakeDevice, GpuScene, err};
 use crate::gpu_trace::{STACK, append_bvh_rows, buffer, bvh_row_counts, scoped};
 use std::sync::{OnceLock, atomic::AtomicBool};
-use texturecraft_bake::{
+use texturewaraq_bake::{
     BakeError, Progress,
     tracing::{ANY, RayScene, TraceMesh, Tracer},
 };

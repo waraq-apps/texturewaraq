@@ -1,6 +1,6 @@
-use texturecraft_geom::glam::{Mat3, Vec2, Vec3};
-use texturecraft_geom::{Bvh, Mesh, NO_TRI, UvGBuffer, surface_at};
-use texturecraft_paint::{StampSource, Symmetry, UvStamp};
+use texturewaraq_geom::glam::{Mat3, Vec2, Vec3};
+use texturewaraq_geom::{Bvh, Mesh, NO_TRI, UvGBuffer, surface_at};
+use texturewaraq_paint::{StampSource, Symmetry, UvStamp};
 
 use super::frame::Frame;
 

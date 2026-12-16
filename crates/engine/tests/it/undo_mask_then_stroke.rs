@@ -1,10 +1,10 @@
 //! Paint routing when history restores or removes a layer mask (issue #307).
 
 use serde_json::{Value, json};
-use texturecraft_engine::core::LayerId;
-use texturecraft_engine::geom::glam::Vec2;
-use texturecraft_engine::geom::primitives;
-use texturecraft_engine::{Session, StackTarget, execute};
+use texturewaraq_engine::core::LayerId;
+use texturewaraq_engine::geom::glam::Vec2;
+use texturewaraq_engine::geom::primitives;
+use texturewaraq_engine::{Session, StackTarget, execute};
 
 fn paint_session() -> Session {
     let mut session = Session::new_project("t", primitives::sphere(1.0, 48, 24), "builtin:random", None, 256).unwrap();

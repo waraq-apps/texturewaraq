@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-  Build, sign and package TextureCraft for Windows.
+  Build, sign and package TextureWaraq for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
-    texturecraft-<version>-windows-<arch>.msi            per-machine installer (WiX v5)
-    texturecraft-<version>-windows-<arch>-portable.zip   texturecraft.exe + texturewaraq-cli.exe + licences
+    texturewaraq-<version>-windows-<arch>.msi            per-machine installer (WiX v5)
+    texturewaraq-<version>-windows-<arch>-portable.zip   texturewaraq.exe + texturewaraq-cli.exe + licences
 
   The binaries link the C runtime statically (+crt-static), so neither the MSI nor the portable
   zip needs the Visual C++ redistributable. Signing is delegated to sign.ps1 (skipped with a
@@ -36,7 +36,7 @@ function Invoke-Native([string] $What, [scriptblock] $Block) {
 }
 
 # The version lives in one place: [workspace.package] version in the root Cargo.toml.
-$Version = $env:TEXTURECRAFT_VERSION
+$Version = $env:TEXTUREWARAQ_VERSION
 if (-not $Version) {
   $inPkg = $false
   foreach ($line in Get-Content (Join-Path $Root 'Cargo.toml')) {
@@ -55,11 +55,11 @@ New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 
 # Nightly requires the prepared commit and original run date explicitly; nightly.ps1 checks both.
 if (-not $Nightly) {
-  if (-not $env:TEXTURECRAFT_BUILD_SHA) { $env:TEXTURECRAFT_BUILD_SHA = (git -C $Root rev-parse HEAD 2>$null) }
-  if (-not $env:TEXTURECRAFT_BUILD_DATE) { $env:TEXTURECRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
+  if (-not $env:TEXTUREWARAQ_BUILD_SHA) { $env:TEXTUREWARAQ_BUILD_SHA = (git -C $Root rev-parse HEAD 2>$null) }
+  if (-not $env:TEXTUREWARAQ_BUILD_DATE) { $env:TEXTUREWARAQ_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 }
 
-Write-Output "TextureCraft $Version for Windows $Arch ($Target)"
+Write-Output "TextureWaraq $Version for Windows $Arch ($Target)"
 
 if ($Nightly) {
   & (Join-Path $PSScriptRoot 'nightly.ps1') -Arch $Arch -Version $Version -Target $Target -TargetDir $TargetDir -Dist $Dist -SkipBuild:$SkipBuild -BuildOnly:$BuildOnly
@@ -68,15 +68,15 @@ if ($Nightly) {
 }
 
 if (-not $SkipBuild) {
-  $env:TEXTURECRAFT_BUILD_CHANNEL = 'stable'
+  $env:TEXTUREWARAQ_BUILD_CHANNEL = 'stable'
 
   # Static CRT: no VC++ redistributable needed. Scoped to the target so host build scripts and
   # proc-macros are unaffected.
   $flagVar = 'CARGO_TARGET_' + ($Target.ToUpper() -replace '-', '_') + '_RUSTFLAGS'
   [Environment]::SetEnvironmentVariable($flagVar, '-C target-feature=+crt-static')
   # Fail the build (rather than warn) if the icon/VERSIONINFO can't be embedded.
-  $env:TEXTURECRAFT_REQUIRE_WINRES = '1'
-  Invoke-Native "cargo build ($Target)" { cargo build --release --locked -p texturecraft -p texturecraft-cli --target $Target }
+  $env:TEXTUREWARAQ_REQUIRE_WINRES = '1'
+  Invoke-Native "cargo build ($Target)" { cargo build --release --locked -p texturewaraq -p texturewaraq-cli --target $Target }
 }
 
 $Bin = Join-Path $TargetDir "$Target\release"
@@ -91,26 +91,26 @@ function Get-PeHeader([string] $Path) {
   return @{ Machine = [BitConverter]::ToUInt16($bytes, $pe + 4); Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C) }
 }
 $Machine = switch ($Arch) { 'x64' { 0x8664 } 'x86' { 0x14C } 'arm64' { 0xAA64 } }
-foreach ($check in @(@('texturecraft.exe', 2), @('texturewaraq-cli.exe', 3))) {
+foreach ($check in @(@('texturewaraq.exe', 2), @('texturewaraq-cli.exe', 3))) {
   $h = Get-PeHeader (Join-Path $Bin $check[0])
   if ($h.Machine -ne $Machine) { throw "$($check[0]) is for machine 0x$('{0:X}' -f $h.Machine), expected 0x$('{0:X}' -f $Machine) ($Arch)" }
   if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
   Write-Output "ok $($check[0]): $Arch, PE subsystem $($h.Subsystem)"
 }
-if ((Get-Item -LiteralPath (Join-Path $Bin 'texturecraft.exe')).VersionInfo.ProductName -eq 'TextureCraft Nightly') {
+if ((Get-Item -LiteralPath (Join-Path $Bin 'texturewaraq.exe')).VersionInfo.ProductName -eq 'TextureWaraq Nightly') {
   throw 'a nightly executable cannot be packaged as stable'
 }
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
-Copy-Item (Join-Path $Bin 'texturecraft.exe'), (Join-Path $Bin 'texturewaraq-cli.exe') $Stage
+Copy-Item (Join-Path $Bin 'texturewaraq.exe'), (Join-Path $Bin 'texturewaraq-cli.exe') $Stage
 
-& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'texturecraft.exe') (Join-Path $Stage 'texturewaraq-cli.exe')
+& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'texturewaraq.exe') (Join-Path $Stage 'texturewaraq-cli.exe')
 
 # ---- MSI ---------------------------------------------------------------------------------------
-$Msi = Join-Path $Dist "texturecraft-$Version-windows-$Arch.msi"
+$Msi = Join-Path $Dist "texturewaraq-$Version-windows-$Arch.msi"
 Invoke-Native 'wix build' {
-  wix build (Join-Path $PSScriptRoot 'texturecraft.wxs') -arch $Arch `
+  wix build (Join-Path $PSScriptRoot 'texturewaraq.wxs') -arch $Arch `
     -d "Version=$MsiVersion" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root 'assets\app-icon\texturewaraq.ico')" `
     -o $Msi
 }
@@ -122,7 +122,7 @@ Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($Ms
 & (Join-Path $PSScriptRoot 'sign.ps1') $Msi
 
 # ---- portable zip ------------------------------------------------------------------------------
-$Portable = Join-Path $TargetDir "windows-package\texturecraft-$Version-windows-$Arch-portable"
+$Portable = Join-Path $TargetDir "windows-package\texturewaraq-$Version-windows-$Arch-portable"
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage '*.exe') $Portable
@@ -130,14 +130,14 @@ foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUT
   $p = Join-Path $Root $f
   if (Test-Path $p) { Copy-Item $p $Portable }
 }
-# Licences of the craft-fonts faces crates/ui-egui/build.rs embeds (release builds set CRAFT_FONTS_DIR).
-if ($env:CRAFT_FONTS_DIR) {
+# Licences of the waraq-fonts faces crates/ui-egui/build.rs embeds (release builds set WARAQ_FONTS_DIR).
+if ($env:WARAQ_FONTS_DIR) {
   foreach ($f in 'inter', 'biz-ud-pgothic', 'noto-sans-cjk-sc') {
-    $p = Join-Path $env:CRAFT_FONTS_DIR "fonts\$f\OFL.txt"
+    $p = Join-Path $env:WARAQ_FONTS_DIR "fonts\$f\OFL.txt"
     if (Test-Path $p) { Copy-Item $p (Join-Path $Portable "OFL-$f.txt") }
   }
 }
-$Zip = Join-Path $Dist "texturecraft-$Version-windows-$Arch-portable.zip"
+$Zip = Join-Path $Dist "texturewaraq-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
 Compress-Archive -Path $Portable -DestinationPath $Zip
 

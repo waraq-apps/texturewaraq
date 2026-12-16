@@ -1,6 +1,6 @@
 use std::sync::{Arc, OnceLock, Weak};
 
-use texturecraft_geom::Mesh;
+use texturewaraq_geom::Mesh;
 
 use super::mesh_fingerprint;
 

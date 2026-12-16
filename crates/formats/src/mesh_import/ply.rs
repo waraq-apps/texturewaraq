@@ -1,7 +1,7 @@
 //! Stanford PLY (ascii, binary little and big endian): vertex positions, normals, UVs and colors,
 //! and faces of any size (fan-triangulated). Other elements and properties are skipped.
 
-use texturecraft_geom::glam::{Vec2, Vec3, Vec4};
+use texturewaraq_geom::glam::{Vec2, Vec3, Vec4};
 
 use super::{RawMesh, check_vertices};
 use crate::{Result, malformed};
@@ -10,7 +10,7 @@ const KIND: &str = "PLY";
 /// Longest polygon accepted (a list count above this is treated as corruption).
 const MAX_FACE_VERTICES: usize = 4096;
 
-use craft_mesh::ply::{Encoding as SharedEncoding, Header, Rows, Scalar as Ty};
+use waraq_mesh::ply::{Encoding as SharedEncoding, Header, Rows, Scalar as Ty};
 
 fn parse_type(s: &str) -> Option<Ty> {
     Some(match s {

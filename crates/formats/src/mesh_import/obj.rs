@@ -2,7 +2,7 @@
 use super::{RawMesh, check_vertices};
 use crate::{FormatError, Result, malformed};
 use std::collections::HashMap;
-use texturecraft_geom::glam::{Vec2, Vec3, Vec4};
+use texturewaraq_geom::glam::{Vec2, Vec3, Vec4};
 
 const KIND: &str = "OBJ";
 
@@ -15,12 +15,12 @@ fn read_inner(bytes: &[u8]) -> Result<RawMesh> {
     const STAGING_BYTES_PER_CORNER_KEY: usize = 48;
 
     let limits = super::mesh_reader_limits();
-    let options = craft_mesh::obj::ReadOptions { strict: true, preserve_runs: true, ignore_material_libraries: true, groups_as_objects: true };
-    let scene = craft_mesh::obj::read_with_options(bytes, &limits, &mut craft_mesh::no_external, &options).map_err(|e| match e {
-        craft_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
+    let options = waraq_mesh::obj::ReadOptions { strict: true, preserve_runs: true, ignore_material_libraries: true, groups_as_objects: true };
+    let scene = waraq_mesh::obj::read_with_options(bytes, &limits, &mut waraq_mesh::no_external, &options).map_err(|e| match e {
+        waraq_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
         e => FormatError::Invalid(e.to_string()),
     })?;
-    let any_uvs = scene.meshes.iter().flat_map(|mesh| mesh.parts.iter()).flat_map(|part| part.corners.iter()).any(|c| c.uv != craft_mesh::NONE);
+    let any_uvs = scene.meshes.iter().flat_map(|mesh| mesh.parts.iter()).flat_map(|part| part.corners.iter()).any(|c| c.uv != waraq_mesh::NONE);
     let any_colors = scene.meshes.iter().any(|mesh| !mesh.colors.is_empty());
     let mut raw = RawMesh::default();
     let (mut normals, mut uvs, mut colors) = (Vec::new(), Vec::new(), Vec::new());

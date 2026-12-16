@@ -1,5 +1,5 @@
 //! The frame's key presses and clipboard events as the shortcuts they run: egui's events fed to
-//! `craft_keymap::Matcher`, one press at a time in press order.
+//! `waraq_keymap::Matcher`, one press at a time in press order.
 //!
 //! - A press that runs a command is removed from egui's input, with the text it typed; one that
 //!   runs nothing, or whose hit the caller declines, stays.
@@ -12,7 +12,7 @@
 //! - The keyboard layout is learned from what plain presses type, and taken from egui when the
 //!   integration reports whether it is Latin.
 
-use craft_keymap::{Active, Hit, Key, KeyInput, Keymap, Layout, Matcher, Mods, Platform, Press};
+use waraq_keymap::{Active, Hit, Key, KeyInput, Keymap, Layout, Matcher, Mods, Platform, Press};
 use egui::{Event, InputState, Key as EguiKey};
 
 /// eframe's web build sends a press's Text event first when no text field has focus.
@@ -219,7 +219,7 @@ fn clipboard_chord(event: &Event, held: Mods) -> (Key, Mods) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use craft_keymap::{Binding, CommandDef, Scope, Scopes};
+    use waraq_keymap::{Binding, CommandDef, Scope, Scopes};
 
     fn keymap() -> Keymap {
         let def = |id: &'static str, binding: &str| CommandDef::new(id, id, Scope::app()).with_default(Binding::parse(binding).unwrap());

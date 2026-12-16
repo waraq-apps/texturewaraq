@@ -1,4 +1,4 @@
-//! Live mode: the open window through the ArtCraft Launcher's switch, found through the connection
+//! Live mode: the open window through the Waraq Hub's switch, found through the connection
 //! file the app publishes, and the closed-app choice otherwise.
 
 use std::io::{BufRead, BufReader, Write};
@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use rmcp::handler::server::wrapper::Parameters;
 use serde_json::{Value, json};
 
-use super::{FilterParams, SaveParams, TexturecraftMcp};
+use super::{FilterParams, SaveParams, TexturewaraqMcp};
 use crate::BridgeClient;
 use crate::agents::SETTINGS_FILE;
 use crate::live::LiveConfig;
@@ -24,10 +24,10 @@ fn folder(tag: &str) -> PathBuf {
     dir
 }
 
-/// A stand-in for the window's agent server (`craft_automation::server`): the challenge handshake
+/// A stand-in for the window's agent server (`waraq_automation::server`): the challenge handshake
 /// with `token`, then every request answered with `{"window": true}`. Every line is recorded.
 fn agent_server(token: &'static str) -> (u16, Arc<Mutex<Vec<Value>>>) {
-    use craft_automation::security::{AuthStep, ServerHandshake};
+    use waraq_automation::security::{AuthStep, ServerHandshake};
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let seen = Arc::new(Mutex::new(Vec::new()));
@@ -69,14 +69,14 @@ fn agent_server(token: &'static str) -> (u16, Arc<Mutex<Vec<Value>>>) {
 /// Publishes a window on `port` in `dir`, as the app's agent link does: the token file and the
 /// connection file naming it.
 fn publish(dir: &Path, port: u16) {
-    let token_file = dir.join(craft_control::agents::TOKEN_FILE);
+    let token_file = dir.join(waraq_control::agents::TOKEN_FILE);
     std::fs::write(&token_file, TOKEN).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&token_file, std::fs::Permissions::from_mode(0o600)).unwrap();
     }
-    craft_control::agents::write_connection(dir, &craft_control::agents::Connection::new(port, token_file, "TextureWaraq test")).unwrap();
+    waraq_control::agents::write_connection(dir, &waraq_control::agents::Connection::new(port, token_file, "TextureWaraq test")).unwrap();
 }
 
 /// Edit › Settings › AI Agents saved in `dir`, as the app saves them.
@@ -92,11 +92,11 @@ fn agent_folder(dir: &Path) -> PathBuf {
 
 /// A live session over the settings folder `dir`, with the launcher's switch given by `allowed`
 /// and no app to start.
-fn live(dir: &Path, allowed: fn(bool) -> bool) -> TexturecraftMcp {
+fn live(dir: &Path, allowed: fn(bool) -> bool) -> TexturewaraqMcp {
     let mut config = LiveConfig::new(dir.to_path_buf());
     config.allowed = allowed;
     config.default_folder = Some(agent_folder(dir));
-    TexturecraftMcp::live(config)
+    TexturewaraqMcp::live(config)
 }
 
 fn text(r: &rmcp::model::CallToolResult) -> String {
@@ -134,7 +134,7 @@ async fn a_server_without_the_token_gets_no_proof() {
     assert!(seen.iter().all(|line| line["method"] == "auth.challenge"), "nothing after the challenge: {seen:?}");
 }
 
-/// Switch off: the app doesn't listen (`texturecraft_ui_egui::agents` tests that side), so the
+/// Switch off: the app doesn't listen (`texturewaraq_ui_egui::agents` tests that side), so the
 /// session works without a window and says why the window tools can't run.
 #[tokio::test(flavor = "multi_thread")]
 async fn live_without_the_switch_works_without_a_window() {
@@ -218,11 +218,11 @@ async fn a_headless_session_saves_only_in_the_agent_folder() {
 
     let saved = m.project_save(Parameters(SaveParams { path: Some("made".into()) })).await.unwrap();
     assert_ne!(saved.is_error, Some(true), "{saved:?}");
-    assert!(agents.join("made.tcraft").is_file());
-    let outside = dir.join("outside.tcraft").to_string_lossy().into_owned();
+    assert!(agents.join("made.twaraq").is_file());
+    let outside = dir.join("outside.twaraq").to_string_lossy().into_owned();
     let refused = m.project_save(Parameters(SaveParams { path: Some(outside) })).await.unwrap();
     assert_eq!(refused.is_error, Some(true), "saved outside the agent folder: {refused:?}");
-    assert!(!dir.join("outside.tcraft").exists());
+    assert!(!dir.join("outside.twaraq").exists());
     let _ = std::fs::remove_dir_all(agents);
     let _ = std::fs::remove_dir_all(dir);
 }

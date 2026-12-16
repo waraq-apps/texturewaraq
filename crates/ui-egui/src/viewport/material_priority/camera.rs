@@ -2,9 +2,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
 use egui::{Context, Id};
-use texturecraft_engine::Session;
-use texturecraft_engine::geom::{Bvh, Mesh, OrbitCamera, glam::Vec2, surface_at};
-use texturecraft_render::gpu_composite::MATERIAL_CACHE_PAGE;
+use texturewaraq_engine::Session;
+use texturewaraq_engine::geom::{Bvh, Mesh, OrbitCamera, glam::Vec2, surface_at};
+use texturewaraq_render::gpu_composite::MATERIAL_CACHE_PAGE;
 
 type Pages = Arc<BTreeSet<(u32, u32)>>;
 
@@ -105,8 +105,8 @@ fn sample(key: &CameraKey, mesh: &Mesh, bvh: &Bvh) -> BTreeSet<(u32, u32)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use texturecraft_engine::geom::SubMesh;
-    use texturecraft_engine::geom::glam::{Vec3, Vec4};
+    use texturewaraq_engine::geom::SubMesh;
+    use texturewaraq_engine::geom::glam::{Vec3, Vec4};
 
     #[test]
     fn another_visible_piece_occludes_the_active_sets_pages() {

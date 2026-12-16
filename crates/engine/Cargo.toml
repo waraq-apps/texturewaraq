@@ -1,6 +1,6 @@
 [package]
-name = "texturecraft-engine"
-description = "TextureCraft session, command registry, painting, baking and inspection"
+name = "texturewaraq-engine"
+description = "TextureWaraq session, command registry, painting, baking and inspection"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,13 +11,13 @@ workspace = true
 [dependencies]
 chrono = { workspace = true }
 half = { workspace = true }
-texturecraft-core = { workspace = true }
-texturecraft-texel = { workspace = true }
-texturecraft-geom = { workspace = true }
-texturecraft-compose = { workspace = true }
-texturecraft-paint = { workspace = true }
-texturecraft-bake = { workspace = true }
-texturecraft-formats = { workspace = true }
+texturewaraq-core = { workspace = true }
+texturewaraq-texel = { workspace = true }
+texturewaraq-geom = { workspace = true }
+texturewaraq-compose = { workspace = true }
+texturewaraq-paint = { workspace = true }
+texturewaraq-bake = { workspace = true }
+texturewaraq-formats = { workspace = true }
 rayon = { workspace = true }
 serde = { workspace = true, features = ["rc"] }
 log = { workspace = true }
@@ -41,6 +41,6 @@ tokio = { workspace = true }
 rustix = { workspace = true }
 
 [dev-dependencies]
-craft-usd.workspace = true
+waraq-usd.workspace = true
 image = { workspace = true }
 zip = { workspace = true }

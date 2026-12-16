@@ -4,8 +4,8 @@
 
 use std::sync::LazyLock;
 
-use texturecraft_engine::core::{BakedMap, Channel};
-use texturecraft_engine::formats::{SourceRef, VirtualMap};
+use texturewaraq_engine::core::{BakedMap, Channel};
+use texturewaraq_engine::formats::{SourceRef, VirtualMap};
 
 use crate::i18n::n_;
 

@@ -1,8 +1,8 @@
-use texturecraft_engine::compose::FlattenFolderError;
-use texturecraft_engine::compose::eval::{FlatTile, FlattenedFolder};
-use texturecraft_engine::core::LayerId;
-use texturecraft_engine::flatten_device::{DeviceError, FlattenDevice, FlattenRequest};
-use texturecraft_render::gpu_flatten::{self, FlattenInputs};
+use texturewaraq_engine::compose::FlattenFolderError;
+use texturewaraq_engine::compose::eval::{FlatTile, FlattenedFolder};
+use texturewaraq_engine::core::LayerId;
+use texturewaraq_engine::flatten_device::{DeviceError, FlattenDevice, FlattenRequest};
+use texturewaraq_render::gpu_flatten::{self, FlattenInputs};
 
 use super::{GpuState, egui_wgpu};
 
@@ -13,7 +13,7 @@ impl ViewportFlattenDevice {
     fn run<R>(
         &self,
         request: &FlattenRequest<'_>,
-        flatten: impl FnOnce(&mut texturecraft_render::Renderer, &FlattenInputs<'_>) -> Result<R, String>,
+        flatten: impl FnOnce(&mut texturewaraq_render::Renderer, &FlattenInputs<'_>) -> Result<R, String>,
     ) -> Result<R, DeviceError> {
         if !gpu_flatten::available(&self.0.device) {
             return Err(DeviceError::Unavailable("the viewport's adapter cannot composite on the GPU".into()));

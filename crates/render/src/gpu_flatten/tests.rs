@@ -4,13 +4,13 @@
 
 use std::collections::BTreeMap;
 
-use texturecraft_compose::PixelStore;
-use texturecraft_compose::eval::{FlatMaskTile, FlatTile, flatten_folder, flatten_layer};
-use texturecraft_core::{
+use texturewaraq_compose::PixelStore;
+use texturewaraq_compose::eval::{FlatMaskTile, FlatTile, flatten_folder, flatten_layer};
+use texturewaraq_core::{
     BlendMode, Channel, ChannelBlend, CompareOp, CompareSource, Effect, EffectKind, Fill, Filter, HeightMask, Layer, LayerId, LayerKind, Mask, MaskBackground,
     PbrValidate, Project, Source, TextureSet,
 };
-use texturecraft_texel::{to_u16, to_u16_signed};
+use texturewaraq_texel::{to_u16, to_u16_signed};
 
 use super::{FlattenInputs, flatten_folder as gpu_folder, flatten_layer as gpu_layer};
 use crate::gpu_composite::oracle::headless;

@@ -1,4 +1,4 @@
-//! # texturecraft-geom
+//! # texturewaraq-geom
 //!
 //! Geometry for TextureWaraq: the [`Mesh`] type with normals and MikkTSpace tangents, built-in
 //! [`primitives`] (material ball, sphere, cube, …), a [`Bvh`] for ray casts and box queries,

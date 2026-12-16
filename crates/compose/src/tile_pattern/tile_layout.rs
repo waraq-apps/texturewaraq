@@ -1,4 +1,4 @@
-use texturecraft_geom::glam::Vec2;
+use texturewaraq_geom::glam::Vec2;
 
 use super::TilePlacement;
 

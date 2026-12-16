@@ -1,6 +1,6 @@
 # Architecture
 
-TextureCraft is a 3D texture painter: import a mesh, paint PBR material channels on its surface
+TextureWaraq is a 3D texture painter: import a mesh, paint PBR material channels on its surface
 in layers with masks, bake mesh maps that drive procedural masks, and export game-ready textures.
 This document explains how the pieces fit together.
 
@@ -16,14 +16,14 @@ L1  compose   the layer-stack compositor (CPU, per tile, rayon), patterns, displ
 L1  bake      AO, curvature, thickness, world normal, position, ID, normal and height bakers
               (rays batched through a Tracer: CPU oracle or the render crate's GPU baker)
 L2  paint     strokes -> stamps, camera visibility, texture-space rasterization, commit
-L2  formats   mesh import (glTF/GLB, OBJ, PLY, STL), texture export presets, .tcraft projects,
+L2  formats   mesh import (glTF/GLB, OBJ, PLY, STL), texture export presets, .twaraq projects,
               image resources
 L3  engine    Session (document + caches + history + tools), the command registry
 L3  render    wgpu viewport renderer (PBR, IBL, post effects, UV view), headless renders,
               GPU path tracing and GPU mesh-map ray casts (compute)
 L4  automation MCP server, JSON-lines RPC, bridge to the running app
 L5  ui-egui   the egui shell (swappable)
-    apps      texturecraft (desktop), texturewaraq-cli, texturecraft-web
+    apps      texturewaraq (desktop), texturewaraq-cli, texturewaraq-web
 ```
 
 `cargo xtask layers` enforces that a crate depends only on lower layers and that nothing below
@@ -56,7 +56,7 @@ texel is which surface point. Texels whose centers fall outside UV islands are f
 
 ## GPU pipeline cache
 
-Create TextureCraft render and compute pipelines through the device's `CachedPipelines` methods.
+Create TextureWaraq render and compute pipelines through the device's `CachedPipelines` methods.
 The desktop opens the cache before it creates the viewport renderer. The viewport and its previews
 share compiled compositor variants and spatial filter kernels on the same device. The native baker
 and headless renderers open caches for their own devices.
@@ -68,7 +68,7 @@ also prepares the Blur shelf material and a fill using a Dirt generator mask wit
 their pixels. If painting starts
 before its kernel is ready, the stroke can take its queued compile or wait for that kernel.
 
-On Vulkan, TextureCraft stores driver pipeline data in the user's shader cache directory. A later
+On Vulkan, TextureWaraq stores driver pipeline data in the user's shader cache directory. A later
 process on the same adapter, driver and app version can reuse it. New variants compile on first
 use. Other backends use the caching facilities their drivers provide. This cache holds compiled
 programs. Layer pixels and material previews have their own lifetimes and memory accounting.
@@ -167,10 +167,10 @@ key-light shadow pass (`shaders/displace.wgsl`, shared by both). Rendering mode'
 (`render::trace` on the CPU, `render::gpu_trace` on the GPU) trace the same displaced copy, built
 on the CPU by `render::displace` from the composited height.
 
-## MaterialCraft materials
+## MaterialWaraq materials
 
-A fill can carry a `MaterialLink` (`core::layer`): a MaterialCraft graph whose cooked maps are the
-fill's image sources. `engine::link_cmds` imports a procedural MCMAT v3 by asking MaterialCraft to bake the entry graph. It keeps the archive and the interface reported by the CLI with the layer. Parameter edits can re-cook at the texture set's resolution. After a bake or a resize, run `material.link.cook` to use the new mesh maps or resolution. Each bake installs fresh map resources so duplicates, undo and redo preserve their own results. Both apps use the shared `craft-mcmat` library and communicate through the CLI.
+A fill can carry a `MaterialLink` (`core::layer`): a MaterialWaraq graph whose cooked maps are the
+fill's image sources. `engine::link_cmds` imports a procedural MCMAT v3 by asking MaterialWaraq to bake the entry graph. It keeps the archive and the interface reported by the CLI with the layer. Parameter edits can re-cook at the texture set's resolution. After a bake or a resize, run `material.link.cook` to use the new mesh maps or resolution. Each bake installs fresh map resources so duplicates, undo and redo preserve their own results. Both apps use the shared `waraq-mcmat` library and communicate through the CLI.
 
 ## Commands and automation
 

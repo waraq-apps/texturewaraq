@@ -1,4 +1,4 @@
-//! # texturecraft-engine
+//! # texturewaraq-engine
 //!
 //! The TextureWaraq session: a [`Session`] owns the document (project + copy-on-write pixels +
 //! baked maps), the mesh with its BVH and per-texture-set caches (UV G-buffer, padding map,
@@ -146,12 +146,12 @@ pub use set_cmds::{ResizeOutput, ResizeTask};
 pub use solo::Solo;
 pub use tool_settings::ToolSettings;
 
-pub use texturecraft_compose as compose;
-pub use texturecraft_core as core;
-pub use texturecraft_formats as formats;
-pub use texturecraft_geom as geom;
-pub use texturecraft_paint as paint;
-pub use texturecraft_texel as texel;
+pub use texturewaraq_compose as compose;
+pub use texturewaraq_core as core;
+pub use texturewaraq_formats as formats;
+pub use texturewaraq_geom as geom;
+pub use texturewaraq_paint as paint;
+pub use texturewaraq_texel as texel;
 
 #[derive(Debug, thiserror::Error)]
 pub enum EngineError {
@@ -162,7 +162,7 @@ pub enum EngineError {
     #[error("`{cmd}`: {msg}")]
     BadParams { cmd: String, msg: String },
     #[error(transparent)]
-    Core(#[from] texturecraft_core::CoreError),
+    Core(#[from] texturewaraq_core::CoreError),
     #[error("bake failed: bake cancelled")]
     BakeCancelled,
     #[error("{0}")]

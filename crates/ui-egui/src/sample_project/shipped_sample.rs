@@ -29,7 +29,7 @@ mod tests {
     #[test]
     fn a_sample_that_appears_during_install_is_kept() {
         let folder = tempfile::tempdir().unwrap();
-        let sample = ShippedSample { file_name: "Sample.tcraft", bytes: b"bundled sample" };
+        let sample = ShippedSample { file_name: "Sample.twaraq", bytes: b"bundled sample" };
         let destination = folder.path().join(sample.file_name);
         assert!(!destination.exists());
         std::fs::write(&destination, b"user project").unwrap();

@@ -1,23 +1,23 @@
 //! The 3D and 2D views as Tab stops: they keep the focus Tab gives them, Tab on one hides and shows the UI, Shift+Tab
 //! moves on from it, and the keys of the viewport work as with nothing focused.
 
-use craft_ui::runtime::focus::{FocusTarget, request};
+use waraq_ui::runtime::focus::{FocusTarget, request};
 use egui::{Event, Id, Key, Modifiers, PointerButton, Pos2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable as _;
 use serde_json::json;
-use texturecraft_engine::{Session, Tool, execute};
-use texturecraft_ui_egui::TextureCraftApp;
-use texturecraft_ui_egui::state::ViewLayout;
-use texturecraft_ui_egui::viewport::{view_2d_id, view_3d_id};
+use texturewaraq_engine::{Session, Tool, execute};
+use texturewaraq_ui_egui::TextureWaraqApp;
+use texturewaraq_ui_egui::state::ViewLayout;
+use texturewaraq_ui_egui::viewport::{view_2d_id, view_3d_id};
 
-type AppHarness = Harness<'static, TextureCraftApp>;
+type AppHarness = Harness<'static, TextureWaraqApp>;
 
 fn harness(session: Session, layout: ViewLayout) -> AppHarness {
     let mut h = Harness::builder()
         .with_size(egui::vec2(1600.0, 960.0))
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     h.state_mut().ui.prefs.language = "en".into();
     h.state_mut().ui.layout = layout;
     h.run_steps(4);
@@ -25,7 +25,7 @@ fn harness(session: Session, layout: ViewLayout) -> AppHarness {
 }
 
 fn sample() -> Session {
-    texturecraft_engine::sample_session(256, 64).unwrap()
+    texturewaraq_engine::sample_session(256, 64).unwrap()
 }
 
 fn focused(h: &AppHarness) -> Option<Id> {
@@ -144,7 +144,7 @@ fn shortcuts_run_with_a_view_focused() {
         h.run_steps(1);
         press(&mut h, Modifiers::COMMAND, Key::A);
         let session = &h.state().session;
-        let every_row = texturecraft_engine::layer_selection::stack_rows(&session.doc.project, 0, true);
+        let every_row = texturewaraq_engine::layer_selection::stack_rows(&session.doc.project, 0, true);
         assert_eq!(session.selected_layers().len(), every_row.len(), "Ctrl+A over the Layers panel selects every row");
         assert_eq!(focused(&h), Some(view));
     }

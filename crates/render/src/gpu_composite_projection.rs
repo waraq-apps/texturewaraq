@@ -45,12 +45,12 @@
 //! (`crate::gpu_composite::oracle`) per context (colour, other channel, mask), per setting value,
 //! with opacity below 1 and a non-Normal blend.
 
-use texturecraft_compose::frame_placement::warp_reach;
-use texturecraft_compose::pattern::{MIN_CYLINDER_ANGLE, cylinder_axis_index, decal_axes, projector_stretch};
-use texturecraft_core::{
+use texturewaraq_compose::frame_placement::warp_reach;
+use texturewaraq_compose::pattern::{MIN_CYLINDER_ANGLE, cylinder_axis_index, decal_axes, projector_stretch};
+use texturewaraq_core::{
     Backface, ChannelKind, Decal, DecalFlip, FULL_TURN_DEGREES, FillSymmetry, Filtering, Projection, Projector, Sampling, ShapeCrop, SymmetryKind, UvTransform,
 };
-use texturecraft_geom::glam::{EulerRot, Mat3};
+use texturewaraq_geom::glam::{EulerRot, Mat3};
 
 use super::packages::PROJECTION_SELECTORS;
 use super::{ANCHOR_SOURCE, CompositeProgram, Operation, ProceduralInputs, UV_TILE_PROJECTION};
@@ -597,15 +597,15 @@ mod tests {
     use std::collections::BTreeMap;
     use std::sync::Arc;
 
-    use texturecraft_compose::eval::{Composite, Inputs, composite_tiles};
-    use texturecraft_compose::{BakedMaps, ImageRes, ImageStore, PixelStore};
-    use texturecraft_core::{
+    use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles};
+    use texturewaraq_compose::{BakedMaps, ImageRes, ImageStore, PixelStore};
+    use texturewaraq_core::{
         Backface, BlendMode, Channel, ChannelBlend, ContentsOffset, Decal, DepthCulling, Effect, EffectKind, Fill, FillSymmetry, Filter, Filtering, Layer,
         LayerId, LayerKind, Mask, MaskBackground, NormalFormat, OutputResolution, Procedural, ProceduralKind, Project, Projection, Projector, Sampling,
         ShapeCrop, Source, SymmetryKind, TextureSet, UvTransform, UvWrap,
     };
-    use texturecraft_geom::{Mesh, UvGBuffer, primitives};
-    use texturecraft_texel::TILE;
+    use texturewaraq_geom::{Mesh, UvGBuffer, primitives};
+    use texturewaraq_texel::TILE;
 
     use crate::gpu_composite::CompositeProgram;
     use crate::gpu_composite::oracle::{OracleCase, Tolerance, assert_matches_cpu, compile_effects, effect, headless};
@@ -806,7 +806,7 @@ mod tests {
     /// word, no side-table words, the same projection selector, images registered as material.
     #[test]
     fn placement_hooks_leave_the_operations_as_before() {
-        use texturecraft_core::{ChannelKind, NormalFormat, Procedural, ProceduralKind};
+        use texturewaraq_core::{ChannelKind, NormalFormat, Procedural, ProceduralKind};
 
         use crate::gpu_composite::{ProceduralInputs, source_operation};
         use crate::gpu_image_source::ImageUse;
@@ -1045,9 +1045,9 @@ mod tests {
     #[test]
     fn placed_frames_match_the_cpu() {
         let mut gpu = headless();
-        let mirrored = Decal { symmetry: Some(texturecraft_core::DecalSymmetry { axis: 2, flip: texturecraft_core::DecalFlip::U, offset: 0.1 }), ..frame() };
+        let mirrored = Decal { symmetry: Some(texturewaraq_core::DecalSymmetry { axis: 2, flip: texturewaraq_core::DecalFlip::U, offset: 0.1 }), ..frame() };
         let flipped_down =
-            Decal { symmetry: Some(texturecraft_core::DecalSymmetry { axis: 0, flip: texturecraft_core::DecalFlip::V, offset: -0.05 }), ..frame() };
+            Decal { symmetry: Some(texturewaraq_core::DecalSymmetry { axis: 0, flip: texturewaraq_core::DecalFlip::V, offset: -0.05 }), ..frame() };
         let soft = Backface { on: true, angle: 70.0, hardness: 0.2 };
         let cases = [
             ("reaching past its frame", frame(), Projector::default(), UvTransform::default()),
@@ -1290,8 +1290,8 @@ mod tests {
     fn warps_get_a_frame_record_like_placed_planars() {
         use std::collections::BTreeMap;
 
-        use texturecraft_compose::PixelStore;
-        use texturecraft_core::{Channel, Decal, Fill, Layer, LayerKind, Project, Projection, Source, TextureSet};
+        use texturewaraq_compose::PixelStore;
+        use texturewaraq_core::{Channel, Decal, Fill, Layer, LayerKind, Project, Projection, Source, TextureSet};
 
         use crate::gpu_composite::{CompositeProgram, ProceduralInputs, register_decal};
 
@@ -1452,7 +1452,7 @@ mod tests {
 
     /// Compositing cost of P1's heaviest settings, and of a plain Bilinear HQ fill against the
     /// CPU evaluator that composited it before:
-    /// `cargo test -p texturecraft-render --release --lib -- --ignored --nocapture bench_fill_sampling`
+    /// `cargo test -p texturewaraq-render --release --lib -- --ignored --nocapture bench_fill_sampling`
     #[test]
     #[ignore]
     fn bench_fill_sampling() {

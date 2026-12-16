@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use texturecraft_core::Channel;
-use texturecraft_texel::TileImage;
+use texturewaraq_core::Channel;
+use texturewaraq_texel::TileImage;
 
 use crate::StampSource;
 

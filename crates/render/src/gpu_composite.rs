@@ -8,17 +8,17 @@ use std::{
 
 use bytemuck::{Pod, Zeroable};
 use rayon::prelude::*;
-use texturecraft_compose::environment_sh::EnvironmentSh;
-use texturecraft_compose::pattern::pattern_pixels;
-use texturecraft_compose::{BakedMaps, DisplayKind, ImageStore, PixelStore};
-use texturecraft_core::project::DisplaySettings;
-use texturecraft_core::{
+use texturewaraq_compose::environment_sh::EnvironmentSh;
+use texturewaraq_compose::pattern::pattern_pixels;
+use texturewaraq_compose::{BakedMaps, DisplayKind, ImageStore, PixelStore};
+use texturewaraq_core::project::DisplaySettings;
+use texturewaraq_core::{
     BakedMap, BlendMode, Channel, ChannelKind, ColorSelection, CompareOp, CompareSource, ContentsOffset, CurvatureDetail, CurvatureMode, Effect, EffectKind,
     Filter, Generator, GeneratorKind, LayerId, LayerKind, Mask, MaskBackground, NormalFormat, ProceduralKind, Project, Projection, Sampling, Source,
     ThresholdMode,
 };
-use texturecraft_geom::{Mesh, NO_TRI, UvGBuffer, glam::Vec3};
-use texturecraft_texel::{TILE, TileImage};
+use texturewaraq_geom::{Mesh, NO_TRI, UvGBuffer, glam::Vec3};
+use texturewaraq_texel::{TILE, TileImage};
 
 use crate::gpu_curvature::{self, CurvatureGpu, CurvatureInput, CurvatureLevels};
 use crate::gpu_image_source::{DECAL_PROJECTION, DecalAlpha, IMAGE_SOURCE_OPCODE, ImageUse, MaterialImages};
@@ -582,7 +582,7 @@ fn compile_mask(
                 if let Some((value, opacity, erase, mask_image)) = live {
                     op.projection[3] = 1.0;
                     op.uv = [value, value, value, opacity];
-                    if let Some(slot) = brush.and_then(|brush| brush.carried_slot(texturecraft_compose::MASK_CHANNEL)) {
+                    if let Some(slot) = brush.and_then(|brush| brush.carried_slot(texturewaraq_compose::MASK_CHANNEL)) {
                         op.ext[3] = slot.descriptor();
                     }
                     let mask_image = mask_image.filter(|_| !erase);
@@ -711,7 +711,7 @@ fn bind_tile_source(op: &mut Operation, source: Option<&Source>, patterns: &mut 
 
 /// The frame record of a placed planar or warp fill (its first image's alpha also controls the
 /// non-image channels), as `op.uv[0]` of its operations.
-fn register_decal(fill: &texturecraft_core::Fill, inputs: &mut ProceduralInputs) -> Result<Option<u32>, &'static str> {
+fn register_decal(fill: &texturewaraq_core::Fill, inputs: &mut ProceduralInputs) -> Result<Option<u32>, &'static str> {
     let Some(frame) = fill.projection.frame() else { return Ok(None) };
     register_frame(*frame, fill.sources.values(), fill.sampling, inputs).map(Some)
 }
@@ -720,12 +720,12 @@ fn register_decal(fill: &texturecraft_core::Fill, inputs: &mut ProceduralInputs)
 /// there (`Texel::shape_cover`): an image, or the texel's UV tile's image of one image per UV
 /// tile. Bilinear HQ `sampling` reads the alpha's halved levels.
 fn register_frame<'a>(
-    frame: texturecraft_core::Decal,
+    frame: texturewaraq_core::Decal,
     sources: impl Iterator<Item = &'a Source>,
     sampling: Sampling,
     inputs: &mut ProceduralInputs,
 ) -> Result<u32, &'static str> {
-    let usage = if sampling.filtering == texturecraft_core::Filtering::BilinearHq { ImageUse::MipmappedAlpha } else { ImageUse::Material };
+    let usage = if sampling.filtering == texturewaraq_core::Filtering::BilinearHq { ImageUse::MipmappedAlpha } else { ImageUse::Material };
     let mut alphas = Vec::new();
     for source in sources {
         match source {
@@ -1295,15 +1295,15 @@ fn paint_windows(
 mod procedural_tests {
     use super::*;
     use crate::{headless::Headless, readback::Readback};
-    use texturecraft_compose::PatternContext;
-    use texturecraft_compose::pattern::{Coords, procedural_in};
-    use texturecraft_core::{CompareSource, Fill, HighpassSpace, Layer, Levels, Mask, OutputResolution, Procedural, TextureSet};
-    use texturecraft_geom::primitives;
-    use texturecraft_texel::{srgb_lut, to_u16};
+    use texturewaraq_compose::PatternContext;
+    use texturewaraq_compose::pattern::{Coords, procedural_in};
+    use texturewaraq_core::{CompareSource, Fill, HighpassSpace, Layer, Levels, Mask, OutputResolution, Procedural, TextureSet};
+    use texturewaraq_geom::primitives;
+    use texturewaraq_texel::{srgb_lut, to_u16};
 
     #[test]
     fn channel_overrides_preserve_both_color_match_tile_inputs() {
-        use texturecraft_core::{ChannelBlend, ChannelFormat, ColorMatch, Filter, ImageInput, SourceColorMode, TargetColorMode};
+        use texturewaraq_core::{ChannelBlend, ChannelFormat, ColorMatch, Filter, ImageInput, SourceColorMode, TargetColorMode};
 
         let channels = [Channel::BaseColor, Channel::Emissive];
         let mut project = Project::new("Color Match tiles", "builtin:plane");
@@ -1390,9 +1390,9 @@ mod procedural_tests {
 
     #[test]
     fn mask_and_content_anchors_match_cpu_in_material_and_mask_views() {
-        use texturecraft_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
-        use texturecraft_compose::tile_bytes;
-        use texturecraft_core::MicroDetails;
+        use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
+        use texturewaraq_compose::tile_bytes;
+        use texturewaraq_core::MicroDetails;
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = 64;
@@ -1446,10 +1446,10 @@ mod procedural_tests {
         let anchored = Source::Anchor { anchor: mask_anchor, channel: Channel::BaseColor, ramp: Vec::new() };
         let mut section = Generator::new(GeneratorKind::AmbientOcclusion);
         section.inputs.insert(BakedMap::AmbientOcclusion, anchored.clone());
-        section.section = section.section.map(|section| texturecraft_core::SectionParameters { balance: 0.3, ..section });
+        section.section = section.section.map(|section| texturewaraq_core::SectionParameters { balance: 0.3, ..section });
 
         // P2: a texture slot holding an anchor reads it unprojected
-        let texture = texturecraft_core::TextureLayer { enabled: true, source: Some(anchored.clone()), opacity: 0.6, ..Default::default() };
+        let texture = texturewaraq_core::TextureLayer { enabled: true, source: Some(anchored.clone()), opacity: 0.6, ..Default::default() };
         section.texture = Some(Box::new(texture));
         let mut light = Generator::new(GeneratorKind::Direction);
         light.inputs.insert(BakedMap::WorldNormal, anchored);
@@ -1488,7 +1488,7 @@ mod procedural_tests {
         };
         let mut oracle = Composite::new(&channels, SIZE);
         composite_tiles(&inputs, &mut oracle, &[(0, 0)]);
-        let expected = tile_bytes(&oracle, &baked, texturecraft_core::AoMixing::Multiply, DisplayKind::BaseColor, 0, 0);
+        let expected = tile_bytes(&oracle, &baked, texturewaraq_core::AoMixing::Multiply, DisplayKind::BaseColor, 0, 0);
         gpu.renderer.set_texture_sets(&gpu.device, &gpu.queue, &[((SIZE, SIZE), 0)], 1);
         let mut program = CompositeProgram::try_compile_region(&project, &pixels, 0, None).unwrap();
         program.set_surface_inputs(&mesh, &gbuf, None).unwrap();
@@ -1507,9 +1507,9 @@ mod procedural_tests {
 
     #[test]
     fn restricted_passthrough_groups_publish_child_anchors_on_both_parts() {
-        use texturecraft_compose::eval::{Composite, Inputs, composite_tiles};
-        use texturecraft_compose::tile_bytes;
-        use texturecraft_geom::SubMesh;
+        use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles};
+        use texturewaraq_compose::tile_bytes;
+        use texturewaraq_geom::SubMesh;
 
         let Ok(mut gpu) = Headless::new() else { return };
         let mut mesh = primitives::plane(1.0, 1);
@@ -1522,7 +1522,7 @@ mod procedural_tests {
 
         let mut project = Project::new("Part-restricted anchors", "builtin:plane");
         let mut set = TextureSet::new("Plane", 0, TILE);
-        set.channels.push((Channel::Opacity, texturecraft_core::ChannelFormat::default_for(Channel::Opacity)));
+        set.channels.push((Channel::Opacity, texturewaraq_core::ChannelFormat::default_for(Channel::Opacity)));
         let channels = set.channel_list();
         project.texture_sets.push(set);
         let folder = project.alloc_id();
@@ -1587,7 +1587,7 @@ mod procedural_tests {
         program.set_surface_inputs(&mesh, &gbuf, None).unwrap();
         gpu.renderer.composite_on_gpu(&gpu.device, &gpu.queue, 0, &program).unwrap();
         for kind in [DisplayKind::BaseColor, DisplayKind::Orm] {
-            let expected = tile_bytes(&cpu, &baked, texturecraft_core::AoMixing::Multiply, kind, 0, 0);
+            let expected = tile_bytes(&cpu, &baked, texturewaraq_core::AoMixing::Multiply, kind, 0, 0);
             let texture = gpu.renderer.display_textures()[0][kind as usize];
             let (_, _, actual) = Readback::blocking(&gpu.device, &gpu.queue, texture).unwrap();
             for (part, texel) in probes.into_iter().enumerate() {
@@ -1599,7 +1599,7 @@ mod procedural_tests {
 
     #[test]
     fn generator_global_blur_and_resolution_match_cpu_with_an_image_override() {
-        use texturecraft_compose::{
+        use texturewaraq_compose::{
             ImageRes,
             eval::{Inputs, mask_image},
         };
@@ -1608,7 +1608,7 @@ mod procedural_tests {
         const SIZE: u32 = 128;
         let mut mesh = primitives::plane(1.0, 1);
         for uv in &mut mesh.uvs {
-            *uv = *uv * 0.8 + texturecraft_geom::glam::Vec2::splat(0.1);
+            *uv = *uv * 0.8 + texturewaraq_geom::glam::Vec2::splat(0.1);
         }
         let mesh = Arc::new(mesh);
         let gbuf = Arc::new(UvGBuffer::new(&mesh, 0, SIZE, SIZE));
@@ -1674,9 +1674,9 @@ mod procedural_tests {
 
     #[test]
     fn content_material_and_sparse_sublayers_match_cpu_before_and_during_a_stroke() {
-        use texturecraft_compose::{Composite, ImageRes, Inputs, PaintTarget, StrokePreview, composite_tiles, tile_bytes};
-        use texturecraft_core::Decal;
-        use texturecraft_texel::to_u16_signed;
+        use texturewaraq_compose::{Composite, ImageRes, Inputs, PaintTarget, StrokePreview, composite_tiles, tile_bytes};
+        use texturewaraq_core::Decal;
+        use texturewaraq_texel::to_u16_signed;
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = TILE;
@@ -1743,7 +1743,7 @@ mod procedural_tests {
             opacity: 0.8,
             erase: false,
             values: BTreeMap::from([(Channel::BaseColor, [0.11, 0.46, 0.22]), (Channel::Height, [0.42; 3])]),
-            mask_gray: texturecraft_compose::MaskGray::Value(1.0),
+            mask_gray: texturewaraq_compose::MaskGray::Value(1.0),
             stencil: None,
             carried: BTreeMap::new(),
             carried_alpha: BTreeMap::new(),
@@ -1789,7 +1789,7 @@ mod procedural_tests {
             program.set_tile_images(&images);
             gpu.renderer.composite_on_gpu(&gpu.device, &gpu.queue, 0, &program).unwrap();
             for kind in [DisplayKind::BaseColor, DisplayKind::Height] {
-                let expected = tile_bytes(&cpu, &baked, texturecraft_core::AoMixing::Multiply, kind, 0, 0);
+                let expected = tile_bytes(&cpu, &baked, texturewaraq_core::AoMixing::Multiply, kind, 0, 0);
                 let texture = gpu.renderer.display_textures()[0][kind as usize];
                 let (_, _, actual) = Readback::blocking_level(&gpu.device, &gpu.queue, texture, 0).unwrap();
                 assert_eq!(actual.len(), expected.len());
@@ -1808,8 +1808,8 @@ mod procedural_tests {
 
     #[test]
     fn neighbourhood_filter_chains_match_cpu_on_paint_and_masks() {
-        use texturecraft_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
-        use texturecraft_compose::tile_bytes;
+        use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
+        use texturewaraq_compose::tile_bytes;
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = 128;
@@ -1896,7 +1896,7 @@ mod procedural_tests {
             let texture = gpu.renderer.display_textures()[0][DisplayKind::BaseColor as usize];
             let (_, _, full) = Readback::blocking(&gpu.device, &gpu.queue, texture).unwrap();
             for (tx, ty) in tiles {
-                let expected = tile_bytes(&oracle, &baked, texturecraft_core::AoMixing::Multiply, DisplayKind::BaseColor, tx, ty);
+                let expected = tile_bytes(&oracle, &baked, texturewaraq_core::AoMixing::Multiply, DisplayKind::BaseColor, tx, ty);
                 for (y, row) in expected.as_chunks::<{ (TILE * 4) as usize }>().0.iter().enumerate() {
                     let start = ((ty * TILE + y as u32) * SIZE * 4 + tx * TILE * 4) as usize;
                     let actual = &full[start..start + row.len()];
@@ -1930,7 +1930,7 @@ mod procedural_tests {
     /// the GPU
     #[test]
     fn generators_beyond_the_earlier_model_compose_on_the_cpu() {
-        use texturecraft_core::{MicroDetails, SectionParameters};
+        use texturewaraq_core::{MicroDetails, SectionParameters};
 
         let (mut inputs, mut patterns) = (ProceduralInputs::new(64), TilePatterns::default());
         let mut gpu = |generator: &Generator| generator_operation(generator, &mut inputs, &mut patterns).is_some();
@@ -1969,7 +1969,7 @@ mod procedural_tests {
     /// single texel beyond a band's budget is refused.
     #[test]
     fn costly_fills_split_into_bands_instead_of_leaving_the_gpu() {
-        use texturecraft_core::{TileGenerator, TileSizeMode};
+        use texturewaraq_core::{TileGenerator, TileSizeMode};
 
         let mut patterns = TilePatterns::default();
         let normal = TileGenerator { amount: [64, 64], ..TileGenerator::default() };
@@ -2011,7 +2011,7 @@ mod procedural_tests {
     /// composite in bands across multiple submissions.
     #[test]
     fn a_fill_over_the_old_update_cap_composites_on_the_gpu() {
-        use texturecraft_core::{TileGenerator, TileSizeMode};
+        use texturewaraq_core::{TileGenerator, TileSizeMode};
 
         let Ok(mut gpu) = Headless::new() else { return };
 
@@ -2049,8 +2049,8 @@ mod procedural_tests {
 
     #[test]
     fn point_filters_match_cpu_for_material_channels_and_mask_preview() {
-        use texturecraft_compose::display::tile_bytes;
-        use texturecraft_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
+        use texturewaraq_compose::display::tile_bytes;
+        use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = TILE;
@@ -2143,7 +2143,7 @@ mod procedural_tests {
             material.set_surface_inputs(&mesh, &gbuf, Some(&baked)).unwrap();
             gpu.renderer.composite_on_gpu(&gpu.device, &gpu.queue, 0, &material).unwrap();
             for kind in [DisplayKind::BaseColor, DisplayKind::Orm, DisplayKind::Height, DisplayKind::Normal] {
-                let expected = tile_bytes(&oracle, &baked, texturecraft_core::AoMixing::Multiply, kind, 0, 0);
+                let expected = tile_bytes(&oracle, &baked, texturewaraq_core::AoMixing::Multiply, kind, 0, 0);
                 let texture = gpu.renderer.display_textures()[0][kind as usize];
                 let (_, _, actual) = Readback::blocking_level(&gpu.device, &gpu.queue, texture, 0).unwrap();
                 assert_eq!(actual.len(), expected.len());
@@ -2173,8 +2173,8 @@ mod procedural_tests {
 
     #[test]
     fn color_selection_matches_raw_rgb_in_material_and_mask_views() {
-        use texturecraft_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
-        use texturecraft_compose::tile_bytes;
+        use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
+        use texturewaraq_compose::tile_bytes;
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = TILE;
@@ -2229,7 +2229,7 @@ mod procedural_tests {
             };
             let mut oracle = Composite::new(&[color], SIZE);
             composite_tiles(&inputs, &mut oracle, &[(0, 0)]);
-            let expected = tile_bytes(&oracle, baked, texturecraft_core::AoMixing::Multiply, DisplayKind::BaseColor, 0, 0);
+            let expected = tile_bytes(&oracle, baked, texturewaraq_core::AoMixing::Multiply, DisplayKind::BaseColor, 0, 0);
             let mut program = CompositeProgram::try_compile_region(&project, &pixels, 0, None).unwrap();
             program.set_surface_inputs(&mesh, &gbuf, Some(baked)).unwrap();
             gpu.renderer.composite_on_gpu(&gpu.device, &gpu.queue, 0, &program).unwrap();
@@ -2254,9 +2254,9 @@ mod procedural_tests {
 
     #[test]
     fn linked_paint_resamples_the_source_and_uses_the_instance_mask_override() {
-        use texturecraft_compose::eval::{Composite, Inputs, all_tiles, composite_tiles, mask_image};
-        use texturecraft_compose::tile_bytes;
-        use texturecraft_texel::to_u16_signed;
+        use texturewaraq_compose::eval::{Composite, Inputs, all_tiles, composite_tiles, mask_image};
+        use texturewaraq_compose::tile_bytes;
+        use texturewaraq_texel::to_u16_signed;
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SOURCE: u32 = 128;
@@ -2328,7 +2328,7 @@ mod procedural_tests {
                 let (_, _, actual) = Readback::blocking(&gpu.device, &gpu.queue, texture).unwrap();
                 let bytes = kind.bytes_per_texel();
                 for &(x, y) in &tiles {
-                    let expected = tile_bytes(&oracle, &baked, texturecraft_core::AoMixing::Multiply, kind, x, y);
+                    let expected = tile_bytes(&oracle, &baked, texturewaraq_core::AoMixing::Multiply, kind, x, y);
                     for (row, expected) in expected.chunks_exact(TILE as usize * bytes).enumerate() {
                         let offset = ((y * TILE + row as u32) * SIZE + x * TILE) as usize * bytes;
                         let actual = &actual[offset..offset + expected.len()];
@@ -2366,10 +2366,10 @@ mod procedural_tests {
 
     #[test]
     fn geometry_and_height_masks_with_compare_match_cpu() {
-        use texturecraft_compose::display::tile_bytes;
-        use texturecraft_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
-        use texturecraft_core::HeightMask;
-        use texturecraft_geom::{SubMesh, glam::Vec2};
+        use texturewaraq_compose::display::tile_bytes;
+        use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles, mask_image};
+        use texturewaraq_core::HeightMask;
+        use texturewaraq_geom::{SubMesh, glam::Vec2};
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = TILE;
@@ -2470,7 +2470,7 @@ mod procedural_tests {
             };
             let mut oracle = Composite::new(&channels, SIZE);
             composite_tiles(&inputs, &mut oracle, &[(0, 0)]);
-            let expected = tile_bytes(&oracle, &baked, texturecraft_core::AoMixing::Multiply, DisplayKind::BaseColor, 0, 0);
+            let expected = tile_bytes(&oracle, &baked, texturewaraq_core::AoMixing::Multiply, DisplayKind::BaseColor, 0, 0);
             let mut program = CompositeProgram::try_compile_region(&project, &pixels, 0, None).unwrap();
             program.set_surface_inputs(&mesh, &gbuf, None).unwrap();
             gpu.renderer.composite_on_gpu(&gpu.device, &gpu.queue, 0, &program).unwrap();
@@ -2508,9 +2508,9 @@ mod procedural_tests {
 
     #[test]
     fn nested_group_masks_blend_children_over_the_incoming_material() {
-        use texturecraft_compose::display::tile_bytes;
-        use texturecraft_compose::eval::{Composite, Inputs, composite_tiles};
-        use texturecraft_core::HeightMask;
+        use texturewaraq_compose::display::tile_bytes;
+        use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles};
+        use texturewaraq_core::HeightMask;
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = TILE;
@@ -2588,7 +2588,7 @@ mod procedural_tests {
         gpu.renderer.set_texture_sets(&gpu.device, &gpu.queue, &[((SIZE, SIZE), 0)], 1);
         gpu.renderer.composite_on_gpu(&gpu.device, &gpu.queue, 0, &program).unwrap();
         for kind in [DisplayKind::BaseColor, DisplayKind::Orm, DisplayKind::Normal, DisplayKind::Height] {
-            let expected = tile_bytes(&oracle, &baked, texturecraft_core::AoMixing::Multiply, kind, 0, 0);
+            let expected = tile_bytes(&oracle, &baked, texturewaraq_core::AoMixing::Multiply, kind, 0, 0);
             let texture = gpu.renderer.display_textures()[0][kind as usize];
             let (_, _, actual) = Readback::blocking_level(&gpu.device, &gpu.queue, texture, 0).unwrap();
             assert_eq!(actual.len(), expected.len());
@@ -2610,10 +2610,10 @@ mod procedural_tests {
 
     #[test]
     fn baked_lighting_uses_the_covered_padding_source_with_or_without_ao() {
-        use texturecraft_compose::eval::{Composite, Inputs, composite_tiles, pad_tiles};
-        use texturecraft_compose::tile_bytes;
-        use texturecraft_geom::glam::Vec2;
-        use texturecraft_texel::DilationMap;
+        use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles, pad_tiles};
+        use texturewaraq_compose::tile_bytes;
+        use texturewaraq_geom::glam::Vec2;
+        use texturewaraq_texel::DilationMap;
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = TILE;
@@ -2661,8 +2661,8 @@ mod procedural_tests {
             };
             let mut oracle = Composite::new(&channels, SIZE);
             composite_tiles(&inputs, &mut oracle, &[(0, 0)]);
-            pad_tiles(&mut oracle, &texturecraft_compose::PaddingMaps::from_flat(padding.clone()), &[(0, 0)]);
-            let expected = tile_bytes(&oracle, inputs.baked, texturecraft_core::AoMixing::Multiply, DisplayKind::BaseColor, 0, 0);
+            pad_tiles(&mut oracle, &texturewaraq_compose::PaddingMaps::from_flat(padding.clone()), &[(0, 0)]);
+            let expected = tile_bytes(&oracle, inputs.baked, texturewaraq_core::AoMixing::Multiply, DisplayKind::BaseColor, 0, 0);
 
             let mut program = CompositeProgram::try_compile_region(&project, &pixels, 0, None).unwrap();
             program.set_surface_inputs(&mesh, &gbuf, baked).unwrap();
@@ -2785,7 +2785,7 @@ mod procedural_tests {
 
     #[test]
     fn narrow_gpu_generator_ramp_preserves_baked_scalar_precision() {
-        use texturecraft_compose::eval::{Inputs, mask_image};
+        use texturewaraq_compose::eval::{Inputs, mask_image};
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = 64;
@@ -2830,14 +2830,14 @@ mod procedural_tests {
 
     #[test]
     fn curvature_detail_modes_match_cpu_with_scaled_uv_coverage_and_missing_bake() {
-        use texturecraft_compose::eval::{Inputs, mask_image};
+        use texturewaraq_compose::eval::{Inputs, mask_image};
 
         let Ok(mut gpu) = Headless::new() else { return };
         const SIZE: u32 = 64;
         const BAKE_SIZE: u32 = 256;
         let mut mesh = primitives::plane(1.0, 1);
         for uv in &mut mesh.uvs {
-            *uv = *uv * 0.75 + texturecraft_geom::glam::Vec2::splat(0.125);
+            *uv = *uv * 0.75 + texturewaraq_geom::glam::Vec2::splat(0.125);
         }
         let mesh = Arc::new(mesh);
         let gbuf = Arc::new(UvGBuffer::new(&mesh, 0, SIZE, SIZE));
@@ -2939,7 +2939,7 @@ mod procedural_tests {
         let (width, _, bytes) = Readback::blocking_level(&gpu.device, &gpu.queue, texture, 0).unwrap();
         let center = (width * (SIZE / 2) + SIZE / 2) as usize * DisplayKind::Normal.bytes_per_texel();
         let actual = Vec3::from_array([0, 2, 4].map(|offset| half::f16::from_le_bytes(bytes[center + offset..][..2].try_into().unwrap()).to_f32()));
-        let expected = Vec3::from_array(texturecraft_core::blend::rnm(steep, detail)) * 2.0 - Vec3::ONE;
+        let expected = Vec3::from_array(texturewaraq_core::blend::rnm(steep, detail)) * 2.0 - Vec3::ONE;
         assert!(actual.dot(expected) > 0.99, "GPU {actual} vs CPU {expected}");
     }
 
@@ -3002,7 +3002,7 @@ mod procedural_tests {
                     let surface = gbuf.surface(&mesh, index).unwrap();
                     let coords = Coords { uv: surface.uv, pos: (surface.pos - (lo + hi) * 0.5) / ((hi - lo).length() * 0.5), nrm: surface.nrm };
                     let value = procedural_in(&pattern, &projection, &coords, &context);
-                    let linear = if in_mask { [0.5 + (0.9 - 0.5) * value; 3] } else { texturecraft_core::gradient(&ramp, value).unwrap_or([value; 3]) };
+                    let linear = if in_mask { [0.5 + (0.9 - 0.5) * value; 3] } else { texturewaraq_core::gradient(&ramp, value).unwrap_or([value; 3]) };
                     let expected = linear.map(|linear| srgb_lut()[usize::from(to_u16(linear) >> 4)]);
                     for (channel, expected) in expected.into_iter().enumerate() {
                         let actual = rgba[index * 4 + channel];
@@ -3018,8 +3018,8 @@ mod procedural_tests {
 
     #[test]
     fn tile_generator_matches_cpu_with_shaped_and_authored_tiles() {
-        use texturecraft_compose::{ImageRes, ImageStore, PatternContext, pattern::procedural_in};
-        use texturecraft_core::{TileBlending, TileGenerator, TileInputDistribution, TileShape, TileSizeMode};
+        use texturewaraq_compose::{ImageRes, ImageStore, PatternContext, pattern::procedural_in};
+        use texturewaraq_core::{TileBlending, TileGenerator, TileInputDistribution, TileShape, TileSizeMode};
 
         const SIZE: u32 = 128;
         let mesh = Arc::new(primitives::plane(1.0, 1));
@@ -3122,12 +3122,12 @@ mod procedural_tests {
 
     #[test]
     fn authored_material_images_match_cpu_projections_and_decal_coverage() {
-        use texturecraft_compose::{
+        use texturewaraq_compose::{
             BakedMaps, ImageRes,
             display::tile_bytes,
             eval::{Composite, Inputs, composite_tiles, mask_image},
         };
-        use texturecraft_core::{Decal, DecalFlip, DecalSymmetry};
+        use texturewaraq_core::{Decal, DecalFlip, DecalSymmetry};
 
         const SIZE: u32 = TILE;
         let Ok(mut gpu) = Headless::new() else { return };
@@ -3215,7 +3215,7 @@ mod procedural_tests {
             program.set_surface_inputs(&mesh, &gbuf, Some(&baked)).unwrap();
             gpu.renderer.composite_on_gpu(&gpu.device, &gpu.queue, 0, &program).unwrap();
             for kind in [DisplayKind::BaseColor, DisplayKind::Orm, DisplayKind::Height, DisplayKind::Normal] {
-                let expected = tile_bytes(&cpu, &baked, texturecraft_core::AoMixing::Multiply, kind, 0, 0);
+                let expected = tile_bytes(&cpu, &baked, texturewaraq_core::AoMixing::Multiply, kind, 0, 0);
                 let texture = gpu.renderer.display_textures()[0][kind as usize];
                 let (_, _, actual) = Readback::blocking_level(&gpu.device, &gpu.queue, texture, 0).unwrap();
                 assert_eq!(actual.len(), expected.len());

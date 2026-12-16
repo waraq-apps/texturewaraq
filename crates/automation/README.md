@@ -1,6 +1,6 @@
-# texturecraft-automation
+# texturewaraq-automation
 
-Agent-facing automation for TextureCraft (layer L4: engine, render and formats; no UI toolkit).
+Agent-facing automation for TextureWaraq (layer L4: engine, render and formats; no UI toolkit).
 The protocol and tool reference is [`docs/control-protocol.md`](../../docs/control-protocol.md).
 
 ## Public API
@@ -13,7 +13,7 @@ impl Headless {
     pub fn default_session() -> Result<Session, AutomationError>;          // material ball, 1024
     pub fn command_run(&mut self, id: &str, params: Value) -> Result<Value, AutomationError>;
     pub fn batch(&mut self, steps: &[Value]) -> Value;                      // stops at the first error
-    pub fn open(&mut self, path: &str) -> Result<Value, AutomationError>;   // .tcraft or mesh
+    pub fn open(&mut self, path: &str) -> Result<Value, AutomationError>;   // .twaraq or mesh
     pub fn import_mesh(&mut self, path: &str, resolution: Option<u32>, name: Option<&str>) -> Result<Value, AutomationError>;
     pub fn save(&mut self, path: Option<&str>) -> Result<Value, AutomationError>;
     pub fn export(&mut self, params: &Value) -> Result<Value, AutomationError>;
@@ -27,8 +27,8 @@ pub enum Filesystem { Denied, TrustedLocal, Workspace(AuthorizedWorkspace) }
 pub struct AuthorizedWorkspace;
 pub fn workspace::authorize_command(id: &str, params: &Value) -> Result<(), AutomationError>;
 
-pub struct TexturecraftMcp;            // rmcp server: ::headless(Headless) | ::live(LiveConfig) | ::bridge(BridgeClient)
-pub struct BridgeClient;               // client of `texturecraft --control <port>`
+pub struct TexturewaraqMcp;            // rmcp server: ::headless(Headless) | ::live(LiveConfig) | ::bridge(BridgeClient)
+pub struct BridgeClient;               // client of `texturewaraq --control <port>`
 pub mod rpc;                           // serve_lines (stdio), serve_tcp (loopback + token)
 pub mod security;                      // tokens, bounded line reads, connection limit
 pub mod budgets;                       // reply ceilings: 8 MiB JSON, 5 MiB / 2048 px PNG

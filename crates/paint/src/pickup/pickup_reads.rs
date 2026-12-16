@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use texturecraft_core::Channel;
-use texturecraft_texel::{TileImage, from_u16, to_u16};
+use texturewaraq_core::Channel;
+use texturewaraq_texel::{TileImage, from_u16, to_u16};
 
 use super::{StampBlending, get, put};
 

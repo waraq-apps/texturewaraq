@@ -13,19 +13,19 @@ done
 # shellcheck source=../nightly-common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../nightly-common.sh"
 nightly_init linux "$ARCH" x86_64-unknown-linux-gnu
-OUTPUT="$DIST/texturecraft-$VERSION-linux-x86_64-nightly.tar.gz"
+OUTPUT="$DIST/texturewaraq-$VERSION-linux-x86_64-nightly.tar.gz"
 [[ ! -e "$OUTPUT" && ! -L "$OUTPUT" ]] || nightly_die 'refusing to replace an existing nightly archive'
 nightly_build_gui
 STAGE="$NIGHTLY_WORK/stage"
 mkdir -p "$STAGE"
-# The launcher is the entry point (`texturecraft`); the GUI sits beside it and is started with the
+# The launcher is the entry point (`texturewaraq`); the GUI sits beside it and is started with the
 # Launcher's private profile, so an unpacked tarball never writes stable's folders. The flat layout
 # is what nightly-archive.py allows, and the launcher is a committed script so shellcheck covers
 # it like every other shell script.
-cp "$NIGHTLY_GUI" "$STAGE/texturecraft-bin"
-chmod 755 "$STAGE/texturecraft-bin"
-cp "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/texturecraft"
-chmod 755 "$STAGE/texturecraft"
+cp "$NIGHTLY_GUI" "$STAGE/texturewaraq-bin"
+chmod 755 "$STAGE/texturewaraq-bin"
+cp "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/texturewaraq"
+chmod 755 "$STAGE/texturewaraq"
 cp "$ROOT/assets/app-icon/texturewaraq-nightly-1024.png" "$STAGE/texturewaraq-nightly.png"
 nightly_copy_notices "$STAGE"
 # The private mktemp cwd is the helper authority root, not a CLI path parent.

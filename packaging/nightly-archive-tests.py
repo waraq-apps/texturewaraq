@@ -29,11 +29,11 @@ class ArchivePolicy(unittest.TestCase):
         self.stage = self.root / "stage"
         self.stage.mkdir()
         self.output = self.root / "nightly.tar.gz"
-        self.required = {"texturecraft", "texturecraft-bin", "texturewaraq-nightly.png", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md"}
+        self.required = {"texturewaraq", "texturewaraq-bin", "texturewaraq-nightly.png", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md"}
         for name in self.required:
             (self.stage / name).write_bytes(b"generated fixture: " + name.encode())
-        (self.stage / "texturecraft").chmod(0o755)
-        (self.stage / "texturecraft-bin").chmod(0o755)
+        (self.stage / "texturewaraq").chmod(0o755)
+        (self.stage / "texturewaraq-bin").chmod(0o755)
 
     def test_flat_regular_ustar_with_all_notices(self):
         (self.stage / "OFL-Font.txt").write_text("generated fixture license", encoding="utf-8")
@@ -41,10 +41,10 @@ class ArchivePolicy(unittest.TestCase):
         with tarfile.open(self.output) as archive:
             self.assertEqual({m.name for m in archive}, self.required | {"OFL-Font.txt"})
             self.assertTrue(all(m.isfile() and not m.pax_headers for m in archive))
-            self.assertEqual(archive.extractfile("texturecraft").read(), (self.stage / "texturecraft").read_bytes())
+            self.assertEqual(archive.extractfile("texturewaraq").read(), (self.stage / "texturewaraq").read_bytes())
             # The launcher is what a user runs; the GUI beside it must be runnable too.
             modes = {member.name: member.mode for member in archive.getmembers()}
-            for name in ("texturecraft", "texturecraft-bin"):
+            for name in ("texturewaraq", "texturewaraq-bin"):
                 self.assertEqual(modes[name] & 0o111, 0o111, f"{name} must be executable")
         with gzip.open(self.output, "rb") as stream:
             while (header := stream.read(512)) != bytes(512):
@@ -65,7 +65,7 @@ class ArchivePolicy(unittest.TestCase):
                 (self.stage / name).write_bytes(content)
 
     def test_unexpected_cli_portable_or_installer_member_refuses(self):
-        for name in ["texturewaraq-cli", "portable.txt", "texturecraft.desktop"]:
+        for name in ["texturewaraq-cli", "portable.txt", "texturewaraq.desktop"]:
             with self.subTest(name=name):
                 bad = self.stage / name
                 bad.write_bytes(b"generated fixture")

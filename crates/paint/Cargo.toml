@@ -1,6 +1,6 @@
 [package]
-name = "texturecraft-paint"
-description = "TextureCraft brush engine: strokes, stamps, visibility, texture-space rasterization, commit"
+name = "texturewaraq-paint"
+description = "TextureWaraq brush engine: strokes, stamps, visibility, texture-space rasterization, commit"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,10 +9,10 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-texturecraft-core = { workspace = true }
-texturecraft-texel = { workspace = true }
-texturecraft-geom = { workspace = true }
-texturecraft-compose = { workspace = true }
+texturewaraq-core = { workspace = true }
+texturewaraq-texel = { workspace = true }
+texturewaraq-geom = { workspace = true }
+texturewaraq-compose = { workspace = true }
 rayon = { workspace = true }
 harfrust = { workspace = true }
 skrifa = { workspace = true }

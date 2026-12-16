@@ -5,25 +5,25 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use egui_kittest::Harness;
-use texturecraft_engine::Session;
-use texturecraft_ui_egui::file_dialogs::{Answer, Request};
-use texturecraft_ui_egui::{TextureCraftApp, menus};
+use texturewaraq_engine::Session;
+use texturewaraq_ui_egui::file_dialogs::{Answer, Request};
+use texturewaraq_ui_egui::{TextureWaraqApp, menus};
 
-const SAMPLE_FILE_NAME: &str = "Material Ball.tcraft";
+const SAMPLE_FILE_NAME: &str = "Material Ball.twaraq";
 
-fn closed_app(samples_folder: &Path) -> Harness<'static, TextureCraftApp> {
+fn closed_app(samples_folder: &Path) -> Harness<'static, TextureWaraqApp> {
     let session = Session::closed().unwrap();
     let mut harness = Harness::builder()
         .with_size(egui::vec2(1600.0, 960.0))
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     harness.state_mut().samples_folder = samples_folder.to_path_buf();
     harness.run_steps(4);
     harness
 }
 
 /// Answers every file dialog with `pick(folder the dialog starts in)` and records that folder
-fn answer_with(harness: &mut Harness<'static, TextureCraftApp>, pick: impl Fn(Option<&Path>) -> Answer + 'static) -> Rc<RefCell<Vec<Option<PathBuf>>>> {
+fn answer_with(harness: &mut Harness<'static, TextureWaraqApp>, pick: impl Fn(Option<&Path>) -> Answer + 'static) -> Rc<RefCell<Vec<Option<PathBuf>>>> {
     let started_in = Rc::new(RefCell::new(Vec::new()));
     let recorded = started_in.clone();
     harness.state_mut().file_dialogs.set_override(Some(Box::new(move |request| {
@@ -34,7 +34,7 @@ fn answer_with(harness: &mut Harness<'static, TextureCraftApp>, pick: impl Fn(Op
     started_in
 }
 
-fn open_sample_menu_entry(harness: &mut Harness<'static, TextureCraftApp>) {
+fn open_sample_menu_entry(harness: &mut Harness<'static, TextureWaraqApp>) {
     let ctx = harness.ctx.clone();
     menus::invoke(harness.state_mut(), &ctx, "project.sample");
     harness.run_steps(3);

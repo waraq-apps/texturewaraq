@@ -46,11 +46,11 @@ pub use model_patch::settings_patch;
 pub use painted_region::PaintedRegion;
 pub use streamed_bake::StreamedBake;
 pub use streamed_map::StreamedMap;
-pub use texturecraft_bake::*;
+pub use texturewaraq_bake::*;
 
 use crate::CommandSpec;
 
-type MaterialColors = std::sync::Arc<Vec<Option<std::sync::Arc<texturecraft_geom::BaseColor>>>>;
+type MaterialColors = std::sync::Arc<Vec<Option<std::sync::Arc<texturewaraq_geom::BaseColor>>>>;
 
 pub(crate) fn specs() -> Vec<CommandSpec> {
     let mut commands = mesh_map_command::specs();

@@ -4,10 +4,10 @@
 use std::sync::Arc;
 
 use serde_json::json;
-use texturecraft_engine::core::{Channel, LayerId};
-use texturecraft_engine::flatten_device::DeviceError;
-use texturecraft_engine::geom::primitives;
-use texturecraft_engine::{Session, execute};
+use texturewaraq_engine::core::{Channel, LayerId};
+use texturewaraq_engine::flatten_device::DeviceError;
+use texturewaraq_engine::geom::primitives;
+use texturewaraq_engine::{Session, execute};
 
 mod test_flatten_device;
 

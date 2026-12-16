@@ -11,7 +11,7 @@ use shipped_sample::ShippedSample;
 pub(crate) const SAMPLES_FOLDER: &str = "Samples";
 
 const SHIPPED_SAMPLES: &[ShippedSample] =
-    &[ShippedSample { file_name: "Material Ball.tcraft", bytes: include_bytes!("../../../assets/samples/Material Ball.tcraft") }];
+    &[ShippedSample { file_name: "Material Ball.twaraq", bytes: include_bytes!("../../../assets/samples/Material Ball.twaraq") }];
 
 /// Makes sure `folder` exists and holds every shipped sample. A file that is already there is
 /// kept as it is, so a sample the user edited and saved stays.

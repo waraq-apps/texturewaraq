@@ -1,10 +1,10 @@
 //! How fills read their image sources (filtering), through engine commands
 
 use serde_json::{Value, json};
-use texturecraft_engine::core::{Channel, Fill, Filtering, LayerId, LayerKind, Projection, Sampling, ScaleMode};
-use texturecraft_engine::geom::NO_TRI;
-use texturecraft_engine::geom::primitives;
-use texturecraft_engine::{Session, execute};
+use texturewaraq_engine::core::{Channel, Fill, Filtering, LayerId, LayerKind, Projection, Sampling, ScaleMode};
+use texturewaraq_engine::geom::NO_TRI;
+use texturewaraq_engine::geom::primitives;
+use texturewaraq_engine::{Session, execute};
 
 fn session() -> Session {
     let mut s = Session::new_project("t", primitives::sphere(1.0, 48, 24), "builtin:sphere", None, 256).unwrap();
@@ -160,7 +160,7 @@ fn uv_wrap_repeats_the_tile_or_stops_at_its_edge() {
 /// 3D projections take UV transformations; older saves look as they did; world scale and offset stay separate
 #[test]
 fn three_d_projections_take_uv_transformations() {
-    use texturecraft_engine::core::{Projection, UvTransform};
+    use texturewaraq_engine::core::{Projection, UvTransform};
     let mut s = session();
     let layer = LayerId(execute(&mut s, "layer.add.fill", &Value::Null).unwrap()["layer"].as_u64().unwrap());
     let set = |s: &mut Session, p: Value| {

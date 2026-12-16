@@ -8,11 +8,11 @@ use std::time::{Duration, Instant};
 
 use egui_kittest::Harness;
 use serde_json::{Value, json};
-use texturecraft_engine::core::PROJECT_EXT;
-use texturecraft_engine::formats::RamReservation;
-use texturecraft_engine::geom::primitives;
-use texturecraft_engine::{Session, execute};
-use texturecraft_ui_egui::{TextureCraftApp, control};
+use texturewaraq_engine::core::PROJECT_EXT;
+use texturewaraq_engine::formats::RamReservation;
+use texturewaraq_engine::geom::primitives;
+use texturewaraq_engine::{Session, execute};
+use texturewaraq_ui_egui::{TextureWaraqApp, control};
 
 /// App time each frame advances by, so a few frames pass any autosave interval
 const FRAME_SECONDS: f32 = 600.0;
@@ -24,28 +24,28 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(60);
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
 
 fn load_project(path: &Path) -> Option<Session> {
-    texturecraft_engine::file_cmds::open_path(path.to_str().unwrap()).ok()
+    texturewaraq_engine::file_cmds::open_path(path.to_str().unwrap()).ok()
 }
 
 fn layers(session: &Session) -> usize {
     session.doc.project.layers.len()
 }
 
-fn start(session: Session) -> Harness<'static, TextureCraftApp> {
+fn start(session: Session) -> Harness<'static, TextureWaraqApp> {
     Harness::builder()
         .with_step_dt(FRAME_SECONDS)
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session))
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session))
 }
 
-fn add_layers(app: &mut TextureCraftApp, count: usize) {
+fn add_layers(app: &mut TextureWaraqApp, count: usize) {
     for _ in 0..count {
         execute(&mut app.session, "layer.add.paint", &json!({})).unwrap();
     }
 }
 
 /// Wait for an autosave containing the requested number of layers.
-fn autosave(harness: &mut Harness<'_, TextureCraftApp>, folder: &Path, layer_count: usize) -> PathBuf {
+fn autosave(harness: &mut Harness<'_, TextureWaraqApp>, folder: &Path, layer_count: usize) -> PathBuf {
     let started = Instant::now();
     loop {
         if let Some(reservation) = RamReservation::try_for_save() {
@@ -66,7 +66,7 @@ fn autosave(harness: &mut Harness<'_, TextureCraftApp>, folder: &Path, layer_cou
     }
 }
 
-fn check_recovery_alias(harness: &mut Harness<'_, TextureCraftApp>, canonical: &Path, alias: &Path) {
+fn check_recovery_alias(harness: &mut Harness<'_, TextureWaraqApp>, canonical: &Path, alias: &Path) {
     // A case-insensitive volume already resolves the alternate name to the archive
     let case_sensitive = !alias.exists();
     if case_sensitive {
@@ -92,9 +92,9 @@ fn check_recovery_alias(harness: &mut Harness<'_, TextureCraftApp>, canonical: &
 #[test]
 fn recovered_work_survives_the_originals_next_autosave() {
     let data = tempfile::tempdir().unwrap();
-    texturecraft_ui_egui::set_data_root(data.path().to_path_buf());
+    texturewaraq_ui_egui::set_data_root(data.path().to_path_buf());
     let folder = data.path().join("autosave");
-    let original_path = data.path().join("héro.tcraft");
+    let original_path = data.path().join("héro.twaraq");
     let original_params = json!({ "path": original_path.to_str().unwrap() });
 
     let mut session = Session::new_project("hero", primitives::cube(1.0), "builtin:cube", None, 128).unwrap();
@@ -121,7 +121,7 @@ fn recovered_work_survives_the_originals_next_autosave() {
 
     assert_ne!(recovered_copy, original_copy);
 
-    let kept_path = data.path().join("kept.tcraft");
+    let kept_path = data.path().join("kept.twaraq");
     harness.state_mut().run("file.saveAs", json!({ "path": kept_path })).unwrap();
 
     assert_eq!(harness.state().session.path.as_deref(), kept_path.to_str());
@@ -146,12 +146,12 @@ fn recovered_work_survives_the_originals_next_autosave() {
     assert_eq!(reply["result"]["path"], inspected["result"]["path"]);
     assert_eq!(reply["result"]["modified"], inspected["result"]["modified"]);
 
-    let alias = original_copy.with_file_name(original_copy.file_name().unwrap().to_str().unwrap().replace("-copy-", "-CoPy-")).with_extension("TCRAFT");
+    let alias = original_copy.with_file_name(original_copy.file_name().unwrap().to_str().unwrap().replace("-copy-", "-CoPy-")).with_extension("TWARAQ");
     check_recovery_alias(&mut harness, &original_copy, &alias);
 
     // A generated hash can contain only digits, so choose one with letters for the case check
-    let canonical = folder.join("example-copy-0123456789abcdef.tcraft");
-    let uppercase_suffix = folder.join("example-copy-0123456789ABCDEF.tcraft");
+    let canonical = folder.join("example-copy-0123456789abcdef.twaraq");
+    let uppercase_suffix = folder.join("example-copy-0123456789ABCDEF.twaraq");
     std::fs::copy(&original_copy, &canonical).unwrap();
 
     check_recovery_alias(&mut harness, &canonical, &uppercase_suffix);

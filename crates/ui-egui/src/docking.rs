@@ -1,26 +1,26 @@
 //! The dock host: every side panel (assets, texture set list, layers, texture set settings,
 //! properties, display/shader settings, history, log) is a tab that can be docked, tabbed,
-//! resized, floated and closed around the viewport. craft-ui's `DockArea` draws the frames, tab
+//! resized, floated and closed around the viewport. waraq-ui's `DockArea` draws the frames, tab
 //! strips, floating windows and drop previews and owns the gestures; this module names the
 //! panels, builds the default arrangement, applies the dock's changes and hosts the panel bodies.
 //! The bodies live in `dock.rs`, `shelf.rs` and `windows.rs`.
 //!
 //! The viewport is the central canvas: it stays docked, never takes tabs and is the only panel
-//! that cannot close or float. The layout persists with `UiState` as a craft-behavior
+//! that cannot close or float. The layout persists with `UiState` as a waraq-behavior
 //! `Workspace`; a layout that does not load or validate becomes the default.
 
 use std::sync::Arc;
 
-use craft_behavior::dock::{Action, DockPlacement, Layout, Location, Node, PanelState, Permissions, SplitSize};
-use craft_behavior::flow::Axis;
-use craft_ui::contract::{Bind, BodyCx, PlainData, SizeLimits, Tracked};
-use craft_ui::docking::{DockConfig, DockPanels, GroupAt, PanelSpec, PanelSpecs};
-use craft_ui::patterns::dock::DockArea;
+use waraq_behavior::dock::{Action, DockPlacement, Layout, Location, Node, PanelState, Permissions, SplitSize};
+use waraq_behavior::flow::Axis;
+use waraq_ui::contract::{Bind, BodyCx, PlainData, SizeLimits, Tracked};
+use waraq_ui::docking::{DockConfig, DockPanels, GroupAt, PanelSpec, PanelSpecs};
+use waraq_ui::patterns::dock::DockArea;
 use egui::{Margin, Rect, Ui, Vec2, ViewportId, vec2};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -150,8 +150,8 @@ impl Panel {
     }
 }
 
-/// The saved panel arrangement: craft-behavior's workspace over TextureWaraq's panels.
-pub type Workspace = craft_behavior::dock::Workspace<Panel>;
+/// The saved panel arrangement: waraq-behavior's workspace over TextureWaraq's panels.
+pub type Workspace = waraq_behavior::dock::Workspace<Panel>;
 
 /// The viewport never moves, floats, closes or takes tabs; panels dock beside it.
 pub fn permissions(panel: &Panel) -> Permissions {
@@ -207,7 +207,7 @@ fn floating_location(rect: Rect) -> Location<Panel> {
     location
 }
 
-/// craft-ui's checks plus the viewport's: a saved or hand-edited file cannot hide, float, group
+/// waraq-ui's checks plus the viewport's: a saved or hand-edited file cannot hide, float, group
 /// or collapse it.
 pub fn validate(workspace: &Workspace) -> Result<(), String> {
     workspace.validate().map_err(|error| error.to_string())?;
@@ -262,7 +262,7 @@ const BAKING_LOG_HEIGHT: f32 = 160.0;
 /// Share of the first bake column the texture set list takes above the mesh map bakers
 const TEXTURE_SET_LIST_SHARE: f32 = 0.4;
 
-/// The dock layout (part of `UiState`; serialized as a craft-behavior `Workspace`).
+/// The dock layout (part of `UiState`; serialized as a waraq-behavior `Workspace`).
 #[derive(Clone, Debug)]
 pub struct Dock {
     workspace: Workspace,
@@ -456,7 +456,7 @@ impl PanelSpecs<Panel> for DockSpecs {
 }
 
 /// The tab name of `panel` in the interface language.
-fn label(app: &TextureCraftApp, panel: Panel) -> String {
+fn label(app: &TextureWaraqApp, panel: Panel) -> String {
     match panel {
         Panel::Properties => crate::dock::properties_title(app),
         p => tr(p.name()).to_string(),
@@ -464,7 +464,7 @@ fn label(app: &TextureCraftApp, panel: Panel) -> String {
 }
 
 /// Reads the tab names, moving the specs' revision only when one changed.
-fn refresh_specs(app: &mut TextureCraftApp) {
+fn refresh_specs(app: &mut TextureWaraqApp) {
     let labels: Vec<String> = Panel::ALL.iter().map(|panel| label(app, *panel)).collect();
     if app.docks.specs.labels != labels {
         app.docks.specs.labels = labels;
@@ -479,7 +479,7 @@ pub(crate) const HEADER_TITLE_LEFT: f32 = 12.0;
 
 /// Whether one of TextureWaraq's own modal layers or the update dialogs hold the input, so the
 /// panels floated into windows of their own do not take it (`FrameInput::app_modal`).
-pub(crate) fn input_blocked(app: &TextureCraftApp, context: &egui::Context) -> bool {
+pub(crate) fn input_blocked(app: &TextureWaraqApp, context: &egui::Context) -> bool {
     let modal = context.memory(|memory| memory.top_modal_layer()).is_some();
     #[cfg(not(target_arch = "wasm32"))]
     let modal = modal || crate::updates_ui::blocks_input(app);
@@ -489,7 +489,7 @@ pub(crate) fn input_blocked(app: &TextureCraftApp, context: &egui::Context) -> b
 }
 
 /// Draw the dock (viewport and panels) into `ui`
-pub fn show(app: &mut TextureCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut TextureWaraqApp, ui: &mut Ui) {
     // Rendering keeps disabled panels visible because it shares the painting dock
     let dock_mode = if app.ui.mode == crate::state::Mode::Rendering { crate::state::Mode::Painting } else { app.ui.mode };
     for panel in Panel::ALL {
@@ -546,7 +546,7 @@ pub fn show(app: &mut TextureCraftApp, ui: &mut Ui) {
 
     // A layout changed by a panel takes priority over gestures from the old layout
     if app.ui.dock.workspace != *shown {
-        craft_ui::runtime::drag::cancel(&context, craft_behavior::CancelReason::HostChanged);
+        waraq_ui::runtime::drag::cancel(&context, waraq_behavior::CancelReason::HostChanged);
         return;
     }
 
@@ -577,7 +577,7 @@ fn forwarded_events(context: &egui::Context, window: ViewportId, focused_windows
 
 /// The panels' contents for the dock area
 struct Panels<'a> {
-    app: &'a mut TextureCraftApp,
+    app: &'a mut TextureWaraqApp,
     tokens: Tokens,
     /// The arrangement the dock shows in this pass
     layout: Layout<Panel>,
@@ -613,7 +613,7 @@ fn min_size(panel: Panel) -> Vec2 {
 }
 
 /// The body of every panel except the viewport, in the dock or on the rail
-pub(crate) fn panel_body(app: &mut TextureCraftApp, ui: &mut Ui, panel: Panel) {
+pub(crate) fn panel_body(app: &mut TextureWaraqApp, ui: &mut Ui, panel: Panel) {
     // No project open: the library and the log work, the other panels about a project stay empty
     let works_empty =
         matches!(panel, Panel::Assets | Panel::AssetsSecond | Panel::Log | Panel::Layers | Panel::TextureSetList | Panel::Properties | Panel::Export);
@@ -835,11 +835,11 @@ mod tests {
 
     #[test]
     fn a_focused_panel_is_raised_for_one_frame() {
-        let session = texturecraft_engine::sample_session(128, 32).unwrap();
+        let session = texturewaraq_engine::sample_session(128, 32).unwrap();
         let mut harness = egui_kittest::Harness::builder()
             .with_size(vec2(1600.0, 1200.0))
             .with_context_setup(crate::framework::install_headless)
-            .build_eframe(|cc| TextureCraftApp::new(cc, session));
+            .build_eframe(|cc| TextureWaraqApp::new(cc, session));
         let dock = &mut harness.state_mut().ui.dock;
         dock.focus(Panel::Display);
         assert_eq!(dock.raise, Some(Panel::Display));

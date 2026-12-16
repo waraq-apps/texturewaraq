@@ -1,7 +1,7 @@
 use rayon::prelude::*;
-use texturecraft_compose::PaddingMaps;
-use texturecraft_core::{TextureSet, TileGrid};
-use texturecraft_texel::ColorSpace;
+use texturewaraq_compose::PaddingMaps;
+use texturewaraq_core::{TextureSet, TileGrid};
+use texturewaraq_texel::ColorSpace;
 
 use super::rendered_map::RenderedMap;
 use super::{

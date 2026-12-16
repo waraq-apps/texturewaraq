@@ -14,16 +14,16 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 # Fake AppDir with the real AppRun, .desktop template, icons, and a stub binary.
-APPDIR="$TMP/TextureCraft.AppDir"
+APPDIR="$TMP/TextureWaraq.AppDir"
 mkdir -p "$APPDIR/usr/bin"
 install -Dm755 "$HERE/AppRun" "$APPDIR/AppRun"
 install -Dm644 "$HERE/$APP_ID.desktop" "$APPDIR/usr/share/applications/$APP_ID.desktop"
 mkdir -p "$APPDIR/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$APPDIR/usr/share/icons/"
-printf '#!/bin/sh\necho "stub: $*"\n' >"$APPDIR/usr/bin/texturecraft"
-chmod +x "$APPDIR/usr/bin/texturecraft"
+printf '#!/bin/sh\necho "stub: $*"\n' >"$APPDIR/usr/bin/texturewaraq"
+chmod +x "$APPDIR/usr/bin/texturewaraq"
 
-APPIMAGE="$TMP/texturecraft test.AppImage" # spaces on purpose: Exec must stay quoted
+APPIMAGE="$TMP/texturewaraq test.AppImage" # spaces on purpose: Exec must stay quoted
 : >"$APPIMAGE"
 export APPIMAGE
 export HOME="$TMP/home"
@@ -73,7 +73,7 @@ grep -Fxq "Exec=\"$(readlink -f "$APPIMAGE")\" %F" "$DESKTOP" || fail "Exec not 
 
 # 6. Opt-out installs nothing.
 rm -rf "$XDG_DATA_HOME"
-TEXTURECRAFT_NO_DESKTOP_INTEGRATION=1 "$APPDIR/AppRun" >/dev/null || fail "opt-out launch exited non-zero"
+TEXTUREWARAQ_NO_DESKTOP_INTEGRATION=1 "$APPDIR/AppRun" >/dev/null || fail "opt-out launch exited non-zero"
 [[ ! -e "$XDG_DATA_HOME" ]] || fail "opt-out still integrated"
 
 # 7. An unwritable data dir never blocks the launch.
@@ -100,15 +100,15 @@ out="$(APPIMAGE="$odd" "$APPDIR/AppRun" x)" || fail "launch with an odd path exi
 NIGHTLY_APPDIR="$TMP/Nightly.AppDir"
 mkdir -p "$NIGHTLY_APPDIR/usr/bin"
 install -Dm755 "$HERE/AppRun" "$NIGHTLY_APPDIR/AppRun"
-cat >"$NIGHTLY_APPDIR/usr/bin/texturecraft" <<'RECORDER'
+cat >"$NIGHTLY_APPDIR/usr/bin/texturewaraq" <<'RECORDER'
 #!/bin/sh
 printf '<%s>\n' "$@"
 RECORDER
-chmod +x "$NIGHTLY_APPDIR/usr/bin/texturecraft"
+chmod +x "$NIGHTLY_APPDIR/usr/bin/texturewaraq"
 sed -i 's|^CHANNEL=stable$|CHANNEL=nightly-v1|' "$NIGHTLY_APPDIR/AppRun"
 grep -qx 'CHANNEL=nightly-v1' "$NIGHTLY_APPDIR/AppRun" || fail "Nightly AppRun was not switched"
 out="$(env -u APPIMAGE XDG_DATA_HOME="$TMP/nightly-data" "$NIGHTLY_APPDIR/AppRun" a.glb)" || fail "Nightly AppRun exited non-zero"
-expected="$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$TMP/nightly-data/TextureCraft-Nightly" -- a.glb)"
+expected="$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$TMP/nightly-data/TextureWaraq-Nightly" -- a.glb)"
 [[ "$out" = "$expected" ]] || fail "Nightly AppRun did not use the Launcher profile: $out"
 out="$(env -u APPIMAGE "$NIGHTLY_APPDIR/AppRun" --version)" || fail "Nightly version query exited non-zero"
 [[ "$out" = "<--version>" ]] || fail "Nightly AppRun rewrote a version query: $out"

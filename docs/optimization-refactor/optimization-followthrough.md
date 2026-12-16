@@ -89,7 +89,7 @@ Paint recovery uses a 1536 × 1536 surface and injects one allocation failure af
 Run the following command on a native GPU adapter to print the completion updates and paint-window sizes.
 
 ```sh
-cargo test --release --locked -p texturecraft-render --lib viewport_composite_tests -- --test-threads=1 --nocapture
+cargo test --release --locked -p texturewaraq-render --lib viewport_composite_tests -- --test-threads=1 --nocapture
 ```
 
 The clone and smudge benchmark waits for deferred GPU composites before reading the initial display, each drag sample and the committed row. In matched 4K clone runs with a 96-pixel brush, CPU, synchronous GPU and asynchronous GPU each changed 210 row bytes and touched 7,544 texels. Both GPU runs produced identical authored pixels across all 18 tiles. Compared with the CPU, 38 channel values differed by one 16-bit unit.
@@ -97,7 +97,7 @@ The clone and smudge benchmark waits for deferred GPU composites before reading 
 To repeat the asynchronous case, set `TC_PICKUP_ROUTE=gpu`, `TC_PICKUP_DIAMETER=96` and `TC_PICKUP_ASYNC=1` in the shell. The output includes the actual brush route, changed row bytes and how many display polls reported deferred work. [Pickup benchmark](../../crates/ui-egui/src/gpu/tests/pickup_benchmark.rs)
 
 ```sh
-cargo test --release --locked -p texturecraft-ui-egui --lib bench_mixed_tile_pickup -- --ignored --test-threads=1 --nocapture
+cargo test --release --locked -p texturewaraq-ui-egui --lib bench_mixed_tile_pickup -- --ignored --test-threads=1 --nocapture
 ```
 
 ## Environment lighting
@@ -123,7 +123,7 @@ The generated OBJ contains 524,288 triangles. Both builds imported the expected 
 | High-poly import | 614 ms | 616 ms | 148.5 MiB | 158.5 MiB |
 | Embedded-resource project open and save | 827 ms | 857 ms | 856.2 MiB | 864.5 MiB |
 
-Both costs remain material. This pass did not demonstrate a reduction for either workload. The shared decoder and archive proposals remain in the [craft-libs plan](craft-libs-optimization.md).
+Both costs remain material. This pass did not demonstrate a reduction for either workload. The shared decoder and archive proposals remain in the [waraq-libs plan](waraq-libs-optimization.md).
 
 ## Streamed seven-map bake
 
@@ -198,7 +198,7 @@ The 8K GPU smudge used less host memory and more device memory than the CPU smud
 
 The largest interactive stall measured here is opening the Material Ball in a browser. A chunked open or a worker needs to preserve the verified save round trip and improve the first usable frame on both web backends. The 4K CPU mask blur still overruns its 30 ms budget, and the 8K brush data makes first-stroke pickup preparation a separate target from sustained dragging. A direct hybrid replay would be needed to decide whether moving only pickup or only display work helps. A compositor crossover also needs identical filter stacks, dirty regions and output ownership on both routes.
 
-The high-poly import and resource-heavy archive have similar or higher time and host memory after this pass. The earlier measurements also found cumulative allocation traffic in 8K PNG decoding and a throughput cost for robust intersections in the seven-map CPU bake. The shared-code candidates and the evidence required to justify changes remain in the [craft-libs plan](craft-libs-optimization.md). The local branch uses the existing craft-libs revision and egui stack.
+The high-poly import and resource-heavy archive have similar or higher time and host memory after this pass. The earlier measurements also found cumulative allocation traffic in 8K PNG decoding and a throughput cost for robust intersections in the seven-map CPU bake. The shared-code candidates and the evidence required to justify changes remain in the [waraq-libs plan](waraq-libs-optimization.md). The local branch uses the existing waraq-libs revision and egui stack.
 
 Linux Vulkan covers one discrete GPU and a software implementation. Chromium used SwiftShader for the WebGPU and WebGL runs. Integrated graphics, Metal, DX12, hardware-accelerated browsers and physical pen-to-display latency still need measurements on their respective devices. The lookup requires an environment match before returning a performance band.
 

@@ -6,12 +6,12 @@ use std::sync::{
 };
 
 use rayon::prelude::*;
-use texturecraft_compose::pattern::{Coords, procedural};
-use texturecraft_core::{
+use texturewaraq_compose::pattern::{Coords, procedural};
+use texturewaraq_core::{
     Channel, Effect, EffectKind, Fill, Filter, Layer, LayerKind, Procedural, ProceduralKind, Project, Projection, SIZE_REFERENCE_RES, Source, TextureSet,
     TileTransform,
 };
-use texturecraft_geom::glam::{Vec2, Vec3};
+use texturewaraq_geom::glam::{Vec2, Vec3};
 
 use crate::composite_device::{CompositeDevice, CompositeJob};
 use crate::materials::{Builder, build};
@@ -183,8 +183,8 @@ fn render_filter_preview(
         return Err("the preview was cancelled".into());
     }
 
-    let mesh = Arc::new(texturecraft_geom::primitives::plane(2.0, 2));
-    let gbuf = Arc::new(texturecraft_geom::UvGBuffer::new(&mesh, 0, res, res));
+    let mesh = Arc::new(texturewaraq_geom::primitives::plane(2.0, 2));
+    let gbuf = Arc::new(texturewaraq_geom::UvGBuffer::new(&mesh, 0, res, res));
     let (pixels, baked, images) = (Default::default(), Default::default(), Default::default());
     let side = res as usize;
     let texels = (0..side * side).map(|index| ((index % side) as u32, (index / side) as u32));
@@ -209,12 +209,12 @@ fn render_filter_preview(
 /// The preview material's values at every texel, composited on the CPU
 fn cpu_samples(
     p: &Project,
-    mesh: &texturecraft_geom::Mesh,
-    gbuf: &texturecraft_geom::UvGBuffer,
-    (pixels, baked, images): (&texturecraft_compose::PixelStore, &texturecraft_compose::BakedMaps, &texturecraft_compose::ImageStore),
+    mesh: &texturewaraq_geom::Mesh,
+    gbuf: &texturewaraq_geom::UvGBuffer,
+    (pixels, baked, images): (&texturewaraq_compose::PixelStore, &texturewaraq_compose::BakedMaps, &texturewaraq_compose::ImageStore),
     res: u32,
 ) -> Vec<Sample> {
-    let inp = texturecraft_compose::Inputs {
+    let inp = texturewaraq_compose::Inputs {
         project: p,
         ts: 0,
         mesh,
@@ -226,8 +226,8 @@ fn cpu_samples(
         images,
         bounds: mesh.bounds(),
     };
-    let mut out = texturecraft_compose::Composite::new(&CHANNELS, res);
-    texturecraft_compose::composite_tiles(&inp, &mut out, &texturecraft_compose::all_tiles(res, res));
+    let mut out = texturewaraq_compose::Composite::new(&CHANNELS, res);
+    texturewaraq_compose::composite_tiles(&inp, &mut out, &texturewaraq_compose::all_tiles(res, res));
     (0..res)
         .flat_map(|y| (0..res).map(move |x| (x, y)))
         .map(|(x, y)| {

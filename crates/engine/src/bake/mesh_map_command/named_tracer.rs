@@ -1,4 +1,4 @@
-use texturecraft_bake::tracing::Tracer;
+use texturewaraq_bake::tracing::Tracer;
 
 pub(super) struct NamedTracer;
 
@@ -9,8 +9,8 @@ impl Tracer for NamedTracer {
 
     fn scene<'a>(
         &'a self,
-        _: &[texturecraft_bake::tracing::TraceMesh<'a>],
-    ) -> std::result::Result<Box<dyn texturecraft_bake::tracing::RayScene + 'a>, texturecraft_bake::BakeError> {
-        Err(texturecraft_bake::BakeError::Tracer("test tracer".into()))
+        _: &[texturewaraq_bake::tracing::TraceMesh<'a>],
+    ) -> std::result::Result<Box<dyn texturewaraq_bake::tracing::RayScene + 'a>, texturewaraq_bake::BakeError> {
+        Err(texturewaraq_bake::BakeError::Tracer("test tracer".into()))
     }
 }

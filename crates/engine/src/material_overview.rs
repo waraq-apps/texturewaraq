@@ -2,10 +2,10 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use texturecraft_compose::{BakedMaps, Composite, DisplayKind, ImageStore, Inputs, PixelStore, all_tiles, composite_tiles, kinds_for, tile_bytes};
-use texturecraft_core::{AoMixing, Channel, Project};
-use texturecraft_geom::{Mesh, UvGBuffer};
-use texturecraft_texel::TILE;
+use texturewaraq_compose::{BakedMaps, Composite, DisplayKind, ImageStore, Inputs, PixelStore, all_tiles, composite_tiles, kinds_for, tile_bytes};
+use texturewaraq_core::{AoMixing, Channel, Project};
+use texturewaraq_geom::{Mesh, UvGBuffer};
+use texturewaraq_texel::TILE;
 
 use crate::Session;
 use crate::composite_device::{CompositeDevice, CompositeJob};

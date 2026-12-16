@@ -1,9 +1,9 @@
 //! The gradient filters: Gradient (positions, quantity, input transformation, linear blending, debug), Gradient Curve and Gradient Dynamic
 
 use serde_json::json;
-use texturecraft_engine::core::{Channel, EffectKind, Filter, GrayscaleMode, layer::gradient};
-use texturecraft_engine::execute;
-use texturecraft_engine::filter_lib::{LIBRARY_GRADIENT_CURVE, LIBRARY_GRADIENT_DYNAMIC, MID_GRAY};
+use texturewaraq_engine::core::{Channel, EffectKind, Filter, GrayscaleMode, layer::gradient};
+use texturewaraq_engine::execute;
+use texturewaraq_engine::filter_lib::{LIBRARY_GRADIENT_CURVE, LIBRARY_GRADIENT_DYNAMIC, MID_GRAY};
 
 use crate::filter_support::{add_filter, center, center_uv, facing_session as session, filter_of, filtered, refused, set};
 

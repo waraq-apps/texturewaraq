@@ -2,9 +2,9 @@ use super::settings;
 use crate::map::{BakeContext, transfer_keys};
 use crate::tracing::ANY;
 use crate::{BakeRequest, HighPoly, HighPolyReach, RayStart};
-use texturecraft_core::{BakedMap, MeshMatchMode};
-use texturecraft_geom::glam::Vec3;
-use texturecraft_geom::{Bvh, Mesh, primitives, surface_at};
+use texturewaraq_core::{BakedMap, MeshMatchMode};
+use texturewaraq_geom::glam::Vec3;
+use texturewaraq_geom::{Bvh, Mesh, primitives, surface_at};
 
 /// Ray distances closer than this to the end of the ray's range are left out: rounding decides them
 const BOUNDARY: f32 = 1e-4;

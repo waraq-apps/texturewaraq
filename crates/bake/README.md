@@ -1,6 +1,6 @@
-# texturecraft-bake
+# texturewaraq-bake
 
-Clean-room mesh-map baking from low-poly UVs and optional high-poly meshes. Persisted settings live in `texturecraft-core`; localized controls live in `texturecraft-ui-egui`. Types have individual files, with singular module folders.
+Clean-room mesh-map baking from low-poly UVs and optional high-poly meshes. Persisted settings live in `texturewaraq-core`; localized controls live in `texturewaraq-ui-egui`. Types have individual files, with singular module folders.
 
 `bake(&BakeRequest, &Progress)` runs the CPU oracle. `bake_on` accepts a `tracing::Tracer` such as the render crate's GPU baker, and retries on the CPU if that tracer fails. Both receive identical transfer rays and secondary-ray samples. Output is deterministic, floating point, and stored in rows from top to bottom. Cancellation is checked between bounded batches and before returning the result.
 
@@ -31,11 +31,11 @@ Clean-room mesh-map baking from low-poly UVs and optional high-poly meshes. Pers
 
 ID Material Color reads the material factor independently of textures and vertex colors. A source without material colors uses neutral gray (0.6). Generated IDs are deterministic. Normal maps are stored in OpenGL convention; display/export apply the project's normal format.
 
-All dropdowns use enums. `BakedMap::id()` and `BakedMap::parse()` provide the shared MaterialCraft mesh-map identifiers. `bake.settings` accepts the complete nested model. No legacy Color or World Orientation map migration is provided.
+All dropdowns use enums. `BakedMap::id()` and `BakedMap::parse()` provide the shared MaterialWaraq mesh-map identifiers. `bake.settings` accepts the complete nested model. No legacy Color or World Orientation map migration is provided.
 
 ## Validation and limits
 
 Regression tests cover projection, matching, ray filters, normalization, rectangular maps, painting, persistence, and CPU/GPU agreement. The supplied 2048² high-to-low reference is evaluated separately, outside the repository, on UV-covered pixels. Numerical differences remain, especially in curvature and occlusion; exact Painter parity is not claimed. Painted cage control currently uses the 2D UV brush; it does not provide a 3D cage-editing overlay.
 
-CPU benchmark: `cargo test -p texturecraft-bake --release -- --ignored --nocapture bench`.
-GPU comparison: `cargo test -p texturecraft-render --release --lib -- --ignored --nocapture gpu_bake_speed`.
+CPU benchmark: `cargo test -p texturewaraq-bake --release -- --ignored --nocapture bench`.
+GPU comparison: `cargo test -p texturewaraq-render --release --lib -- --ignored --nocapture gpu_bake_speed`.

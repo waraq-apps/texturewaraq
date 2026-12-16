@@ -3,24 +3,24 @@
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use serde_json::{Value, json};
-use texturecraft_engine::core::LayerId;
-use texturecraft_engine::execute;
-use texturecraft_ui_egui::TextureCraftApp;
+use texturewaraq_engine::core::LayerId;
+use texturewaraq_engine::execute;
+use texturewaraq_ui_egui::TextureWaraqApp;
 
 #[test]
 fn path_rows_edit_and_remove_paths() {
-    let mut session = texturecraft_engine::sample_session(256, 64).unwrap();
+    let mut session = texturewaraq_engine::sample_session(256, 64).unwrap();
     execute(&mut session, "layer.add.paint", &Value::Null).unwrap();
     let r = execute(&mut session, "tool.path", &json!({"uvPoints": [[0.2, 0.5], [0.5, 0.4], [0.8, 0.5]], "commit": true})).unwrap();
     let eid = LayerId(r["committed"]["effect"].as_u64().unwrap());
     execute(&mut session, "tool.path", &json!({"uvPoints": [[0.2, 0.8], [0.8, 0.8]], "commit": true})).unwrap();
     let mut h = Harness::builder()
         .with_size(egui::vec2(1600.0, 1400.0))
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     h.run_steps(4);
-    let editing = |h: &Harness<'_, TextureCraftApp>| h.state().session.tool.path.editing;
-    let count = |h: &Harness<'_, TextureCraftApp>| h.state().session.paths(eid).map_or(0, <[_]>::len);
+    let editing = |h: &Harness<'_, TextureWaraqApp>| h.state().session.tool.path.editing;
+    let count = |h: &Harness<'_, TextureWaraqApp>| h.state().session.paths(eid).map_or(0, <[_]>::len);
 
     // Picking a row edits that path; picking it again finishes the edit.
     h.get_by_label("Path 2").click();

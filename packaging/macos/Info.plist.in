@@ -7,11 +7,11 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>TextureCraft</string>
+  <string>TextureWaraq</string>
   <key>CFBundleName</key>
-  <string>TextureCraft</string>
+  <string>TextureWaraq</string>
   <key>CFBundleExecutable</key>
-  <string>TextureCraft</string>
+  <string>TextureWaraq</string>
   <key>CFBundleIdentifier</key>
   <string>com.waraqapps.texturewaraq</string>
   <key>CFBundleInfoDictionaryVersion</key>
@@ -24,12 +24,12 @@
   <string>@SHORT_VERSION@</string>
   <key>CFBundleVersion</key>
   <string>@SHORT_VERSION@</string>
-  <key>TextureCraftVersion</key>
+  <key>TextureWaraqVersion</key>
   <string>@VERSION@</string>
-  <key>TextureCraftBuildCommit</key>
+  <key>TextureWaraqBuildCommit</key>
   <string>@BUILD_SHA@</string>
   <key>CFBundleIconFile</key>
-  <string>TextureCraft</string>
+  <string>TextureWaraq</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.graphics-design</string>
   <!-- Must match MACOSX_DEPLOYMENT_TARGET in package.sh. Big Sur is the first release on
@@ -43,29 +43,29 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the TextureCraft contributors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the TextureWaraq contributors. MIT OR Apache-2.0.</string>
 
-  <!-- TextureCraft's own project format (a zip container). -->
+  <!-- TextureWaraq's own project format (a zip container). -->
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>com.waraqapps.texturewaraq.project</string>
       <key>UTTypeDescription</key>
-      <string>TextureCraft Project</string>
+      <string>TextureWaraq Project</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>
         <string>public.content</string>
       </array>
       <key>UTTypeIconFile</key>
-      <string>TextureCraft</string>
+      <string>TextureWaraq</string>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>tcraft</string></array>
+        <array><string>twaraq</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-texturecraft</string></array>
+        <array><string>application/x-texturewaraq</string></array>
       </dict>
     </dict>
   </array>
@@ -224,13 +224,13 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>TextureCraft Project</string>
+      <string>TextureWaraq Project</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeIconFile</key>
-      <string>TextureCraft</string>
+      <string>TextureWaraq</string>
       <key>LSItemContentTypes</key>
       <array><string>com.waraqapps.texturewaraq.project</string></array>
     </dict>

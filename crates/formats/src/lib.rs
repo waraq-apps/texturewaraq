@@ -1,11 +1,11 @@
-//! # texturecraft-formats
+//! # texturewaraq-formats
 //!
 //! Everything TextureWaraq reads from or writes to disk:
 //!
 //! - [`mesh_import`]: glTF/GLB, FBX (6.x and 7.x, binary and ASCII), COLLADA, USD (usda, usdc,
 //!   usdz), Alembic (Ogawa), OBJ, PLY and STL into a
-//!   [`texturecraft_geom::Mesh`] (world space in meters, Y up, glTF UV convention, one submesh
-//!   per material), with an automatic unwrap ([`texturecraft_geom::unwrap::auto_unwrap`]) when
+//!   [`texturewaraq_geom::Mesh`] (world space in meters, Y up, glTF UV convention, one submesh
+//!   per material), with an automatic unwrap ([`texturewaraq_geom::unwrap::auto_unwrap`]) when
 //!   the file has no UVs and a [`MeshReport`].
 //! - [`mesh_export`]: the working mesh as OBJ, as GLB with its textures embedded, or as USD
 //!   (usda / usdc with textures alongside, usdz with them packaged).
@@ -16,7 +16,7 @@
 //! - [`mcmat`]: MaterialWaraq portable materials (`.mcmat`) and mesh maps as 16-bit PNGs for
 //!   MaterialWaraq graph inputs.
 //! - [`presets`]: the built-in export presets and JSON (de)serialization of user presets.
-//! - [`project_file`]: the `.tcraft` project zip (project JSON, sparse lossless pixel tiles,
+//! - [`project_file`]: the `.twaraq` project zip (project JSON, sparse lossless pixel tiles,
 //!   baked maps, the original mesh and a thumbnail).
 //! - `fonts`: the installed fonts' families and styles (native only), for text alphas.
 //!
@@ -96,9 +96,9 @@ pub enum FormatError {
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
     #[error(transparent)]
-    Geom(#[from] texturecraft_geom::GeomError),
+    Geom(#[from] texturewaraq_geom::GeomError),
     #[error(transparent)]
-    Core(#[from] texturecraft_core::CoreError),
+    Core(#[from] texturewaraq_core::CoreError),
 }
 
 pub type Result<T> = std::result::Result<T, FormatError>;

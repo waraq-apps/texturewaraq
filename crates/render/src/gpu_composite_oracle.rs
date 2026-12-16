@@ -11,21 +11,21 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use texturecraft_compose::eval::{Composite, Inputs, composite_tiles, mask_image_sized};
-use texturecraft_compose::{BakedMaps, DisplayKind, ImageStore, PixelStore, tile_bytes};
-use texturecraft_core::{Channel, ContentsOffset, Effect, EffectKind, Fill, Layer, LayerId, LayerKind, Mask, MaskBackground, Project, Source, TextureSet};
-use texturecraft_geom::{Mesh, UvGBuffer};
-use texturecraft_texel::TILE;
+use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles, mask_image_sized};
+use texturewaraq_compose::{BakedMaps, DisplayKind, ImageStore, PixelStore, tile_bytes};
+use texturewaraq_core::{Channel, ContentsOffset, Effect, EffectKind, Fill, Layer, LayerId, LayerKind, Mask, MaskBackground, Project, Source, TextureSet};
+use texturewaraq_geom::{Mesh, UvGBuffer};
+use texturewaraq_texel::TILE;
 
 use super::{CompositeProgram, CompositeRegion};
 use crate::headless::Headless;
 use crate::readback::Readback;
 
 /// A `kind` generator on the earlier model (no wear, section, light or kind controls), the one
-/// the GPU composes; [`texturecraft_core::Generator::new`] gives the reference app's controls,
+/// the GPU composes; [`texturewaraq_core::Generator::new`] gives the reference app's controls,
 /// which compose on the CPU
-pub(crate) fn earlier_generator(kind: texturecraft_core::GeneratorKind) -> texturecraft_core::Generator {
-    texturecraft_core::Generator { wear: None, section: None, light: None, controls: None, ..texturecraft_core::Generator::new(kind) }
+pub(crate) fn earlier_generator(kind: texturewaraq_core::GeneratorKind) -> texturewaraq_core::Generator {
+    texturewaraq_core::Generator { wear: None, section: None, light: None, controls: None, ..texturewaraq_core::Generator::new(kind) }
 }
 
 /// The GPU for an oracle test, with the same adapter requirement as the viewport tests.
@@ -88,7 +88,7 @@ pub(crate) fn assert_matches_cpu(gpu: &mut Headless, case: &OracleCase, toleranc
         let bytes = kind.bytes_per_texel();
         let mut expected = vec![0; actual.len()];
         for &(tx, ty) in &tiles {
-            let tile = tile_bytes(&oracle, case.baked, texturecraft_core::AoMixing::Multiply, kind, tx, ty);
+            let tile = tile_bytes(&oracle, case.baked, texturewaraq_core::AoMixing::Multiply, kind, tx, ty);
             for (y, row) in tile.chunks_exact(TILE as usize * bytes).enumerate() {
                 let start = ((ty * TILE + y as u32) * width + tx * TILE) as usize * bytes;
                 expected[start..start + row.len()].copy_from_slice(row);

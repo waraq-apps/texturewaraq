@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use texturecraft_compose::eval::Inputs;
-use texturecraft_compose::{BakedMaps, ImageStore, PixelStore};
-use texturecraft_core::Project;
-use texturecraft_geom::{Mesh, SubMesh, UvGBuffer, primitives};
-use texturecraft_texel::TILE;
+use texturewaraq_compose::eval::Inputs;
+use texturewaraq_compose::{BakedMaps, ImageStore, PixelStore};
+use texturewaraq_core::Project;
+use texturewaraq_geom::{Mesh, SubMesh, UvGBuffer, primitives};
+use texturewaraq_texel::TILE;
 
 use super::{FlattenInputs, SIZE};
 

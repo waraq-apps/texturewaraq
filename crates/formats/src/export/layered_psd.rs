@@ -1,8 +1,8 @@
 //! A texture set's PSD: each output map a layer, a `/` in its name a layer group
 
-use craft_psd::{Compression, GroupSpec, LayerSpec, PixelData, PsdBuilder};
-use texturecraft_core::TextureSet;
-use texturecraft_texel::linear_to_srgb;
+use waraq_psd::{Compression, GroupSpec, LayerSpec, PixelData, PsdBuilder};
+use texturewaraq_core::TextureSet;
+use texturewaraq_texel::linear_to_srgb;
 
 use super::encoding::Encoding;
 use super::map_renderer::MapRenderer;
@@ -213,7 +213,7 @@ pub(super) fn write_layers(
     depth: u8,
     layers: Vec<(&str, (u32, u32), PixelData)>,
     composite: PixelData,
-) -> craft_psd::Result<Vec<u8>> {
+) -> waraq_psd::Result<Vec<u8>> {
     let mut builder = PsdBuilder::new(width, height).depth(u16::from(depth)).compression(Compression::Raw);
 
     // The builder stacks bottom up, so the groups open and close in that order too

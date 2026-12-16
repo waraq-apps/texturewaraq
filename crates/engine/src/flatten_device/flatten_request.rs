@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use texturecraft_compose::{BakedMaps, ImageStore, PixelStore};
-use texturecraft_core::Project;
-use texturecraft_geom::{Mesh, UvGBuffer};
+use texturewaraq_compose::{BakedMaps, ImageStore, PixelStore};
+use texturewaraq_core::Project;
+use texturewaraq_geom::{Mesh, UvGBuffer};
 
 /// What a flatten reads: the document, the mesh and texture set `ts`'s UV layout and bakes, and
 /// the set's covered tiles

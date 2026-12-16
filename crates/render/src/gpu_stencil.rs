@@ -4,9 +4,9 @@
 use crate::cached_pipelines::CachedPipelines as _;
 use bytemuck::{Pod, Zeroable};
 #[cfg(not(target_arch = "wasm32"))]
-use texturecraft_compose::{ImageRes, Stencil};
+use texturewaraq_compose::{ImageRes, Stencil};
 #[cfg(not(target_arch = "wasm32"))]
-use texturecraft_geom::glam::{Mat4, Vec3};
+use texturewaraq_geom::glam::{Mat4, Vec3};
 use wgpu::util::DeviceExt;
 
 mod placement;
@@ -54,7 +54,7 @@ impl GpuStencil {
         let [w, h] = stencil.half;
 
         // Fold mesh normalization into the camera once per projection
-        let world = Mat4::from_scale_rotation_translation(Vec3::splat(radius), texturecraft_geom::glam::Quat::IDENTITY, center);
+        let world = Mat4::from_scale_rotation_translation(Vec3::splat(radius), texturewaraq_geom::glam::Quat::IDENTITY, center);
         let placement = Placement {
             view_proj: (stencil.view_proj * world).to_cols_array_2d(),
             center_half: [x, y, w.max(1e-6), h.max(1e-6)],

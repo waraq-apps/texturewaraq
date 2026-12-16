@@ -1,14 +1,14 @@
-//! Where a project's autosave copy goes. Each project has a file of its own, `<stem>-copy-<suffix>.tcraft`,
+//! Where a project's autosave copy goes. Each project has a file of its own, `<stem>-copy-<suffix>.twaraq`,
 //! even if several projects share a name or a project is renamed.
 
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use texturecraft_engine::core::PROJECT_EXT;
-use texturecraft_engine::formats::export::sanitize_library_stem;
+use texturewaraq_engine::core::PROJECT_EXT;
+use texturewaraq_engine::formats::export::sanitize_library_stem;
 
-use crate::{TextureCraftApp, user_dir};
+use crate::{TextureWaraqApp, user_dir};
 
 /// Name of the data subfolder holding autosave copies
 pub(super) const AUTOSAVE_DIR: &str = "autosave";
@@ -22,7 +22,7 @@ const COPY_MARK: &str = "copy";
 /// The longest stem kept, so the suffix and the temporary files of a save still fit a file name
 const MAX_STEM_CHARS: usize = 170;
 
-impl TextureCraftApp {
+impl TextureWaraqApp {
     /// Detach a recovered project because the original can overwrite its autosave copy.
     pub(crate) fn detach_autosave_copy(&mut self) -> bool {
         let Some(path) = self.session.path.as_deref() else {
@@ -171,8 +171,8 @@ fn hash(bytes: &[u8]) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use texturecraft_engine::Session;
-    use texturecraft_engine::geom::primitives;
+    use texturewaraq_engine::Session;
+    use texturewaraq_engine::geom::primitives;
 
     use super::*;
 
@@ -180,8 +180,8 @@ mod tests {
         Session::new_project(name, primitives::cube(1.0), "builtin:cube", None, 128).unwrap()
     }
 
-    fn app(session: Session) -> TextureCraftApp {
-        TextureCraftApp::new(&eframe::CreationContext::_new_kittest(egui::Context::default()), session)
+    fn app(session: Session) -> TextureWaraqApp {
+        TextureWaraqApp::new(&eframe::CreationContext::_new_kittest(egui::Context::default()), session)
     }
 
     fn name_of(path: &Path) -> &str {
@@ -197,7 +197,7 @@ mod tests {
         let (one, other) = (first.autosave_path(folder), second.autosave_path(folder));
 
         assert_ne!(one, other, "another instance never writes the same file");
-        assert!(name_of(&one).starts_with("hero-") && name_of(&one).ends_with(".tcraft"), "{one:?}");
+        assert!(name_of(&one).starts_with("hero-") && name_of(&one).ends_with(".twaraq"), "{one:?}");
         assert_eq!(one.parent(), Some(folder));
         assert_eq!(first.autosave_path(folder), one, "the next autosave replaces this project's copy");
 
@@ -212,7 +212,7 @@ mod tests {
         let copy = app.autosave_path(folder);
 
         for name in ["Knight", "Knight final"] {
-            texturecraft_engine::execute(&mut app.session, "project.rename", &serde_json::json!({"name": name})).unwrap();
+            texturewaraq_engine::execute(&mut app.session, "project.rename", &serde_json::json!({"name": name})).unwrap();
 
             assert_eq!(app.autosave_path(folder), copy);
         }
@@ -231,14 +231,14 @@ mod tests {
             app.autosave_path(folder)
         };
 
-        let first = copy_of("work/Hero_v1.tcraft");
-        let second = copy_of("work/Hero_v2.tcraft");
-        let same_name_elsewhere = copy_of("backup/Hero_v1.tcraft");
+        let first = copy_of("work/Hero_v1.twaraq");
+        let second = copy_of("work/Hero_v2.twaraq");
+        let same_name_elsewhere = copy_of("backup/Hero_v1.twaraq");
 
         assert!(name_of(&first).starts_with("Hero_v1-"), "{first:?}");
         assert_ne!(first, second);
         assert_ne!(first, same_name_elsewhere, "files of one name in two folders keep two copies");
-        assert_eq!(copy_of("work/Hero_v1.tcraft"), first, "a later run finds the same copy");
+        assert_eq!(copy_of("work/Hero_v1.twaraq"), first, "a later run finds the same copy");
     }
 
     #[test]
@@ -249,7 +249,7 @@ mod tests {
 
         // Ordinary files and copies kept elsewhere retain their save paths
         let elsewhere = folder.join("kept").join(name_of(&copy));
-        for project_path in [folder.join("hero.tcraft"), folder.join("hero-20240115.tcraft"), elsewhere] {
+        for project_path in [folder.join("hero.twaraq"), folder.join("hero-20240115.twaraq"), elsewhere] {
             let project_path = project_path.display().to_string();
             app.session.path = Some(project_path.clone());
 
@@ -282,12 +282,12 @@ mod tests {
         }
 
         let invalid = [
-            "hero.tcraft",
-            "hero-0123456789abcdef.tcraft",
-            "-copy-0123456789abcdef.tcraft",
-            "hero-copy-0123456789abcde.tcraft",
-            "hero-copy-0123456789abcdef0.tcraft",
-            "hero-copy-0123456789abcdeg.tcraft",
+            "hero.twaraq",
+            "hero-0123456789abcdef.twaraq",
+            "-copy-0123456789abcdef.twaraq",
+            "hero-copy-0123456789abcde.twaraq",
+            "hero-copy-0123456789abcdef0.twaraq",
+            "hero-copy-0123456789abcdeg.twaraq",
             "hero-copy-0123456789abcdef.zip",
         ];
         for name in invalid {
@@ -329,12 +329,12 @@ mod tests {
         let mut app = app(project("hero"));
 
         let kept = [
-            old_autosave.join("hero.tcraft"),
-            old_autosave.join("hero-20240115.tcraft"),
-            old_autosave.join("hero-copy-0123456789abcde.tcraft"),
-            old_autosave.join("hero-copy-0123456789abcdef0.tcraft"),
-            old_autosave.join("hero-copy-0123456789abcdeg.tcraft"),
-            old_autosave.join("-copy-0123456789abcdef.tcraft"),
+            old_autosave.join("hero.twaraq"),
+            old_autosave.join("hero-20240115.twaraq"),
+            old_autosave.join("hero-copy-0123456789abcde.twaraq"),
+            old_autosave.join("hero-copy-0123456789abcdef0.twaraq"),
+            old_autosave.join("hero-copy-0123456789abcdeg.twaraq"),
+            old_autosave.join("-copy-0123456789abcdef.twaraq"),
             old_root.join("projects").join(&generated),
             old_autosave.join("kept").join(&generated),
         ];

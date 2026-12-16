@@ -1,5 +1,5 @@
-use texturecraft_geom::Mesh;
-use texturecraft_texel::TileImage;
+use texturewaraq_geom::Mesh;
+use texturewaraq_texel::TileImage;
 
 struct Fingerprint(u64);
 

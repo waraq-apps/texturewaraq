@@ -2,9 +2,9 @@
 
 use std::io::Read as _;
 
-use craft_usd::scene::{Budget, Prop, SceneError, UsdAttr, UsdLayer, UsdPrim, UsdValue, Val, read_layer, read_layer_with_budget, write_usda, write_usdc};
-use texturecraft_geom::Mesh;
-use texturecraft_geom::glam::{Vec2, Vec3, Vec4};
+use waraq_usd::scene::{Budget, Prop, SceneError, UsdAttr, UsdLayer, UsdPrim, UsdValue, Val, read_layer, read_layer_with_budget, write_usda, write_usdc};
+use texturewaraq_geom::Mesh;
+use texturewaraq_geom::glam::{Vec2, Vec3, Vec4};
 
 use crate::mesh_import::tests::hammer;
 use crate::{ExportedFile, FormatError, UsdFormat, import_high_poly_bytes, import_mesh_bytes, self_contained_mesh, usd_bytes};
@@ -382,7 +382,7 @@ fn usd_base_colors_reach_high_polys() {
     let hp = import_high_poly_bytes("scene.usda", SCENE.as_bytes()).unwrap();
     assert_eq!(hp.mesh.materials, vec!["Red".to_string(), "Blue".to_string(), "Green".to_string()]);
     assert!(hp.base_color[0].is_none() && hp.base_color[1].is_none());
-    assert_eq!(hp.base_color[2].as_ref().map(|c| (c.factor, c.width)), Some((texturecraft_geom::glam::Vec4::new(0.5, 0.25, 1.0, 1.0), 0)));
+    assert_eq!(hp.base_color[2].as_ref().map(|c| (c.factor, c.width)), Some((texturewaraq_geom::glam::Vec4::new(0.5, 0.25, 1.0, 1.0), 0)));
     let m = import_mesh_bytes("scene.usda", SCENE.as_bytes()).unwrap().mesh;
     let textures = vec![vec![file("BaseColor.png", png([200, 10, 10]))], vec![file("Roughness.png", png([128; 3]))], vec![]];
     for (format, ext, textured) in [(UsdFormat::Usdz, "usdz", true), (UsdFormat::Usdc, "usdc", false)] {
@@ -464,9 +464,9 @@ fn loose_layer_textures_are_packaged() {
 
 /// Keep the final mesh contract of the binary fixture used before the shared USD cutover.
 #[test]
-fn crafted_usdc_references_time_samples_and_inlined_values_reach_mesh() {
-    let bytes = include_bytes!("fixtures/crafted-references.usdc");
-    let m = import_mesh_bytes("crafted.usdc", bytes).unwrap().mesh;
+fn built_usdc_references_time_samples_and_inlined_values_reach_mesh() {
+    let bytes = include_bytes!("fixtures/built-references.usdc");
+    let m = import_mesh_bytes("built.usdc", bytes).unwrap().mesh;
     assert_eq!(m.triangle_count(), 1, "the class prim itself is not drawn");
     let (lo, hi) = m.bounds();
     // Scaled 2× by the inlined matrix, then moved by the first time sample.
@@ -707,7 +707,7 @@ def Xform "Root"
 }
 "#;
     let albedo = png([200, 10, 10]);
-    let mut writer = craft_zip::Writer::new();
+    let mut writer = waraq_zip::Writer::new();
     writer.add_stored_aligned("sub/scene.usda", usda.as_bytes(), 64).unwrap();
     writer.add_stored_aligned("sub/tex/albedo.png", &albedo, 64).unwrap();
     let pkg = writer.finish().unwrap();

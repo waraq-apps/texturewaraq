@@ -37,7 +37,7 @@
 //! mask, chained, and with a partial region (the halo); distance filters also compare the raw
 //! distance field exactly.
 
-use texturecraft_core::{
+use texturewaraq_core::{
     Bevel, BevelBlur, BevelCorner, BevelDirection, BevelSmooth, ChannelKind, DirectionalDistance, Filter, GrayscaleMode, HighpassSpace, MaskOutline,
 };
 
@@ -502,16 +502,16 @@ mod tests {
     use std::collections::BTreeMap;
     use std::sync::Arc;
 
-    use texturecraft_compose::distance_test_hooks;
-    use texturecraft_compose::{BakedMaps, ImageRes, ImageStore, PixelStore};
-    use texturecraft_core::{
+    use texturewaraq_compose::distance_test_hooks;
+    use texturewaraq_compose::{BakedMaps, ImageRes, ImageStore, PixelStore};
+    use texturewaraq_core::{
         BakedMap, Bevel, BevelBlur, BevelCorner, BevelDirection, BevelSmooth, BlendMode, Channel, ChannelKind, ContentsOffset, DirectionalDistance, Effect,
         EffectKind, Fill, Filter, GeneratorKind, GradientInput, GrayscaleMode, HighpassSpace, Layer, LayerId, LayerKind, Mask, MaskBackground, MaskOutline,
         OutlinePosition, Procedural, ProceduralKind, Project, Source, TextureSet,
     };
-    use texturecraft_geom::glam::Vec2;
-    use texturecraft_geom::primitives;
-    use texturecraft_texel::{TileImage, to_u16, to_u16_signed};
+    use texturewaraq_geom::glam::Vec2;
+    use texturewaraq_geom::primitives;
+    use texturewaraq_texel::{TileImage, to_u16, to_u16_signed};
     use wgpu::util::DeviceExt;
 
     use super::super::{FIELD_WORDS, NeighbourhoodFilter, NeighbourhoodGpu, NeighbourhoodRegion, Params, StageInputs};
@@ -639,7 +639,7 @@ mod tests {
     }
 
     /// The plane, or the plane's UVs shrunk so a border of the set lies off the mesh.
-    fn oracle_mesh(uncovered_border: bool) -> Arc<texturecraft_geom::Mesh> {
+    fn oracle_mesh(uncovered_border: bool) -> Arc<texturewaraq_geom::Mesh> {
         let mut mesh = primitives::plane(1.0, 1);
         if uncovered_border {
             for uv in &mut mesh.uvs {
@@ -1244,15 +1244,15 @@ mod tests {
     /// Composite time of Glow, Drop Shadow, Bevel, Bevel Smooth and Directional Distance (the
     /// library's, the last two also with a Distance Map) at 2K and 4K, the GPU's (median of five
     /// after a warm-up) against the CPU's, on the oracle's paint:
-    /// `cargo test -p texturecraft-render --release --lib bench_box_and_distance_filters -- --ignored --nocapture`
+    /// `cargo test -p texturewaraq-render --release --lib bench_box_and_distance_filters -- --ignored --nocapture`
     #[test]
     #[ignore = "benchmark"]
     fn bench_box_and_distance_filters() {
         use std::time::{Duration, Instant};
 
-        use texturecraft_compose::eval::{Composite, Inputs, composite_tiles};
-        use texturecraft_geom::UvGBuffer;
-        use texturecraft_texel::TILE;
+        use texturewaraq_compose::eval::{Composite, Inputs, composite_tiles};
+        use texturewaraq_geom::UvGBuffer;
+        use texturewaraq_texel::TILE;
 
         use crate::gpu_composite::CompositeProgram;
 

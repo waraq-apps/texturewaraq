@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
 use bytemuck::Zeroable;
-use texturecraft_core::LayerId;
+use texturewaraq_core::LayerId;
 use wgpu::util::DeviceExt;
 
 use super::super::CompositeProgram;

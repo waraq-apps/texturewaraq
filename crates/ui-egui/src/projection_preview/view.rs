@@ -1,6 +1,6 @@
 //! The projection preview's fixed camera
 
-use texturecraft_engine::geom::glam::Vec3;
+use texturewaraq_engine::geom::glam::Vec3;
 
 use super::{CAMERA_PITCH, CAMERA_YAW};
 

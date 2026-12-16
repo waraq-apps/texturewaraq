@@ -3,8 +3,8 @@
 
 use std::ops::RangeInclusive;
 
-use craft_behavior::dock::SplitSize;
-use craft_behavior::flow::Axis;
+use waraq_behavior::dock::SplitSize;
+use waraq_behavior::flow::Axis;
 use egui::{Color32, EventFilter, Id, Key, Modifiers, Rect, Response, Sense, Ui, Vec2, accesskit};
 
 /// Contained, non-overlapping rectangles of a single split, including its divider.

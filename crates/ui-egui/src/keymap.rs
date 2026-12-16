@@ -6,11 +6,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 use crate::shortcut_dispatch::Dispatcher;
-use craft_keymap::{Active, Chord, CommandDef, CommandRef, ConflictKind, KeyInput, Layout, Lookup, Mods, Overrides, Platform, Scope, Scopes, Trigger};
+use waraq_keymap::{Active, Chord, CommandDef, CommandRef, ConflictKind, KeyInput, Layout, Lookup, Mods, Overrides, Platform, Scope, Scopes, Trigger};
 use egui::{Event, Id, Key, KeyboardShortcut, Modifiers, RichText, vec2};
 use egui_phosphor::regular as ic;
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::i18n::{tr, trf};
 use crate::menus::CATALOG;
 use crate::theme::{Tokens, caption};
@@ -114,7 +114,7 @@ fn group_of(id: &str) -> &'static str {
 }
 
 /// Every bindable item: the menu catalog, then every command that has a default shortcut or that
-/// a key can run (see [`texturecraft_engine::CommandSpec::bindable`]).
+/// a key can run (see [`texturewaraq_engine::CommandSpec::bindable`]).
 pub fn bindings() -> &'static [Binding] {
     static ALL: std::sync::OnceLock<Vec<Binding>> = std::sync::OnceLock::new();
     ALL.get_or_init(|| {
@@ -122,7 +122,7 @@ pub fn bindings() -> &'static [Binding] {
         for entry in LISTED_SHORTCUTS {
             let group = match CATALOG.iter().find(|i| i.id == entry.id) {
                 Some(item) => item.menu,
-                None => texturecraft_engine::command_specs().iter().find(|c| c.id == entry.id).and_then(|c| c.menu.first().copied()).unwrap_or("Viewport"),
+                None => texturewaraq_engine::command_specs().iter().find(|c| c.id == entry.id).and_then(|c| c.menu.first().copied()).unwrap_or("Viewport"),
             };
             v.push(Binding { id: entry.id, group, label: entry.label, default: entry.default });
         }
@@ -131,7 +131,7 @@ pub fn bindings() -> &'static [Binding] {
                 v.push(Binding { id: i.id, group: i.menu, label: i.label, default: i.shortcut });
             }
         }
-        for c in texturecraft_engine::command_specs().iter().filter(|c| c.shortcut.is_some() || c.bindable()) {
+        for c in texturewaraq_engine::command_specs().iter().filter(|c| c.shortcut.is_some() || c.bindable()) {
             if !v.iter().any(|b| b.id == c.id) {
                 v.push(Binding { id: c.id, group: c.menu.first().copied().unwrap_or_else(|| group_of(c.id)), label: c.label, default: c.shortcut });
             }
@@ -161,7 +161,7 @@ pub fn tip(keymap: &Keymap, label: &str, id: &str) -> String {
     }
 }
 
-/// craft-keymap's text of a shortcut: "Ctrl" here is the command modifier (Cmd on macOS), which the
+/// waraq-keymap's text of a shortcut: "Ctrl" here is the command modifier (Cmd on macOS), which the
 /// crate writes "Cmd".
 fn crate_text(text: &str) -> String {
     text.split('+').map(|part| if part == "Ctrl" { "Cmd" } else { part }).collect::<Vec<_>>().join("+")
@@ -190,7 +190,7 @@ pub fn format_shortcut(sc: &KeyboardShortcut) -> String {
 }
 
 const REDO_COMMAND_ID: &str = "edit.redo";
-const ALTERNATE_REDO_SHORTCUT: Chord = Chord::new(Mods { shift: true, ..Mods::CMD }, craft_keymap::Key::Z);
+const ALTERNATE_REDO_SHORTCUT: Chord = Chord::new(Mods { shift: true, ..Mods::CMD }, waraq_keymap::Key::Z);
 
 /// Keep the alternate in Redo's defaults unless a registered binding claims it.
 fn alternate_redo_shortcut(overrides: &Overrides, platform: Platform) -> Option<Chord> {
@@ -215,7 +215,7 @@ fn alternate_redo_shortcut(overrides: &Overrides, platform: Platform) -> Option<
 
         let claims_alternate = texts
             .iter()
-            .filter_map(|text| craft_keymap::Binding::parse(text).ok())
+            .filter_map(|text| waraq_keymap::Binding::parse(text).ok())
             .any(|binding| binding.scope_or(&app_scope).is_app() && binding.trigger.effective(platform) == alternate);
         if claims_alternate && bindings().iter().any(|binding| binding.id == id) {
             return None;
@@ -225,19 +225,19 @@ fn alternate_redo_shortcut(overrides: &Overrides, platform: Platform) -> Option<
     Some(ALTERNATE_REDO_SHORTCUT)
 }
 
-/// The catalog for craft-keymap in `bindings()` order. The first listed command wins a shared shortcut.
+/// The catalog for waraq-keymap in `bindings()` order. The first listed command wins a shared shortcut.
 fn catalog(alternate_redo: Option<Chord>) -> Vec<CommandDef> {
     bindings()
         .iter()
         .map(|binding| {
             let mut command = CommandDef::new(binding.id, binding.label, Scope::app());
             if let Some(chord) = binding.default.and_then(parse) {
-                command = command.with_default(craft_keymap::Binding::new(chord));
+                command = command.with_default(waraq_keymap::Binding::new(chord));
             }
             if binding.id == REDO_COMMAND_ID
                 && let Some(chord) = alternate_redo
             {
-                command = command.with_default(craft_keymap::Binding::new(chord));
+                command = command.with_default(waraq_keymap::Binding::new(chord));
             }
 
             command
@@ -245,7 +245,7 @@ fn catalog(alternate_redo: Option<Chord>) -> Vec<CommandDef> {
         .collect()
 }
 
-/// craft-keymap's text of a stored shortcut. A symbol that needs Shift is looked up without it, so
+/// waraq-keymap's text of a stored shortcut. A symbol that needs Shift is looked up without it, so
 /// "Shift+Colon" is ":".
 fn override_text(text: &str) -> String {
     match parse(text) {
@@ -254,7 +254,7 @@ fn override_text(text: &str) -> String {
     }
 }
 
-/// The stored shortcuts as craft-keymap overrides ("" = no shortcut).
+/// The stored shortcuts as waraq-keymap overrides ("" = no shortcut).
 fn overrides(keymap: &Keymap) -> Overrides {
     let mut out = Overrides::new();
     for (id, text) in keymap {
@@ -267,17 +267,17 @@ fn overrides(keymap: &Keymap) -> Overrides {
 }
 
 /// The keymap with `keymap`'s shortcuts for `platform`.
-fn resolved(keymap: &Keymap, platform: Platform) -> craft_keymap::Keymap {
+fn resolved(keymap: &Keymap, platform: Platform) -> waraq_keymap::Keymap {
     let overrides = overrides(keymap);
     let commands = catalog(alternate_redo_shortcut(&overrides, platform));
 
-    craft_keymap::Keymap::new(commands, Scopes::new(), platform).with_overrides(overrides).with_delete_keys(craft_keymap::DeleteKeys::Apart)
+    waraq_keymap::Keymap::new(commands, Scopes::new(), platform).with_overrides(overrides).with_delete_keys(waraq_keymap::DeleteKeys::Apart)
 }
 
 /// The resolved keymap and the dispatcher that runs it against each frame's keys.
 pub struct Bindings {
     stored: Keymap,
-    map: craft_keymap::Keymap,
+    map: waraq_keymap::Keymap,
     dispatcher: Dispatcher,
     conflicts: OnceLock<BTreeMap<&'static str, &'static Binding>>,
 }
@@ -318,7 +318,7 @@ impl Bindings {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn command_of(&self, press: &Event) -> Option<String> {
         let input = KeyInput::from_egui(press, self.map.platform())?;
-        craft_keymap::Matcher::single(self.dispatcher.layout(), &self.map, &input, &Active::NONE, &[]).map(|hit| hit.command.id)
+        waraq_keymap::Matcher::single(self.dispatcher.layout(), &self.map, &input, &Active::NONE, &[]).map(|hit| hit.command.id)
     }
 
     /// The shortcut a press records: the chord it runs, keeping the held Ctrl and Cmd as they are.
@@ -333,8 +333,8 @@ impl Bindings {
     /// Whether a Shift-only Cut or Paste, read as Shift+Delete or Shift+Insert, runs nothing.
     pub(crate) fn shift_clipboard_is_free(&self, event: &Event) -> bool {
         let key = match event {
-            Event::Cut => craft_keymap::Key::Delete,
-            Event::Paste(_) => craft_keymap::Key::Insert,
+            Event::Cut => waraq_keymap::Key::Delete,
+            Event::Paste(_) => waraq_keymap::Key::Insert,
             _ => return false,
         };
         matches!(self.map.lookup(&Chord::new(Mods::SHIFT, key), false, &Active::NONE), Lookup::None)
@@ -379,7 +379,7 @@ pub fn sync_captured(keymap: &Keymap) {
     refresh_captured(keymap, platform, || alternate_is_bound(&resolved(keymap, platform)));
 }
 
-fn alternate_is_bound(map: &craft_keymap::Keymap) -> bool {
+fn alternate_is_bound(map: &waraq_keymap::Keymap) -> bool {
     !matches!(map.lookup(&ALTERNATE_REDO_SHORTCUT, false, &Active::NONE), Lookup::None)
 }
 
@@ -481,7 +481,7 @@ pub(crate) fn has_conflict(edited: &Bindings) -> bool {
 
 /// Follow `keymap` with the checker of the Settings window.
 pub(crate) fn follow(edited: &mut Bindings, keymap: &Keymap, ctx: &egui::Context) {
-    edited.sync(keymap, craft_keymap::egui::platform(ctx));
+    edited.sync(keymap, waraq_keymap::egui::platform(ctx));
 }
 
 /// Settings > Shortcuts: the sections "Actions", "Mouse shortcuts" and "Modifiers shortcuts" and
@@ -596,7 +596,7 @@ pub(crate) fn actions_page(ui: &mut egui::Ui, keymap: &mut Keymap, recorder: &Bi
 /// The first key press this frame as a shortcut, including Escape routed to the window's cancel.
 /// Keep the press's modifiers so only plain Escape cancels recording.
 fn pressed(ctx: &egui::Context, bindings: &Bindings) -> Option<KeyboardShortcut> {
-    let platform = craft_keymap::egui::platform(ctx);
+    let platform = waraq_keymap::egui::platform(ctx);
     let press = ctx.input(|i| {
         i.events.iter().find_map(|e| match e {
             Event::Key { key, pressed: true, modifiers, .. } => Some(bindings.recorded(e, *key, *modifiers, platform)),
@@ -606,15 +606,15 @@ fn pressed(ctx: &egui::Context, bindings: &Bindings) -> Option<KeyboardShortcut>
 
     press.or_else(|| {
         crate::framework::take_window_cancel(ctx).then(|| {
-            let modifiers = craft_ui::runtime::keys::escape_mods(ctx).unwrap_or(Mods::NONE);
+            let modifiers = waraq_ui::runtime::keys::escape_mods(ctx).unwrap_or(Mods::NONE);
 
-            Chord::new(modifiers, craft_keymap::Key::Escape).to_egui_shortcut()
+            Chord::new(modifiers, waraq_keymap::Key::Escape).to_egui_shortcut()
         })
     })
 }
 
 /// The shortcut editor window.
-pub fn window(app: &mut TextureCraftApp, ctx: &egui::Context) {
+pub fn window(app: &mut TextureWaraqApp, ctx: &egui::Context) {
     let tk = Tokens::get(ctx);
     if !app.ui.windows.shortcuts {
         ctx.data_mut(|data| data.remove::<usize>(Id::unique(CAPTURE)));
@@ -635,7 +635,7 @@ pub fn window(app: &mut TextureCraftApp, ctx: &egui::Context) {
         capture = None;
     }
 
-    app.bindings.sync(&app.ui.keymap, craft_keymap::egui::platform(ctx));
+    app.bindings.sync(&app.ui.keymap, waraq_keymap::egui::platform(ctx));
     let mut filter: String = ctx.data(|d| d.get_temp(filter_id)).unwrap_or_default();
     let mut open = true;
     crate::windows::window("keyboard_shortcuts", tr("Keyboard Shortcuts"), &mut open).default_width(480.0).show(ctx, |ui| {

@@ -2,8 +2,8 @@
 
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
-use texturecraft_ui_egui::TextureCraftApp;
-use texturecraft_ui_egui::docking::Panel;
+use texturewaraq_ui_egui::TextureWaraqApp;
+use texturewaraq_ui_egui::docking::Panel;
 
 const WINDOW_SIZE: egui::Vec2 = egui::vec2(1600.0, 960.0);
 
@@ -16,11 +16,11 @@ const STARTUP_FRAMES: usize = 4;
 
 #[test]
 fn shader_settings_leave_the_height_strength_to_the_texture_set_settings() {
-    let session = texturecraft_engine::sample_session(TEXTURE_RESOLUTION, BAKE_RESOLUTION).unwrap();
+    let session = texturewaraq_engine::sample_session(TEXTURE_RESOLUTION, BAKE_RESOLUTION).unwrap();
     let mut harness = Harness::builder()
         .with_size(WINDOW_SIZE)
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
 
     // The labels below are English; a first run would speak the system's language
     harness.state_mut().ui.prefs.language = "en".into();

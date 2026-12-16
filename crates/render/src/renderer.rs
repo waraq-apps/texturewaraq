@@ -35,12 +35,12 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use bytemuck::{Pod, Zeroable};
-use texturecraft_compose::{DisplayKind, ImageRes};
-use texturecraft_core::project::LEGACY_DIELECTRIC_F0_SCALE;
-use texturecraft_core::{Channel, DisplaySettings, EnvAlignment, Project, ToneMapping};
-use texturecraft_geom::glam::{Mat4, Vec3};
-use texturecraft_geom::{Mesh, OrbitCamera};
-use texturecraft_texel::TILE;
+use texturewaraq_compose::{DisplayKind, ImageRes};
+use texturewaraq_core::project::LEGACY_DIELECTRIC_F0_SCALE;
+use texturewaraq_core::{Channel, DisplaySettings, EnvAlignment, Project, ToneMapping};
+use texturewaraq_geom::glam::{Mat4, Vec3};
+use texturewaraq_geom::{Mesh, OrbitCamera};
+use texturewaraq_texel::TILE;
 
 use crate::bake_visualization::BakeVisualization;
 use crate::cage_geometry::CageGeometry;
@@ -174,12 +174,12 @@ pub struct Shade {
     pub env_opacity: f32,
     pub ao_intensity: f32,
     pub height_strength: f32,
-    /// How much more the height slope tilts down the texture than across it ([`texturecraft_core::TextureSet::atlas_height_y_factor`])
+    /// How much more the height slope tilts down the texture than across it ([`texturewaraq_core::TextureSet::atlas_height_y_factor`])
     pub height_y_factor: f32,
     /// The height slope joins the shaded normal (normal mixing Combine; Replace leaves it out)
     pub height_in_normal: bool,
     /// How the height becomes normal slopes
-    pub height_to_normal: texturecraft_core::HeightToNormalMethod,
+    pub height_to_normal: texturewaraq_core::HeightToNormalMethod,
     /// -1 for DirectX normal maps in the normal channel, 1 for OpenGL.
     pub normal_y: f32,
     /// 0 material, 1 channel, 2 mesh map (aux texture), 3 UV checker.
@@ -324,7 +324,7 @@ impl Default for Shade {
             height_strength: 1.0,
             height_y_factor: 1.0,
             height_in_normal: true,
-            height_to_normal: texturecraft_core::HeightToNormalMethod::Smooth,
+            height_to_normal: texturewaraq_core::HeightToNormalMethod::Smooth,
             normal_y: 1.0,
             view_mode: 0,
             channel: 0,
@@ -445,7 +445,7 @@ pub fn set_shift(size: (u32, u32), display_shift: u32, max_side: u32) -> u32 {
 /// a set of `size` texels halved `shift` times ([`set_shift`]): the set's display size, so a set
 /// of UV tiles shows each tile as the square its block is. Output texel (x, y) shows the set's
 /// texel (x · width / aux width, y · height / aux height), as
-/// `texturecraft_compose::mask_image_sized` samples it.
+/// `texturewaraq_compose::mask_image_sized` samples it.
 pub fn aux_extent(size: (u32, u32), shift: u32) -> (u32, u32) {
     display_dims(size, shift)
 }
@@ -886,7 +886,7 @@ fn neutral_clear_color(format: wgpu::TextureFormat, texel: &[u8]) -> Option<wgpu
             let bytes: &[u8; 4] = texel.try_into().ok()?;
             std::array::from_fn(|i| {
                 let v = f32::from(bytes[i]) / 255.0;
-                f64::from(if format.is_srgb() && i < 3 { texturecraft_texel::srgb_to_linear(v) } else { v })
+                f64::from(if format.is_srgb() && i < 3 { texturewaraq_texel::srgb_to_linear(v) } else { v })
             })
         }
         _ => return None,
@@ -2915,7 +2915,7 @@ impl Renderer {
     /// Draw the red Quick Mask overlay from the material texture already on the device.
     pub fn draw_quick_mask(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, ts: usize, overlay: &QuickMaskOverlay) -> Result<(), String> {
         let set = self.sets.get(ts).ok_or("texture set does not exist")?;
-        let matches_set = |mask: &texturecraft_texel::TileImage| (mask.width(), mask.height()) == set.size && mask.comps() == 1;
+        let matches_set = |mask: &texturewaraq_texel::TileImage| (mask.width(), mask.height()) == set.size && mask.comps() == 1;
         if !matches_set(&overlay.mask)
             || overlay.stroke.as_ref().is_some_and(|(alpha, ..)| match alpha {
                 QuickMaskAlpha::Gpu(view) => {
@@ -3692,7 +3692,7 @@ impl Renderer {
                 uv_rotation[0],
                 uv_rotation[1],
                 uv_rotation[2],
-                f32::from(u8::from(s.height_to_normal == texturecraft_core::HeightToNormalMethod::Smooth)),
+                f32::from(u8::from(s.height_to_normal == texturewaraq_core::HeightToNormalMethod::Smooth)),
             ],
             light: [light.x, light.y, light.z, lw],
             light_vp: shadow_vp.unwrap_or(Mat4::IDENTITY).to_cols_array_2d(),
@@ -4209,13 +4209,13 @@ mod tests {
     #[test]
     fn a_composite_out_of_gpu_memory_frees_caches_and_retries() {
         let Some(mut h) = Headless::for_required_tests() else { return };
-        let mut project = texturecraft_core::Project::new("Memory retry", "builtin:plane");
-        project.texture_sets.push(texturecraft_core::TextureSet::new("Plane", 0, 64));
+        let mut project = texturewaraq_core::Project::new("Memory retry", "builtin:plane");
+        project.texture_sets.push(texturewaraq_core::TextureSet::new("Plane", 0, 64));
         let id = project.alloc_id();
-        let color = texturecraft_core::Source::Uniform([0.6, 0.3, 0.2]);
-        let fill = texturecraft_core::Fill { sources: [(texturecraft_core::Channel::BaseColor, color)].into(), ..Default::default() };
-        let mut layer = texturecraft_core::Layer::new(id, "Fill", texturecraft_core::LayerKind::Fill(fill), &[texturecraft_core::Channel::BaseColor]);
-        layer.mask = Some(texturecraft_core::Mask::new(texturecraft_core::MaskBackground::White));
+        let color = texturewaraq_core::Source::Uniform([0.6, 0.3, 0.2]);
+        let fill = texturewaraq_core::Fill { sources: [(texturewaraq_core::Channel::BaseColor, color)].into(), ..Default::default() };
+        let mut layer = texturewaraq_core::Layer::new(id, "Fill", texturewaraq_core::LayerKind::Fill(fill), &[texturewaraq_core::Channel::BaseColor]);
+        layer.mask = Some(texturewaraq_core::Mask::new(texturewaraq_core::MaskBackground::White));
         project.insert_layer(0, layer, None, false).unwrap();
         let material = crate::gpu_composite::CompositeProgram::try_compile_region(&project, &Default::default(), 0, None).unwrap();
         let mask = crate::gpu_composite::CompositeProgram::try_compile_mask_preview(&project, &Default::default(), 0, id, None, None).unwrap();
@@ -4238,7 +4238,7 @@ mod tests {
     #[test]
     fn asynchronous_pipeline_oom_releases_inputs_and_retries_both_preview_modes() {
         use std::time::{Duration, Instant};
-        use texturecraft_core::{Channel, Fill, Layer, LayerKind, Mask, MaskBackground, Project, Source, TextureSet};
+        use texturewaraq_core::{Channel, Fill, Layer, LayerKind, Mask, MaskBackground, Project, Source, TextureSet};
 
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         gpu.renderer.shared_test_pipelines = false;
@@ -4283,17 +4283,17 @@ mod tests {
     /// stroke's carried values turn on, is the only feature they change)
     #[test]
     fn a_pickup_prewarm_compiles_the_live_brush_variant_of_the_last_composite() {
-        use texturecraft_core::{Channel, Layer, LayerKind, Project, TextureSet};
+        use texturewaraq_core::{Channel, Layer, LayerKind, Project, TextureSet};
         let Some(mut h) = Headless::for_required_tests() else { return };
         let size = 64;
         let mut project = Project::new("Pickup prewarm", "builtin:plane");
         project.texture_sets.push(TextureSet::new("Plane", 0, size));
         let id = project.alloc_id();
         project.insert_layer(0, Layer::new(id, "Paint", LayerKind::Paint, &[Channel::BaseColor]), None, false).unwrap();
-        let mut pixels = texturecraft_compose::PixelStore::default();
+        let mut pixels = texturewaraq_compose::PixelStore::default();
         pixels.layer_mut(id, Channel::BaseColor, (size, size)).set(3, 4, &[40_000, 20_000, 10_000, 65_535]);
-        let mesh = std::sync::Arc::new(texturecraft_geom::primitives::plane(1.0, 1));
-        let gbuf = std::sync::Arc::new(texturecraft_geom::UvGBuffer::new(&mesh, 0, size, size));
+        let mesh = std::sync::Arc::new(texturewaraq_geom::primitives::plane(1.0, 1));
+        let gbuf = std::sync::Arc::new(texturewaraq_geom::UvGBuffer::new(&mesh, 0, size, size));
         let mut program = crate::gpu_composite::CompositeProgram::try_compile_region(&project, &pixels, 0, None).unwrap();
         program.set_surface_inputs(&mesh, &gbuf, None).unwrap();
 
@@ -4334,21 +4334,21 @@ mod tests {
     /// composites again on the GPU instead of failing
     #[test]
     fn a_composite_out_of_gpu_memory_retries_with_half_the_paint_window() {
-        use texturecraft_core::{Channel, Layer, LayerKind, Project, TextureSet};
+        use texturewaraq_core::{Channel, Layer, LayerKind, Project, TextureSet};
         let Some(mut h) = Headless::for_required_tests() else { return };
         let size = 256;
         let mut project = Project::new("Paint window retry", "builtin:plane");
         project.texture_sets.push(TextureSet::new("Plane", 0, size));
         let id = project.alloc_id();
         project.insert_layer(0, Layer::new(id, "Paint", LayerKind::Paint, &[Channel::BaseColor]), None, false).unwrap();
-        let mut pixels = texturecraft_compose::PixelStore::default();
+        let mut pixels = texturewaraq_compose::PixelStore::default();
         for y in 0..size {
             for x in 0..size {
                 pixels.layer_mut(id, Channel::BaseColor, (size, size)).set(x, y, &[40_000, 20_000, 10_000, 65_535]);
             }
         }
-        let mesh = std::sync::Arc::new(texturecraft_geom::primitives::plane(1.0, 1));
-        let gbuf = std::sync::Arc::new(texturecraft_geom::UvGBuffer::new(&mesh, 0, size, size));
+        let mesh = std::sync::Arc::new(texturewaraq_geom::primitives::plane(1.0, 1));
+        let gbuf = std::sync::Arc::new(texturewaraq_geom::UvGBuffer::new(&mesh, 0, size, size));
         let mut program = crate::gpu_composite::CompositeProgram::try_compile_region(&project, &pixels, 0, None).unwrap();
         program.set_surface_inputs(&mesh, &gbuf, None).unwrap();
         h.renderer.set_texture_sets(&h.device, &h.queue, &[((size, size), 0)], 1);
@@ -4719,7 +4719,7 @@ mod tests {
 
     #[test]
     fn a_staged_redraw_out_of_memory_restarts_in_the_displayed_maps_and_draws_every_row() {
-        use texturecraft_core::{Channel, Layer, LayerKind, Project, TextureSet};
+        use texturewaraq_core::{Channel, Layer, LayerKind, Project, TextureSet};
         let Some(mut gpu) = Headless::for_required_tests() else { return };
 
         // The released UV surface uploads over several viewport frames before the retry can draw
@@ -4728,10 +4728,10 @@ mod tests {
         project.texture_sets.push(TextureSet::new("Plane", 0, size));
         let id = project.alloc_id();
         project.insert_layer(0, Layer::new(id, "Paint", LayerKind::Paint, &[Channel::BaseColor]), None, false).unwrap();
-        let mesh = Arc::new(texturecraft_geom::primitives::plane(1.0, 1));
-        let grid = Arc::new(texturecraft_geom::UvGBuffer::new(&mesh, 0, size, size));
+        let mesh = Arc::new(texturewaraq_geom::primitives::plane(1.0, 1));
+        let grid = Arc::new(texturewaraq_geom::UvGBuffer::new(&mesh, 0, size, size));
         let program = |texel: &[u16; 4]| {
-            let mut pixels = texturecraft_compose::PixelStore::default();
+            let mut pixels = texturewaraq_compose::PixelStore::default();
             for y in 0..size {
                 pixels.layer_mut(id, Channel::BaseColor, (size, size)).set(0, y, texel);
             }
@@ -4799,7 +4799,7 @@ mod tests {
     /// neutral tile still replaces it
     #[test]
     fn a_neutral_tile_replaces_a_retained_one_texel_overview() {
-        use texturecraft_core::{Channel, Fill, Layer, LayerKind, Project, Source, TextureSet};
+        use texturewaraq_core::{Channel, Fill, Layer, LayerKind, Project, Source, TextureSet};
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         let (device, queue) = (&gpu.device, &gpu.queue);
         let mut project = Project::new("Retained overview", "builtin:plane");
@@ -4807,7 +4807,7 @@ mod tests {
         let id = project.alloc_id();
         let fill = Fill { sources: BTreeMap::from([(Channel::BaseColor, Source::Uniform([0.9, 0.1, 0.1]))]), ..Fill::default() };
         project.insert_layer(0, Layer::new(id, "Red", LayerKind::Fill(fill), &[Channel::BaseColor]), None, false).unwrap();
-        let program = CompositeProgram::try_compile_region(&project, &texturecraft_compose::PixelStore::default(), 0, None).unwrap();
+        let program = CompositeProgram::try_compile_region(&project, &texturewaraq_compose::PixelStore::default(), 0, None).unwrap();
 
         // At display shift 6 the 64 x 64 set shows as one texel, which a compatible resize keeps
         gpu.renderer.set_display_shift(6);
@@ -4827,7 +4827,7 @@ mod tests {
 
     #[test]
     fn cancelled_material_strips_leave_the_last_display_intact_and_completed_strips_match_a_full_draw() {
-        use texturecraft_core::{Channel, Effect, EffectKind, Filter, Layer, LayerKind, Project, TextureSet};
+        use texturewaraq_core::{Channel, Effect, EffectKind, Filter, Layer, LayerKind, Project, TextureSet};
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         let size = 256;
         let mut project = Project::new("Strip boundaries", "builtin:plane");
@@ -4836,7 +4836,7 @@ mod tests {
         let mut layer = Layer::new(id, "Paint", LayerKind::Paint, &[Channel::BaseColor]);
         layer.content_effects.push(Effect::new(project.alloc_id(), EffectKind::Filter(Filter::Blur { radius: 32.0, wrap: false })));
         project.insert_layer(0, layer, None, false).unwrap();
-        let mut pixels = texturecraft_compose::PixelStore::default();
+        let mut pixels = texturewaraq_compose::PixelStore::default();
         for y in 27..201 {
             for x in 41..193 {
                 pixels.layer_mut(id, Channel::BaseColor, (size, size)).set(x, y, &[40000, 0, 18000, u16::MAX]);
@@ -4887,8 +4887,8 @@ mod tests {
         use crate::gpu_composite::CompositeRegion;
         use crate::readback::Readback;
         use std::collections::BTreeMap;
-        use texturecraft_compose::PixelStore;
-        use texturecraft_core::{Channel, Fill, Layer, LayerKind, Project, Source, TextureSet};
+        use texturewaraq_compose::PixelStore;
+        use texturewaraq_core::{Channel, Fill, Layer, LayerKind, Project, Source, TextureSet};
 
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         const DETAIL_SIDE: u32 = 2 * TILE;
@@ -4928,8 +4928,8 @@ mod tests {
     #[test]
     fn a_flatten_capture_reuses_one_band_and_preserves_source_rows() {
         use crate::gpu_composite::{FlattenCapture, channel_slot};
-        use texturecraft_compose::PixelStore;
-        use texturecraft_core::{Channel, Layer, LayerKind, Project, TextureSet};
+        use texturewaraq_compose::PixelStore;
+        use texturewaraq_core::{Channel, Layer, LayerKind, Project, TextureSet};
 
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         const BAND_ROWS: u32 = 8 * TILE;

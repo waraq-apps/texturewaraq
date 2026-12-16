@@ -1,6 +1,6 @@
 use super::ANY;
-use texturecraft_geom::glam::Vec3;
-use texturecraft_geom::{Bvh, Mesh};
+use texturewaraq_geom::glam::Vec3;
+use texturewaraq_geom::{Bvh, Mesh};
 
 #[derive(Clone, Copy, Debug)]
 pub struct TraceMesh<'a> {

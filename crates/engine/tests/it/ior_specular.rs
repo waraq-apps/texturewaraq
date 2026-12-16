@@ -1,10 +1,10 @@
 //! The "Use IOR for specular reflection" shader setting persists with projects and templates
-//! and stays off for projects and templates without it (texturecraft #749).
+//! and stays off for projects and templates without it (texturewaraq #749).
 
 use std::io::{Cursor, Write};
 
 use serde_json::json;
-use texturecraft_engine::{Session, execute, geom::primitives};
+use texturewaraq_engine::{Session, execute, geom::primitives};
 use zip::{ZipWriter, write::SimpleFileOptions};
 
 const IOR: f32 = 1.8;
@@ -26,7 +26,7 @@ fn new_project_uses_ior_specular(session: &mut Session, template: &str) -> bool 
 fn the_opt_in_survives_save_and_reopen() {
     let mut session = session();
     let directory = tempfile::tempdir().unwrap();
-    let path = directory.path().join("ior.tcraft");
+    let path = directory.path().join("ior.twaraq");
     opt_in(&mut session);
 
     execute(&mut session, "file.saveAs", &json!({"path": path})).unwrap();
@@ -44,7 +44,7 @@ fn the_opt_in_survives_save_and_reopen() {
 #[test]
 fn an_older_save_cannot_clear_ior_specular_changes() {
     let directory = tempfile::tempdir().unwrap();
-    let path = directory.path().join("ior.tcraft");
+    let path = directory.path().join("ior.twaraq");
 
     for params in [json!({"iorSpecular": false}), json!({"ior": 2.0}), json!({"specGloss": true})] {
         let mut session = session();
@@ -55,7 +55,7 @@ fn an_older_save_cannot_clear_ior_specular_changes() {
         save.run(None).unwrap().apply(&mut session);
 
         assert!(session.modified, "the archive predates the edit {params}");
-        let archived = texturecraft_engine::file_cmds::open_path(path.to_str().unwrap()).unwrap();
+        let archived = texturewaraq_engine::file_cmds::open_path(path.to_str().unwrap()).unwrap();
         assert_ne!(archived.doc.project.display, session.doc.project.display);
     }
 }

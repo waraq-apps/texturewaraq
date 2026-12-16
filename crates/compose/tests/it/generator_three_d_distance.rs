@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use texturecraft_compose::BakedMaps;
-use texturecraft_core::{BakedMap, DistanceParameters, Generator, GeneratorKind, KindControls, LinearGradientParameters};
-use texturecraft_geom::primitives;
+use texturewaraq_compose::BakedMaps;
+use texturewaraq_core::{BakedMap, DistanceParameters, Generator, GeneratorKind, KindControls, LinearGradientParameters};
+use texturewaraq_geom::primitives;
 
 use super::generator_fixture::GeneratorFixture;
 

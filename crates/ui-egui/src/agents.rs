@@ -1,27 +1,27 @@
 //! Agents in the open window. While agents may use TextureWaraq (with the suite's `AI-MCP` flag the
-//! ArtCraft Launcher's switch, Settings › AI agents; without it Edit › Settings › AI Agents › *Let AI
-//! agents use this window*, [`texturecraft_automation::agents::read_connect_agents`]), the window serves its control channel on loopback for them, with a token kept in
+//! Waraq Hub's switch, Settings › AI agents; without it Edit › Settings › AI Agents › *Let AI
+//! agents use this window*, [`texturewaraq_automation::agents::read_connect_agents`]), the window serves its control channel on loopback for them, with a token kept in
 //! its settings folder, and publishes where in `agent-connection.json` beside it; `texturewaraq-cli
 //! mcp` reads that file on every tool call. When the switch turns off, the server stops and the file
 //! goes, without a restart. The link, the switch and the Agents page are the framework's
-//! (`craft_automation::agents`, `craft_automation::ui::agents`); TextureWaraq runs the requests
+//! (`waraq_automation::agents`, `waraq_automation::ui::agents`); TextureWaraq runs the requests
 //! through its own control methods ([`crate::control`]) and holds them to the agent folders: the
 //! folders set in Edit › Settings › AI Agents, or `Documents/Waraq/Agents/TextureWaraq` for an
 //! empty one ([`AgentScope`]).
 //!
-//! `texturecraft --control` manages its own server for the whole run instead; the Agents page then
+//! `texturewaraq --control` manages its own server for the whole run instead; the Agents page then
 //! says the launch options manage the connection.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use craft_automation::ControlChannel;
-use craft_automation::agents::{AgentLink, AgentLinkStatus, AgentSettings, AgentSwitch, LinkProblem};
-use craft_control::agents::AgentFolders;
-use craft_ui::runtime::windows::WindowHost;
+use waraq_automation::ControlChannel;
+use waraq_automation::agents::{AgentLink, AgentLinkStatus, AgentSettings, AgentSwitch, LinkProblem};
+use waraq_control::agents::AgentFolders;
+use waraq_ui::runtime::windows::WindowHost;
 use serde_json::{Value, json};
-use texturecraft_automation::AuthorizedWorkspace;
-use texturecraft_automation::agents::APP_NAME;
+use texturewaraq_automation::AuthorizedWorkspace;
+use texturewaraq_automation::agents::APP_NAME;
 
 use crate::control::ControlRequest;
 
@@ -69,7 +69,7 @@ impl Agents {
             save,
             channel: None,
             scope: None,
-            default_folder: texturecraft_automation::agents::default_agent_folder(),
+            default_folder: texturewaraq_automation::agents::default_agent_folder(),
         }
     }
 
@@ -150,9 +150,9 @@ impl Agents {
             if link.status().port.is_some() {
                 let folders = self.settings.folders_with(self.default_folder.as_deref());
                 let settings_dir = self.dir.as_deref();
-                let workspace = texturecraft_automation::agents::workspace(&folders, settings_dir).or_else(|e| {
+                let workspace = texturewaraq_automation::agents::workspace(&folders, settings_dir).or_else(|e| {
                     link.note(LinkProblem::App(format!("Agents can't open or save files: {e}")));
-                    texturecraft_automation::agents::workspace(&AgentFolders::default(), settings_dir)
+                    texturewaraq_automation::agents::workspace(&AgentFolders::default(), settings_dir)
                 });
                 self.scope = workspace.ok().map(|workspace| Arc::new(AgentScope { workspace }));
             }
@@ -166,7 +166,7 @@ impl Agents {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use craft_control::agents::{CONNECTION_FILE, TOKEN_FILE, read_connection};
+    use waraq_control::agents::{CONNECTION_FILE, TOKEN_FILE, read_connection};
     use std::path::Path;
     use std::time::{Duration, Instant};
 
@@ -196,7 +196,7 @@ mod tests {
     /// A connection to the window's agent server, signed in with `token` through the challenge
     /// handshake; `Err` with the refusal when the window doesn't accept the proof.
     fn signed_in(port: u16, token: &str) -> Result<Conn, Value> {
-        use craft_automation::security::{self, ProofRole};
+        use waraq_automation::security::{self, ProofRole};
         let stream = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
         stream.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
         let mut conn = (std::io::BufReader::new(stream.try_clone().unwrap()), stream);
@@ -223,7 +223,7 @@ mod tests {
 
         let token = std::fs::read_to_string(dir.join(TOKEN_FILE)).unwrap().trim().to_string();
         let client = std::thread::spawn(move || {
-            let stranger = signed_in(port, &craft_automation::security::generate_token().unwrap()).expect_err("a wrong token was accepted");
+            let stranger = signed_in(port, &waraq_automation::security::generate_token().unwrap()).expect_err("a wrong token was accepted");
             let mut conn = signed_in(port, &token).expect("the window's own token was refused");
             (stranger, round_trip(&mut conn, json!({"id": 1, "method": "ping", "params": {}})))
         });
@@ -269,7 +269,7 @@ mod tests {
     }
 
     /// Without the suite's `AI-MCP` flag the app's own consent lets agents into the open window, as
-    /// PhotoCraft's `connectAgents` does: off by default nothing listens; on, the link starts and
+    /// PhotoWaraq's `connectAgents` does: off by default nothing listens; on, the link starts and
     /// publishes the connection `texturewaraq-cli mcp` finds; Allow Agent Control off, or the consent
     /// off again, stops it without a restart. The launcher's list means nothing then.
     #[test]

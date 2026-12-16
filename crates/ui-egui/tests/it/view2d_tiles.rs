@@ -3,20 +3,20 @@
 use egui::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
-use texturecraft_engine::Session;
-use texturecraft_engine::geom::primitives;
-use texturecraft_ui_egui::TextureCraftApp;
-use texturecraft_ui_egui::state::ViewLayout;
+use texturewaraq_engine::Session;
+use texturewaraq_engine::geom::primitives;
+use texturewaraq_ui_egui::TextureWaraqApp;
+use texturewaraq_ui_egui::state::ViewLayout;
 
 const BUTTON: &str = "uvtile_info_menu_button";
 const SETTLE_FRAMES: usize = 3;
 
-fn app_with(session: Session) -> Harness<'static, TextureCraftApp> {
+fn app_with(session: Session) -> Harness<'static, TextureWaraqApp> {
     let mut harness = Harness::builder()
         .with_size(egui::vec2(1600.0, 1000.0))
         .with_pixels_per_point(1.0)
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     harness.state_mut().ui.prefs.language = "en".into();
     harness.state_mut().ui.layout = ViewLayout::Only3D;
     harness.run_steps(4);
@@ -27,13 +27,13 @@ fn app_with(session: Session) -> Harness<'static, TextureCraftApp> {
     harness
 }
 
-fn tiled_app() -> Harness<'static, TextureCraftApp> {
+fn tiled_app() -> Harness<'static, TextureWaraqApp> {
     app_with(Session::new_project("Tiles", primitives::udim_plane(), "builtin:udim_plane", None, 128).unwrap())
 }
 
 #[test]
 fn the_tile_info_button_exists_only_in_uv_tile_projects_and_toggles_the_numbers() {
-    let plain = app_with(texturecraft_engine::sample_session(256, 64).unwrap());
+    let plain = app_with(texturewaraq_engine::sample_session(256, 64).unwrap());
     assert!(plain.query_by_label(BUTTON).is_none(), "no UV tiles, no button");
 
     let mut harness = tiled_app();
@@ -66,7 +66,7 @@ fn the_tile_info_button_sits_left_of_the_view_mode_picker_and_has_no_tooltip() {
     // The same wait over a button that has a tooltip shows one, so the check above can fail
     let view = harness.state().viewport_rect;
     let pan =
-        texturecraft_ui_egui::nav_buttons::button_rect(view, texturecraft_ui_egui::nav_buttons::NavView::Uv, texturecraft_ui_egui::nav_buttons::NavButton::Pan)
+        texturewaraq_ui_egui::nav_buttons::button_rect(view, texturewaraq_ui_egui::nav_buttons::NavView::Uv, texturewaraq_ui_egui::nav_buttons::NavButton::Pan)
             .unwrap();
     harness.hover_at(pan.center());
     harness.run_steps(8);
@@ -74,12 +74,12 @@ fn the_tile_info_button_sits_left_of_the_view_mode_picker_and_has_no_tooltip() {
 }
 
 /// The app with Display Settings open from the rail
-fn display_settings_app() -> Harness<'static, TextureCraftApp> {
-    let session = texturecraft_engine::sample_session(256, 64).unwrap();
+fn display_settings_app() -> Harness<'static, TextureWaraqApp> {
+    let session = texturewaraq_engine::sample_session(256, 64).unwrap();
     let mut harness = Harness::builder()
         .with_size(egui::vec2(1600.0, 1400.0))
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     harness.state_mut().ui.prefs.language = "en".into();
     harness.run_steps(4);
     harness

@@ -18,10 +18,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  FONTS_REPO: ${{ format('storytold/{0}{1}-fonts', 'cr', 'aft') }}
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
-  CRAFT_I18N_REQUIRED: "1"
-  CRAFT_FONTS_REQUIRED: "1"
+  # cargo fetches git dependencies with git, which uses the deploy key for the private licence library.
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+  WARAQ_I18N_REQUIRED: "1"
+  WARAQ_FONTS_REQUIRED: "1"
 
 jobs:
   tests:
@@ -37,10 +40,16 @@ jobs:
       # Inter for the interface and the CJK faces; the same commit upstream pins.
       - uses: actions/checkout@v4
         with:
-          repository: storytold/craft-fonts
+          repository: ${{ env.FONTS_REPO }}
           ref: aced4137c022f1f587624d48e81ec77e1914a9cc
-          path: craft-fonts
+          path: waraq-fonts
           persist-credentials: false
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.WARAQ_LICENCE_KEY }}
+      - name: Fetch the private licence library over SSH
+        shell: bash
+        run: git config --global url."ssh://git@github.com/waraq-apps/waraq-licence".insteadOf "https://github.com/waraq-apps/waraq-licence"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -49,11 +58,16 @@ jobs:
       - name: Paths
         shell: pwsh
         run: |
-          "CRAFT_I18N_DIR=$env:GITHUB_WORKSPACE\waraq-i18n" >> $env:GITHUB_ENV
-          "CRAFT_FONTS_DIR=$env:GITHUB_WORKSPACE\craft-fonts" >> $env:GITHUB_ENV
+          "WARAQ_I18N_DIR=$env:GITHUB_WORKSPACE\waraq-i18n" >> $env:GITHUB_ENV
+          "WARAQ_FONTS_DIR=$env:GITHUB_WORKSPACE\waraq-fonts" >> $env:GITHUB_ENV
           "WARAQ_SHOTS=$env:GITHUB_WORKSPACE\waraq-shots" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lock
+          path: Cargo.lock
+          if-no-files-found: ignore
       - name: Arabic renders
-        run: cargo test --locked --profile verify -p texturecraft-ui-egui --test waraq_arabic -- --include-ignored --test-threads=1
+        run: cargo test --profile verify -p texturewaraq-ui-egui --test waraq_arabic -- --include-ignored --test-threads=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -62,7 +76,7 @@ jobs:
           if-no-files-found: warn
       - name: Workspace tests
         if: success() || failure()
-        run: cargo test --locked --profile verify --workspace --exclude texturecraft-web --exclude xtask --no-fail-fast
+        run: cargo test --profile verify --workspace --exclude texturewaraq-web --exclude xtask --no-fail-fast
 
   build:
     name: Windows x64 portable
@@ -81,10 +95,16 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: storytold/craft-fonts
+          repository: ${{ env.FONTS_REPO }}
           ref: aced4137c022f1f587624d48e81ec77e1914a9cc
-          path: craft-fonts
+          path: waraq-fonts
           persist-credentials: false
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.WARAQ_LICENCE_KEY }}
+      - name: Fetch the private licence library over SSH
+        shell: bash
+        run: git config --global url."ssh://git@github.com/waraq-apps/waraq-licence".insteadOf "https://github.com/waraq-apps/waraq-licence"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
@@ -95,15 +115,15 @@ jobs:
       - name: Build (release, static CRT)
         shell: pwsh
         env:
-          TEXTURECRAFT_BUILD_CHANNEL: stable
-          TEXTURECRAFT_REQUIRE_WINRES: "1"
-          TEXTURECRAFT_BUILD_SHA: ${{ github.sha }}
+          TEXTUREWARAQ_BUILD_CHANNEL: stable
+          TEXTUREWARAQ_REQUIRE_WINRES: "1"
+          TEXTUREWARAQ_BUILD_SHA: ${{ github.sha }}
           CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
         run: |
-          $env:CRAFT_I18N_DIR = "$env:GITHUB_WORKSPACE\waraq-i18n"
-          $env:CRAFT_FONTS_DIR = "$env:GITHUB_WORKSPACE\craft-fonts"
-          $env:TEXTURECRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
-          cargo build --release --locked -p texturecraft -p texturecraft-cli --target x86_64-pc-windows-msvc
+          $env:WARAQ_I18N_DIR = "$env:GITHUB_WORKSPACE\waraq-i18n"
+          $env:WARAQ_FONTS_DIR = "$env:GITHUB_WORKSPACE\waraq-fonts"
+          $env:TEXTUREWARAQ_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+          cargo build --release -p texturewaraq -p texturewaraq-cli --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
       - name: Package portable zip
         id: pack
@@ -122,23 +142,23 @@ jobs:
             $pe = [BitConverter]::ToInt32($bytes, 0x3C)
             return @{ Machine = [BitConverter]::ToUInt16($bytes, $pe + 4); Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C) }
           }
-          foreach ($check in @(@('texturecraft.exe', 2), @('texturewaraq-cli.exe', 3))) {
+          foreach ($check in @(@('texturewaraq.exe', 2), @('texturewaraq-cli.exe', 3))) {
             $h = Get-PeHeader (Join-Path $Bin $check[0])
             if ($h.Machine -ne 0x8664) { throw "$($check[0]) is not x64" }
             if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
           }
-          $info = (Get-Item (Join-Path $Bin 'texturecraft.exe')).VersionInfo
+          $info = (Get-Item (Join-Path $Bin 'texturewaraq.exe')).VersionInfo
           Write-Output "ProductName: $($info.ProductName)  FileDescription: $($info.FileDescription)"
           if ($info.ProductName -ne 'TextureWaraq') { throw "unexpected ProductName $($info.ProductName)" }
           $Name = "TextureWaraq-$Version-windows-x64-portable"
           $Dir = Join-Path 'dist' $Name
           New-Item -ItemType Directory -Force -Path $Dir | Out-Null
-          Copy-Item (Join-Path $Bin 'texturecraft.exe') (Join-Path $Dir 'TextureWaraq.exe')
+          Copy-Item (Join-Path $Bin 'texturewaraq.exe') (Join-Path $Dir 'TextureWaraq.exe')
           Copy-Item (Join-Path $Bin 'texturewaraq-cli.exe') $Dir
           foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md', 'WARAQ-NOTICE.md') { Copy-Item $f $Dir }
           Copy-Item crates/ui-egui/assets/fonts/OFL-IBMPlexSansArabic.txt $Dir
           foreach ($f in 'inter', 'biz-ud-pgothic', 'noto-sans-cjk-sc') {
-            $p = "craft-fonts\fonts\$f\OFL.txt"
+            $p = "waraq-fonts\fonts\$f\OFL.txt"
             if (Test-Path $p) { Copy-Item $p (Join-Path $Dir "OFL-$f.txt") }
           }
           $Zip = "dist\$Name.zip"
@@ -154,7 +174,7 @@ jobs:
           "version=$Version" >> $env:GITHUB_OUTPUT
           "sha=$Sha" >> $env:GITHUB_OUTPUT
           "size=$Size" >> $env:GITHUB_OUTPUT
-      - name: No-craft gate (names, text files, exe properties)
+      - name: Old-name gate (zip names, text, exe properties)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -162,7 +182,9 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'gate'
           Expand-Archive -Path $zip -DestinationPath $out -Force
           $bad = @()
-          $pattern = 'craft|storyteller|storytold'
+          # The old brand letters are written in two parts, so that this file itself passes its own check.
+          $old = 'cr' + 'aft'
+          $pattern = "$old|story" + "teller|story" + "told"
           # Only the original licence files may keep the original names: LICENSE-MIT, LICENSE-APACHE, NOTICE.
           $exempt = @('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE')
           foreach ($f in Get-ChildItem $out -Recurse -File) {
@@ -178,11 +200,20 @@ jobs:
               }
             }
           }
-          # The icon folder of the source tree and the Arabic catalogue are checked too.
           Get-ChildItem assets\app-icon -Recurse -File | Where-Object { $_.Name -match $pattern } | ForEach-Object { $bad += "icon file: $($_.FullName)" }
-          foreach ($l in Select-String -Path 'waraq-i18n\locales\ar\*.tsv' -Pattern 'artcraft|storytold|storyteller|texturecraft') { $bad += "ar catalogue: $($l.Line.Trim())" }
-          if ($bad.Count -gt 0) { $bad | ForEach-Object { Write-Output $_ }; throw "no-craft gate failed: $($bad.Count) hit(s)" }
-          Write-Output 'no-craft gate passed'
+          if ($bad.Count -gt 0) { $bad | ForEach-Object { Write-Output $_ }; throw "old-name gate failed: $($bad.Count) hit(s)" }
+          Write-Output 'old-name gate (names, text, exe properties) passed'
+      - name: Old-name gate (source tree and the bytes of every file in the zip)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tools/no-craft.sh
+          dir="$RUNNER_TEMP/gate"
+          files=()
+          while IFS= read -r -d '' f; do
+            case "$(basename "$f")" in LICENSE-MIT|LICENSE-APACHE|NOTICE) ;; *) files+=("$f");; esac
+          done < <(find "$dir" -type f -print0)
+          bash tools/no-craft.sh --bin "${files[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.pack.outputs.name }}

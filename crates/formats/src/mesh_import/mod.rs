@@ -24,9 +24,9 @@ pub(crate) mod usd;
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 
-use texturecraft_geom::glam::{Mat4, Vec2, Vec3, Vec4};
-use texturecraft_geom::unwrap::{all_triangles_degenerate, auto_unwrap};
-use texturecraft_geom::{BaseColor, Mesh, SubMesh, UvGBuffer};
+use texturewaraq_geom::glam::{Mat4, Vec2, Vec3, Vec4};
+use texturewaraq_geom::unwrap::{all_triangles_degenerate, auto_unwrap};
+use texturewaraq_geom::{BaseColor, Mesh, SubMesh, UvGBuffer};
 
 use crate::{FormatError, Result};
 
@@ -51,7 +51,7 @@ pub struct ImportedMesh {
     pub mesh: Mesh,
     pub report: MeshReport,
     /// Cameras of the file (glTF, FBX, COLLADA, USD), as orbit cameras around the mesh.
-    pub cameras: Vec<texturecraft_core::Camera>,
+    pub cameras: Vec<texturewaraq_core::Camera>,
 }
 
 /// Most entries of a zip package (usdz, an FBX with its textures).
@@ -59,8 +59,8 @@ pub(crate) const MAX_ZIP_ENTRIES: usize = 100_000;
 
 /// Reader limits that leave a mesh's size to memory: only the u32 vertex numbering bounds it.
 /// Each format keeps its own hierarchy depth and visit limits, which stop cyclic node graphs.
-pub(crate) fn mesh_reader_limits() -> craft_mesh::Limits {
-    craft_mesh::Limits {
+pub(crate) fn mesh_reader_limits() -> waraq_mesh::Limits {
+    waraq_mesh::Limits {
         max_vertices: MAX_VERTICES,
         max_triangles: usize::MAX,
         max_face_corners: MAX_VERTICES,
@@ -69,7 +69,7 @@ pub(crate) fn mesh_reader_limits() -> craft_mesh::Limits {
         max_materials: usize::MAX,
         max_data_bytes: usize::MAX,
         max_extras: usize::MAX,
-        ..craft_mesh::Limits::default()
+        ..waraq_mesh::Limits::default()
     }
 }
 
@@ -389,17 +389,17 @@ pub fn import_high_poly_bytes(file_name: &str, bytes: &[u8]) -> Result<HighPolyM
 /// Decode a base color texture to RGBA8, at most [`BASE_COLOR_SIDE`] per side, charging its
 /// texels to `budget`.
 fn decode_base_color(bytes: &[u8], budget: &mut u64) -> Result<(u32, u32, Vec<[u8; 4]>)> {
-    let bad = |e: craft_image_codecs::CodecError| FormatError::Malformed { kind: "image", msg: e.to_string() };
-    let mut opts = craft_image_codecs::DecodeOptions::default();
+    let bad = |e: waraq_image_codecs::CodecError| FormatError::Malformed { kind: "image", msg: e.to_string() };
+    let mut opts = waraq_image_codecs::DecodeOptions::default();
     opts.limits.max_width = crate::MAX_IMAGE_SIZE;
     opts.limits.max_height = crate::MAX_IMAGE_SIZE;
     // Mesh UVs refer to stored pixels, not an EXIF-adjusted photograph.
     opts.keep_orientation = true;
     // Preserve the prior ImageReader allocation limit; this is not a total RSS cap.
     opts.limits.max_alloc = 512 << 20;
-    let img = crate::guard("image", || craft_image_codecs::decode_with(bytes, &opts).map_err(bad))?;
+    let img = crate::guard("image", || waraq_image_codecs::decode_with(bytes, &opts).map_err(bad))?;
     let (w, h, rgba) = if img.width().max(img.height()) > BASE_COLOR_SIDE {
-        use craft_image_codecs::{ChannelLayout, SampleType};
+        use waraq_image_codecs::{ChannelLayout, SampleType};
         let invalid = || FormatError::Malformed { kind: "image", msg: "invalid RGBA buffer".into() };
         // Keep native precision through filtering. Converting HDR to u8 first clips highlights.
         // Bound expanded RGBA storage before conversion as well as the decoder's native output.
@@ -622,7 +622,7 @@ fn apply_corner_uvs(mesh: &mut Mesh, layout: &[Vec2]) -> Result<()> {
 /// File cameras as orbit cameras: the target is where the view axis passes the mesh center
 /// (at least a tenth of the mesh size ahead). shortcut: camera roll is dropped (orbit cameras
 /// keep +Y up); keep a free camera transform if imported rolls matter.
-fn orbit_cameras(raw: &[RawCamera], mesh: &Mesh) -> Vec<texturecraft_core::Camera> {
+fn orbit_cameras(raw: &[RawCamera], mesh: &Mesh) -> Vec<texturewaraq_core::Camera> {
     let (lo, hi) = mesh.bounds();
     let (center, radius) = ((lo + hi) * 0.5, ((hi - lo).length() * 0.5).max(1e-3));
     raw.iter()
@@ -636,7 +636,7 @@ fn orbit_cameras(raw: &[RawCamera], mesh: &Mesh) -> Vec<texturecraft_core::Camer
                 None => c.fov,
             };
             let fov = if fov.is_finite() { fov.clamp(5.0, 150.0) } else { 40.0 };
-            Some(texturecraft_core::Camera {
+            Some(texturewaraq_core::Camera {
                 name: c.name.clone(),
                 target: target.to_array(),
                 yaw: (-f.x).atan2(-f.z),

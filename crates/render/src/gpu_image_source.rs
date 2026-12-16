@@ -2,12 +2,12 @@
 
 use std::sync::Arc;
 
-use texturecraft_compose::{
+use texturewaraq_compose::{
     ImageRes, ImageStore,
     pattern::{decal_axes, mesh_frame},
 };
-use texturecraft_core::{Decal, DecalFlip, FillSymmetry, Projection, Sampling};
-use texturecraft_geom::{Mesh, glam::Vec3};
+use texturewaraq_core::{Decal, DecalFlip, FillSymmetry, Projection, Sampling};
+use texturewaraq_geom::{Mesh, glam::Vec3};
 
 use crate::gpu_tile_pattern::{AtlasMips, RawPlane, TileImageAtlas};
 

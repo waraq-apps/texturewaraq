@@ -16,8 +16,8 @@ mod tests {
 
     use std::sync::Arc;
 
-    use texturecraft_compose::BakedMaps;
-    use texturecraft_core::{BakedMap, TextureSet};
+    use texturewaraq_compose::BakedMaps;
+    use texturewaraq_core::{BakedMap, TextureSet};
 
     use super::AuxSource;
     use crate::headless::Headless;

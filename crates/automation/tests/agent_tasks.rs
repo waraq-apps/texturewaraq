@@ -6,7 +6,7 @@ use rmcp::model::{CallToolRequestParams, CallToolResult, ClientConfig};
 use rmcp::service::RunningService;
 use rmcp::{ClientHandler, RoleClient, ServiceExt};
 use serde_json::{Value, json};
-use texturecraft_automation::{AuthorizedWorkspace, BridgeClient, Filesystem, Headless, TexturecraftMcp, rpc};
+use texturewaraq_automation::{AuthorizedWorkspace, BridgeClient, Filesystem, Headless, TexturewaraqMcp, rpc};
 
 #[derive(Clone, Default)]
 struct Client;
@@ -21,9 +21,9 @@ type Server = tokio::task::JoinHandle<()>;
 
 async fn connect(fs: Filesystem) -> (Conn, Server) {
     let (s, c) = tokio::io::duplex(1 << 22);
-    let session = texturecraft_engine::Session::new_project("t", texturecraft_engine::geom::primitives::cube(2.0), "builtin:cube", None, 128).unwrap();
+    let session = texturewaraq_engine::Session::new_project("t", texturewaraq_engine::geom::primitives::cube(2.0), "builtin:cube", None, 128).unwrap();
     let server = tokio::spawn(async move {
-        if let Ok(running) = TexturecraftMcp::headless(Headless::new(session, fs)).serve(s).await {
+        if let Ok(running) = TexturewaraqMcp::headless(Headless::new(session, fs)).serve(s).await {
             let _ = running.waiting().await;
         }
     });
@@ -283,16 +283,16 @@ async fn agent_completes_texturing_tasks() {
     // 8. Save, reopen and compare.
     let before = inspect(&c).await;
     let saved = tool(&c, "project_save", json!({"path": "agent"})).await;
-    assert_eq!(saved["path"], "agent.tcraft");
+    assert_eq!(saved["path"], "agent.twaraq");
     tool(&c, "project_new", json!({"mesh": "cube", "resolution": 128})).await;
-    let after = tool(&c, "project_open", json!({"path": "agent.tcraft"})).await;
+    let after = tool(&c, "project_open", json!({"path": "agent.twaraq"})).await;
     let (mut before, mut after) = (before, after);
     canon(&mut before);
     canon(&mut after);
     for k in ["project", "mesh", "textureSets", "layers"] {
         assert_eq!(before[k], after[k], "task 8: `{k}` differs after reopening");
     }
-    assert_eq!(after["path"], "agent.tcraft");
+    assert_eq!(after["path"], "agent.twaraq");
     assert_eq!(after["modified"], false);
 
     // 9. Render a PNG (skipped without a GPU adapter).
@@ -354,14 +354,14 @@ async fn paths_outside_the_workspace_are_rejected() {
     std::fs::create_dir_all(&root).unwrap();
     std::fs::create_dir_all(&outside).unwrap();
     let (c, server) = connect(workspace(&root)).await;
-    tool(&c, "project_save", json!({"path": "ok.tcraft"})).await;
+    tool(&c, "project_save", json!({"path": "ok.twaraq"})).await;
     // The session names the roots its file tools use.
     let folders = tool(&c, "agent_folders", json!({})).await;
     assert_eq!(folders["write_folder"], json!(root.to_string_lossy()), "{folders}");
     assert_eq!(folders["read_folder"], json!(root.to_string_lossy()), "{folders}");
-    std::fs::copy(root.join("ok.tcraft"), outside.join("secret.tcraft")).unwrap();
-    let abs = outside.join("secret.tcraft").display().to_string();
-    for path in ["../outside/secret.tcraft", abs.as_str(), "C:/secret.tcraft", "/etc/passwd", "a/../../outside/secret.tcraft", "a\\..\\x.tcraft"] {
+    std::fs::copy(root.join("ok.twaraq"), outside.join("secret.twaraq")).unwrap();
+    let abs = outside.join("secret.twaraq").display().to_string();
+    for path in ["../outside/secret.twaraq", abs.as_str(), "C:/secret.twaraq", "/etc/passwd", "a/../../outside/secret.twaraq", "a\\..\\x.twaraq"] {
         tool_err(&c, "project_open", json!({"path": path})).await;
         tool_err(&c, "mesh_import", json!({"path": path})).await;
         tool_err(&c, "resource_import", json!({"path": path})).await;
@@ -390,8 +390,8 @@ async fn paths_outside_the_workspace_are_rejected() {
 
     // Without roots there is no file access at all.
     let (c, server) = connect(Filesystem::Denied).await;
-    assert!(tool_err(&c, "project_save", json!({"path": "x.tcraft"})).await.contains("not granted"));
-    assert!(tool_err(&c, "project_open", json!({"path": "x.tcraft"})).await.contains("not granted"));
+    assert!(tool_err(&c, "project_save", json!({"path": "x.twaraq"})).await.contains("not granted"));
+    assert!(tool_err(&c, "project_open", json!({"path": "x.twaraq"})).await.contains("not granted"));
     shutdown(c, server).await;
     std::fs::remove_dir_all(&base).unwrap();
 }
@@ -436,7 +436,7 @@ async fn every_tool_rejects_junk_without_panicking() {
 /// Bridge mode against a control-protocol server (the headless one speaks the app's protocol).
 #[tokio::test(flavor = "multi_thread")]
 async fn bridge_mode_forwards_to_a_control_server() {
-    let session = texturecraft_engine::Session::new_project("t", texturecraft_engine::geom::primitives::cube(2.0), "builtin:cube", None, 128).unwrap();
+    let session = texturewaraq_engine::Session::new_project("t", texturewaraq_engine::geom::primitives::cube(2.0), "builtin:cube", None, 128).unwrap();
     let h = std::sync::Arc::new(std::sync::Mutex::new(Headless::new(session, Filesystem::Denied)));
     let token = "bridge-test-token-0123456789".to_string();
     let (tx, rx) = std::sync::mpsc::channel();
@@ -446,7 +446,7 @@ async fn bridge_mode_forwards_to_a_control_server() {
 
     let (s, c) = tokio::io::duplex(1 << 20);
     let server = tokio::spawn(async move {
-        if let Ok(running) = TexturecraftMcp::bridge(BridgeClient::new(port, token)).serve(s).await {
+        if let Ok(running) = TexturewaraqMcp::bridge(BridgeClient::new(port, token)).serve(s).await {
             let _ = running.waiting().await;
         }
     });
@@ -460,13 +460,13 @@ async fn bridge_mode_forwards_to_a_control_server() {
     let b = tool(&c, "command_batch", json!({"steps": [{"id": "layer.add.paint"}, {"id": "edit.undo"}]})).await;
     assert_eq!(b["completed"], 2);
     assert!(tool_err(&c, "command_run", json!({"id": "file.open", "params": {"path": "/etc/passwd"}})).await.contains("disabled"));
-    assert!(tool_err(&c, "project_open", json!({"path": "x.tcraft"})).await.contains("headless mode only"));
+    assert!(tool_err(&c, "project_open", json!({"path": "x.twaraq"})).await.contains("headless mode only"));
     assert!(tool_err(&c, "ui_inspect", json!({})).await.contains("running app"));
     shutdown(c, server).await;
 
     let (s, c) = tokio::io::duplex(1 << 20);
     let server = tokio::spawn(async move {
-        if let Ok(running) = TexturecraftMcp::bridge(BridgeClient::new(port, "wrong-token-0123456789".into())).serve(s).await {
+        if let Ok(running) = TexturewaraqMcp::bridge(BridgeClient::new(port, "wrong-token-0123456789".into())).serve(s).await {
             let _ = running.waiting().await;
         }
     });

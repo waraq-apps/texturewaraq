@@ -3,16 +3,16 @@
 use egui::{Event, Key, Modifiers, OutputCommand};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable as _;
-use texturecraft_ui_egui::TextureCraftApp;
-use texturecraft_ui_egui::docking::Panel;
-use texturecraft_ui_egui::state::ViewLayout;
+use texturewaraq_ui_egui::TextureWaraqApp;
+use texturewaraq_ui_egui::docking::Panel;
+use texturewaraq_ui_egui::state::ViewLayout;
 
-fn harness() -> Harness<'static, TextureCraftApp> {
-    let session = texturecraft_engine::sample_session(256, 64).unwrap();
+fn harness() -> Harness<'static, TextureWaraqApp> {
+    let session = texturewaraq_engine::sample_session(256, 64).unwrap();
     let mut h = Harness::builder()
         .with_size(egui::vec2(1600.0, 960.0))
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     h.run_steps(4);
     h
 }
@@ -21,7 +21,7 @@ fn press(key: Key, modifiers: Modifiers, repeat: bool) -> Event {
     Event::Key { key, physical_key: None, pressed: true, repeat, modifiers }
 }
 
-fn hidden(h: &Harness<'_, TextureCraftApp>) -> bool {
+fn hidden(h: &Harness<'_, TextureWaraqApp>) -> bool {
     h.state().ui.hide_ui
 }
 
@@ -58,7 +58,7 @@ fn a_held_key_runs_its_command_again() {
 
 #[test]
 fn browser_capture_follows_redo_changes_in_the_stored_keymap() {
-    use texturecraft_ui_egui::keymap::{Keymap, captured, sync_captured};
+    use texturewaraq_ui_egui::keymap::{Keymap, captured, sync_captured};
 
     let mut keymap = Keymap::from([("edit.undo".into(), String::new())]);
     let redo_modifiers = Modifiers::COMMAND | Modifiers::SHIFT;
@@ -71,7 +71,7 @@ fn browser_capture_follows_redo_changes_in_the_stored_keymap() {
     assert!(!captured(redo_modifiers, Key::Z));
 
     // Fill the shared resolver before the saved file command is admitted
-    for index in 0..craft_keymap::MAX_COMMANDS {
+    for index in 0..waraq_keymap::MAX_COMMANDS {
         keymap.insert(format!("expired.{index}"), String::new());
     }
     keymap.insert("file.save".into(), "Ctrl+Shift+Z".into());
@@ -86,7 +86,7 @@ fn browser_capture_follows_redo_changes_in_the_stored_keymap() {
 #[test]
 fn ctrl_shift_z_redoes_the_undone_step() {
     let mut harness = harness();
-    texturecraft_engine::execute(&mut harness.state_mut().session, "layer.add.fill", &serde_json::Value::Null).unwrap();
+    texturewaraq_engine::execute(&mut harness.state_mut().session, "layer.add.fill", &serde_json::Value::Null).unwrap();
     let labels_after_add = harness.state().session.history_labels();
 
     harness.state_mut().session.undo().unwrap();
@@ -172,7 +172,7 @@ fn ctrl_shift_v_pastes_the_copied_layer_as_an_instance_only_when_one_is_copied()
 
     assert_eq!(h.state().session.doc.project.layers.len(), layers_before, "nothing is copied, so the key does nothing");
 
-    texturecraft_engine::execute(&mut h.state_mut().session, "layer.copy", &serde_json::Value::Null).unwrap();
+    texturewaraq_engine::execute(&mut h.state_mut().session, "layer.copy", &serde_json::Value::Null).unwrap();
     h.run_steps(2);
     h.event(press(Key::V, paste_instance, false));
     h.run_steps(2);

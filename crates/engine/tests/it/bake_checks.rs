@@ -1,8 +1,8 @@
 //! What bake mode lists before a bake: overlapping UVs and parts "By Mesh Name" leaves unpaired
 
-use texturecraft_engine::Session;
-use texturecraft_engine::bake::NamePair;
-use texturecraft_engine::core::MeshMatchMode;
+use texturewaraq_engine::Session;
+use texturewaraq_engine::bake::NamePair;
+use texturewaraq_engine::core::MeshMatchMode;
 
 /// Two quads side by side; `shared_uvs` lays both on the same UV square instead of side by side in UV space
 fn two_quads(shared_uvs: bool) -> Session {

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use texturecraft_compose::ImageRes;
+use texturewaraq_compose::ImageRes;
 use wgpu::util::DeviceExt;
 
 use super::micro_request::MicroRequest;

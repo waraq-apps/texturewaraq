@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use texturecraft_geom::{Bvh, Mesh};
+use texturewaraq_geom::{Bvh, Mesh};
 
 /// Every high poly appended into one mesh, its BVH and per-material base colors.
 #[derive(Clone, Debug)]

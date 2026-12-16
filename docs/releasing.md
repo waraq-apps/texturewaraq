@@ -1,7 +1,7 @@
-# Releasing TextureCraft
+# Releasing TextureWaraq
 
 The recipe is the [release playbook](release-playbook.md); this page covers what is
-specific to TextureCraft. The pipeline is [`.github/workflows/release.yml`](../.github/workflows/release.yml).
+specific to TextureWaraq. The pipeline is [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 
 ## Release manager checklist
 
@@ -10,7 +10,7 @@ GitHub Releases. Follow the checklist below and the linked release playbook.
 
 ### 1. One-time repository setup (org admin)
 
-Status on 2026-10-23: `storytold/texturecraft` has the `release` environment (deployable from
+Status on 2026-10-23: `storytold/texturewaraq` has the `release` environment (deployable from
 `release` only) and the `release` ruleset (steps 1 and 2 below). Still to do before the first run:
 the secrets (step 3) and the runner group (step 4); the `release` branch is created by the first
 release push. An org admin completes the following setup for this repo:
@@ -19,7 +19,7 @@ release push. An org admin completes the following setup for this repo:
 2. Add the **ruleset on `refs/heads/release`** (restrict creations, updates and deletions, block
    force pushes; bypass: the `release-managers` team and the Organization admin role).
 3. Set these **environment secrets** on `release` (`gh secret set <NAME> --env release -R
-   storytold/texturecraft`). Never as org- or repo-level Actions secrets: only the `release`
+   storytold/texturewaraq`). Never as org- or repo-level Actions secrets: only the `release`
    environment keeps them away from other branches.
 
    | Secret | Read by |
@@ -70,84 +70,84 @@ environment, so no draft is made).
 ### 4. Wait for green and verify
 
 ```sh
-RID=$(gh run list -R storytold/texturecraft -w release.yml -L1 --json databaseId --jq '.[0].databaseId')
-gh run watch $RID -R storytold/texturecraft
-gh run view $RID -R storytold/texturecraft --log | grep -E "status: Accepted|staple and validate action worked|::warning"
+RID=$(gh run list -R storytold/texturewaraq -w release.yml -L1 --json databaseId --jq '.[0].databaseId')
+gh run watch $RID -R storytold/texturewaraq
+gh run view $RID -R storytold/texturewaraq --log | grep -E "status: Accepted|staple and validate action worked|::warning"
 ```
 
 - Every job is green, and no `::warning::` names a missing secret (that platform shipped unsigned:
   fix the secret and re-run, don't publish).
 - macOS: two `The staple and validate action worked!` lines (app and DMG) and `status: Accepted`.
-- The draft `TextureCraft v<version>` exists, targets the commit you pushed, and carries every
+- The draft `TextureWaraq v<version>` exists, targets the commit you pushed, and carries every
   file in the table below plus `SHA256SUMS.txt`.
 - Download, check and launch at least one artifact per platform:
-  - Windows: `signtool verify /pa /v texturecraft-<v>-windows-x64.msi` succeeds and names the
-    org's publisher; install, open a `.tcraft` by double-click, `texturewaraq-cli --version` from the
+  - Windows: `signtool verify /pa /v texturewaraq-<v>-windows-x64.msi` succeeds and names the
+    org's publisher; install, open a `.twaraq` by double-click, `texturewaraq-cli --version` from the
     install dir, uninstall.
-  - macOS: `spctl -a -vvv -t install texturecraft-<v>-macos-universal.dmg` says *Notarized
+  - macOS: `spctl -a -vvv -t install texturewaraq-<v>-macos-universal.dmg` says *Notarized
     Developer ID*; the app opens with no Gatekeeper prompt.
   - Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`, then run the AppImage and install the
-    `.deb` or `.rpm`; `texturecraft --version`, `texturewaraq-cli --version`.
-  - Web: unzip `texturecraft-web-<v>.zip`, serve it (`python3 -m http.server`), open it in a
+    `.deb` or `.rpm`; `texturewaraq --version`, `texturewaraq-cli --version`.
+  - Web: unzip `texturewaraq-web-<v>.zip`, serve it (`python3 -m http.server`), open it in a
     WebGPU browser.
 
 ### 5. Publish
 
 Review the generated notes, then publish the draft (`gh release edit v<version> -R
-storytold/texturecraft --draft=false --latest`, or `--prerelease` for an rc). A draft is updated in
+storytold/texturewaraq --draft=false --latest`, or `--prerelease` for an rc). A draft is updated in
 place by a re-run; a published release is never overwritten, so bump the version before building
 again.
 
 ## What gets built
 
-All file names are `texturecraft-<version>-<platform>-<arch>.<ext>`, written to `dist/release/`.
+All file names are `texturewaraq-<version>-<platform>-<arch>.<ext>`, written to `dist/release/`.
 
 | Platform | Artifacts | Script |
 |---|---|---|
-| macOS universal (`macos-15-xlarge`) | `-macos-universal.dmg` (`TextureCraft.app`), `texturecraft-cli-<version>-macos-universal.zip` | `packaging/macos/package.sh`, `verify.sh` |
+| macOS universal (`macos-15-xlarge`) | `-macos-universal.dmg` (`TextureWaraq.app`), `texturewaraq-cli-<version>-macos-universal.zip` | `packaging/macos/package.sh`, `verify.sh` |
 | Windows x64, x86, arm64 | `-windows-<arch>.msi`, `-windows-<arch>-portable.zip` | `packaging/windows/package.ps1` |
 | Linux x86_64, aarch64 (Ubuntu 22.04, glibc 2.35) | `.AppImage` + `.AppImage.zsync`, `.deb`, `.rpm`, `.tar.gz` | `packaging/linux/package.sh` |
 | Flatpak x86_64, aarch64 | `-linux-<arch>.flatpak`, repackaged from the Linux tarball | `packaging/linux/flatpak-bundle.sh` |
 | FreeBSD 15.1+ x86_64 and aarch64 (aarch64 is cross-compiled in the x86_64 VM) | `-freebsd-<arch>.tar.gz` | `packaging/freebsd/package.sh` |
-| Web | `texturecraft-web-<version>.zip` (trunk, `wasm-release` profile; hosting notes in `packaging/web/README.md`) | `packaging/web/package.sh` |
+| Web | `texturewaraq-web-<version>.zip` (trunk, `wasm-release` profile; hosting notes in `packaging/web/README.md`) | `packaging/web/package.sh` |
 
-Every desktop package ships both binaries, `texturecraft` and `texturewaraq-cli` (on macOS the CLI
-is its own zip next to the DMG). Release builds embed the craft-fonts interface font (Inter) and CJK UI fonts
-(`CRAFT_FONTS_REF` in `release.yml`) and ship their `OFL-<family>.txt` licences with the other
+Every desktop package ships both binaries, `texturewaraq` and `texturewaraq-cli` (on macOS the CLI
+is its own zip next to the DMG). Release builds embed the waraq-fonts interface font (Inter) and CJK UI fonts
+(`WARAQ_FONTS_REF` in `release.yml`) and ship their `OFL-<family>.txt` licences with the other
 notices. The packaging scripts smoke-test `texturewaraq-cli --version` where they can run the
 staged binary. The FreeBSD aarch64 release cross-build skips that check. The Linux job also runs
 the AppImage with `--version` as a non-blocking check. Both binaries must print their version and
 exit without opening a window.
 
-## TextureCraft-specific values
+## TextureWaraq-specific values
 
 | What | Value |
 |---|---|
 | Bundle / app id | `com.waraqapps.texturewaraq` |
-| Project format | `.tcraft`, MIME `application/x-texturecraft`, UTI `com.waraqapps.texturewaraq.project` (owned) |
-| Also opens | `.glb .gltf .fbx .dae .usd .usda .usdc .usdz .abc .obj .ply .stl` (formats `mesh_import::MESH_EXTENSIONS`; "Open with" only, never the default app). Declared in `texturecraft.wxs`, `Info.plist.in`, the `.desktop` file, `mime.xml` and the AppStream metainfo: keep all five in step |
+| Project format | `.twaraq`, MIME `application/x-texturewaraq`, UTI `com.waraqapps.texturewaraq.project` (owned) |
+| Also opens | `.glb .gltf .fbx .dae .usd .usda .usdc .usdz .abc .obj .ply .stl` (formats `mesh_import::MESH_EXTENSIONS`; "Open with" only, never the default app). Declared in `texturewaraq.wxs`, `Info.plist.in`, the `.desktop` file, `mime.xml` and the AppStream metainfo: keep all five in step |
 | WiX UpgradeCode | `7E670E60-BB22-4E6B-8749-DD3FD4CA8979`, never change it |
-| Flathub manifest | `packaging/linux/flatpak/com.waraqapps.TextureWaraq.yml` (release bundle: `…TextureCraft.bundle.yml`) |
+| Flathub manifest | `packaging/linux/flatpak/com.waraqapps.TextureWaraq.yml` (release bundle: `…TextureWaraq.bundle.yml`) |
 | macOS minimum | 11.0 (`LSMinimumSystemVersion`, `MACOSX_DEPLOYMENT_TARGET`) |
 
 ## Version and build info in the binaries
 
-`apps/texturecraft/build.rs` (also `include!`d by `apps/texturecraft-cli/build.rs`) sets, for
+`apps/texturewaraq/build.rs` (also `include!`d by `apps/texturewaraq-cli/build.rs`) sets, for
 `env!`:
 
-- `TEXTURECRAFT_BUILD_SHA`: the full commit. CI sets it to `github.sha`; `packaging/env.sh` sets
+- `TEXTUREWARAQ_BUILD_SHA`: the full commit. CI sets it to `github.sha`; `packaging/env.sh` sets
   it from git; otherwise build.rs asks git itself; empty when unknown.
-- `TEXTURECRAFT_BUILD_DATE`: `YYYY-MM-DD` (UTC). CI sets it once per run; otherwise today's date,
+- `TEXTUREWARAQ_BUILD_DATE`: `YYYY-MM-DD` (UTC). CI sets it once per run; otherwise today's date,
   or `SOURCE_DATE_EPOCH`'s for reproducible builds.
 
 On Windows targets it also embeds `assets/app-icon/texturewaraq.ico` and VERSIONINFO
-(ProductName TextureCraft); `package.ps1` sets `TEXTURECRAFT_REQUIRE_WINRES=1` so a release can't
+(ProductName TextureWaraq); `package.ps1` sets `TEXTUREWARAQ_REQUIRE_WINRES=1` so a release can't
 ship an exe without them. The version itself is `CARGO_PKG_VERSION`.
 
-Other environment variables the scripts read: `TEXTURECRAFT_VERSION` (override the version),
-`DIST`, `CARGO_TARGET_DIR`, `TEXTURECRAFT_MAINTAINER` (deb/rpm maintainer),
-`TEXTURECRAFT_WASM_MAX_BYTES` (web size gate, default 24 MiB), and at run time
-`TEXTURECRAFT_NO_DESKTOP_INTEGRATION=1` (the AppImage's AppRun skips installing its `.desktop`
+Other environment variables the scripts read: `TEXTUREWARAQ_VERSION` (override the version),
+`DIST`, `CARGO_TARGET_DIR`, `TEXTUREWARAQ_MAINTAINER` (deb/rpm maintainer),
+`TEXTUREWARAQ_WASM_MAX_BYTES` (web size gate, default 24 MiB), and at run time
+`TEXTUREWARAQ_NO_DESKTOP_INTEGRATION=1` (the AppImage's AppRun skips installing its `.desktop`
 entry and icons).
 
 ## Signing

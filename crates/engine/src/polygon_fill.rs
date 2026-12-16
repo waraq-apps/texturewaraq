@@ -3,11 +3,11 @@
 use std::borrow::Cow;
 use std::collections::{BTreeSet, HashSet};
 
-use texturecraft_compose::MaskGray;
-use texturecraft_geom::glam::Vec2;
-use texturecraft_geom::triangle_partition::CORNER_GRID_STEPS;
-use texturecraft_geom::{Mesh, NO_TRI, TrianglePartition};
-use texturecraft_paint::{EyeDepth, fill_triangle_surfaces, screen_point};
+use texturewaraq_compose::MaskGray;
+use texturewaraq_geom::glam::Vec2;
+use texturewaraq_geom::triangle_partition::CORNER_GRID_STEPS;
+use texturewaraq_geom::{Mesh, NO_TRI, TrianglePartition};
+use texturewaraq_paint::{EyeDepth, fill_triangle_surfaces, screen_point};
 
 use crate::fill_mode::FillMode;
 use crate::polygon_fill_drag::PolygonFillDrag;
@@ -334,10 +334,10 @@ fn position_edges(mesh: &Mesh, triangle: usize) -> Vec<([i64; 3], [i64; 3])> {
 
 #[cfg(test)]
 mod tests {
-    use texturecraft_core::Channel;
-    use texturecraft_geom::glam::{Vec2, Vec3};
-    use texturecraft_geom::mesh::Mesh;
-    use texturecraft_geom::primitives;
+    use texturewaraq_core::Channel;
+    use texturewaraq_geom::glam::{Vec2, Vec3};
+    use texturewaraq_geom::mesh::Mesh;
+    use texturewaraq_geom::primitives;
 
     use crate::fill_hit_test::FillHitTest;
     use crate::fill_mode::FillMode;

@@ -1,15 +1,15 @@
-//! Native file dialogs that never block the frame (craft-dialogs).
+//! Native file dialogs that never block the frame (waraq-dialogs).
 //!
-//! An action that needs a path calls [`TextureCraftApp::ask_file`] and returns. The dialog shows at
+//! An action that needs a path calls [`TextureWaraqApp::ask_file`] and returns. The dialog shows at
 //! the end of the frame, and the continuation runs with the answer on a later frame. The browser
 //! build has no native dialogs (`web_files.rs`).
 
 use std::panic::Location;
 use std::path::PathBuf;
 
-pub use craft_dialogs::{Answer, FileDialog, Override, Request};
+pub use waraq_dialogs::{Answer, FileDialog, Override, Request};
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::i18n::{tr, trf};
 
 /// The state the answer still needs.
@@ -24,7 +24,7 @@ pub(crate) enum Bound {
 }
 
 /// What runs with the answer. The list is empty when nothing was chosen.
-type Then = Box<dyn FnOnce(&mut TextureCraftApp, Vec<PathBuf>)>;
+type Then = Box<dyn FnOnce(&mut TextureWaraqApp, Vec<PathBuf>)>;
 
 /// Which dialog was asked for, for which project and by which code. Asking again with all three
 /// the same brings the open panel to the front instead of queuing a second one.
@@ -44,7 +44,7 @@ pub struct Asked {
 
 /// The app's dialogs and the requests not yet answered.
 pub struct FileDialogs {
-    dialogs: craft_dialogs::Dialogs<Asked>,
+    dialogs: waraq_dialogs::Dialogs<Asked>,
     asked: Vec<AskKey>,
     /// The app has no native window (the test harness): a native dialog must never open.
     headless: bool,
@@ -56,7 +56,7 @@ impl FileDialogs {
     /// The dialogs of the app whose context is `ctx`: an answer wakes its event loop.
     pub fn new(ctx: egui::Context) -> FileDialogs {
         FileDialogs {
-            dialogs: craft_dialogs::Dialogs::new(craft_dialogs::Wake::new(move || ctx.request_repaint())),
+            dialogs: waraq_dialogs::Dialogs::new(waraq_dialogs::Wake::new(move || ctx.request_repaint())),
             asked: Vec::new(),
             headless: false,
             shown_folders: Vec::new(),
@@ -124,13 +124,13 @@ impl FileDialogs {
     }
 }
 
-impl TextureCraftApp {
+impl TextureWaraqApp {
     /// Queues `dialog`. `then` runs on a later frame with the chosen paths, or with none after
     /// Cancel, after a dialog that could not be shown, and when `bound` is [`Bound::Project`] and
     /// another project has been opened since. Returns false, and drops `then`, when the same dialog
     /// is already showing or waiting.
     #[track_caller]
-    pub(crate) fn ask_file(&mut self, dialog: FileDialog, bound: Bound, then: impl FnOnce(&mut TextureCraftApp, Vec<PathBuf>) + 'static) -> bool {
+    pub(crate) fn ask_file(&mut self, dialog: FileDialog, bound: Bound, then: impl FnOnce(&mut TextureWaraqApp, Vec<PathBuf>) + 'static) -> bool {
         let project = (bound == Bound::Project).then_some(self.session.project_id);
         let settings = match bound {
             Bound::Settings(id) => Some(id),
@@ -177,7 +177,7 @@ impl TextureCraftApp {
     }
 }
 
-fn app_settings_is_current(app: &TextureCraftApp, id: u64) -> bool {
+fn app_settings_is_current(app: &TextureWaraqApp, id: u64) -> bool {
     app.ui.windows.settings && app.ui.windows.settings_draft.as_ref().is_some_and(|draft| draft.id == id)
 }
 
@@ -185,9 +185,9 @@ fn app_settings_is_current(app: &TextureCraftApp, id: u64) -> bool {
 mod tests {
     use super::*;
 
-    fn app() -> TextureCraftApp {
-        let session = texturecraft_engine::Session::closed().unwrap();
-        TextureCraftApp::new(&eframe::CreationContext::_new_kittest(egui::Context::default()), session)
+    fn app() -> TextureWaraqApp {
+        let session = texturewaraq_engine::Session::closed().unwrap();
+        TextureWaraqApp::new(&eframe::CreationContext::_new_kittest(egui::Context::default()), session)
     }
 
     #[test]

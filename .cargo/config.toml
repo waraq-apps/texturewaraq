@@ -6,69 +6,69 @@ xtask = "run -p xtask --"
 [profile.dev.package."*"]
 debug = "line-tables-only"
 
-# Test builds compile the craft UI framework below the workspace's opt-level 2: the Windows test
+# Test builds compile the waraq UI framework below the workspace's opt-level 2: the Windows test
 # build spends most of its time on these crates and the generics they share, and their tests run
 # no heavy pixel code. Crates whose tests run on the 2 MiB Windows test stack stay at 1; the rest
 # and ui-egui use 0. `cargo run` and `cargo build` use the dev profile and are unaffected.
 
-[profile.test.package.craft-ui]
+[profile.test.package.waraq-ui]
 opt-level = 1
 
-[profile.test.package.craft-ui-contract]
+[profile.test.package.waraq-ui-contract]
 opt-level = 1
 
-[profile.test.package.craft-ui-shell]
+[profile.test.package.waraq-ui-shell]
 opt-level = 1
 
-[profile.test.package.craft-ui-canvas]
+[profile.test.package.waraq-ui-canvas]
 opt-level = 1
 
-[profile.test.package.craft-ui-panels]
+[profile.test.package.waraq-ui-panels]
 opt-level = 1
 
-[profile.test.package.craft-ui-widgets]
+[profile.test.package.waraq-ui-widgets]
 opt-level = 1
 
-[profile.test.package.craft-host]
+[profile.test.package.waraq-host]
 opt-level = 1
 
-[profile.test.package.craft-theme]
+[profile.test.package.waraq-theme]
 opt-level = 1
 
-[profile.test.package.craft-behavior]
+[profile.test.package.waraq-behavior]
 opt-level = 1
 
-[profile.test.package.craft-font-catalog]
+[profile.test.package.waraq-font-catalog]
 opt-level = 1
 
-[profile.test.package.craft-ui-patterns]
+[profile.test.package.waraq-ui-patterns]
 opt-level = 0
 
-[profile.test.package.craft-update]
+[profile.test.package.waraq-update]
 opt-level = 0
 
-[profile.test.package.craft-keymap]
+[profile.test.package.waraq-keymap]
 opt-level = 0
 
-[profile.test.package.craft-dialogs]
+[profile.test.package.waraq-dialogs]
 opt-level = 0
 
-[profile.test.package.craft-settings]
+[profile.test.package.waraq-settings]
 opt-level = 0
 
-[profile.test.package.craft-platform]
+[profile.test.package.waraq-platform]
 opt-level = 0
 
-[profile.test.package.craft-window]
+[profile.test.package.waraq-window]
 opt-level = 0
 
-[profile.test.package.craft-cloud-ui]
+[profile.test.package.waraq-cloud-ui]
 opt-level = 0
 
-[profile.test.package.craft-pdf]
+[profile.test.package.waraq-pdf]
 opt-level = 0
 
-[profile.test.package.texturecraft-ui-egui]
+[profile.test.package.texturewaraq-ui-egui]
 opt-level = 0
 
 # The TLS stack and the dialog, browser and screen capture crates: no test makes a TLS connection, opens a file dialog or

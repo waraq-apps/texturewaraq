@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use texturecraft_paint::Stamp;
+use texturewaraq_paint::Stamp;
 
 use crate::stroke_view::StrokeView;
 

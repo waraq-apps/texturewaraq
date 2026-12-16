@@ -1,7 +1,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 use super::{GpuBrushStroke, LiveBrush, LiveBrushTarget, PaintTarget};
 #[cfg(not(target_arch = "wasm32"))]
-use texturecraft_engine::compose::StackKey;
+use texturewaraq_engine::compose::StackKey;
 
 use super::{
     Arc, AtomicBool, CompositeKey, CompositeProgram, CompositeRegion, CompositeSubmission, GPU_COMPOSITE_REFUSED, LayerId, LitEnvironment, NO_COVERED_TEXELS,
@@ -56,8 +56,8 @@ pub(super) struct SetCompositor {
 
 /// A solid top fill replaces every enabled channel. Draw it alone while the original
 /// lower stack warms for the first mask stroke. Partial coverage must keep the stack.
-fn covering_fill(project: &texturecraft_engine::core::Project, ts: usize) -> Option<LayerId> {
-    use texturecraft_engine::core::{ChannelBlend, LayerKind, MaskBackground, Source};
+fn covering_fill(project: &texturewaraq_engine::core::Project, ts: usize) -> Option<LayerId> {
+    use texturewaraq_engine::core::{ChannelBlend, LayerKind, MaskBackground, Source};
     let set = project.texture_sets.get(ts)?;
     let (&id, lower) = set.stack.split_last()?;
     let layer = project.layers.get(&id)?;
@@ -361,7 +361,7 @@ impl SetCompositor {
         };
         let region = changed_tiles
             .and_then(|tiles| CompositeRegion::from_tiles(tiles.iter().copied()))
-            .map(|r| if padding.is_some() { r.expanded(texturecraft_engine::session::DISPLAY_PADDING) } else { r });
+            .map(|r| if padding.is_some() { r.expanded(texturewaraq_engine::session::DISPLAY_PADDING) } else { r });
         if changed_tiles.is_some() && region.is_none() {
             self.current = Some(key);
             self.stroke = stroke_id;
@@ -375,10 +375,10 @@ impl SetCompositor {
                 .texture_sets
                 .get(ts)
                 .is_some_and(|set| project.render_tree(&set.stack).iter().any(|layer| project.layers.get(layer).is_some_and(|layer| layer.reads_anchor())));
-            let bounds = if session.device_stroke().is_none() && (anchors || texturecraft_engine::compose::stack_reads_neighbours(project, ts)) {
+            let bounds = if session.device_stroke().is_none() && (anchors || texturewaraq_engine::compose::stack_reads_neighbours(project, ts)) {
                 None
             } else {
-                region.map(|r| r.expanded(texturecraft_engine::texel::TILE).bounds())
+                region.map(|r| r.expanded(texturewaraq_engine::texel::TILE).bounds())
             };
             session.display_stroke_pixels(ts, bounds)
         });
@@ -391,7 +391,7 @@ impl SetCompositor {
             let target = match brush.target {
                 PaintTarget::Layer(layer) if brush.erase => {
                     // The channels the commit erases; their values are unused
-                    let channels = texturecraft_engine::paint::commit::commit_channels(&session.doc.pixels, layer, brush.values, true);
+                    let channels = texturewaraq_engine::paint::commit::commit_channels(&session.doc.pixels, layer, brush.values, true);
                     LiveBrushTarget::Layer { layer, values: channels.into_iter().map(|channel| (channel, [0.0; 3])).collect() }
                 }
                 PaintTarget::Layer(layer) => LiveBrushTarget::Layer { layer, values: brush.values.clone() },
@@ -475,11 +475,11 @@ impl SetCompositor {
             }
         };
         if let Some(tiles) = changed_tiles {
-            let margin = if padding.is_some() { texturecraft_engine::session::DISPLAY_PADDING } else { 0 };
+            let margin = if padding.is_some() { texturewaraq_engine::session::DISPLAY_PADDING } else { 0 };
             program.separate_dirty_tiles(tiles, key.size, shift, margin);
         }
         if let Some(padding) = &padding {
-            program.set_coverage(padding.clone(), texturecraft_engine::session::DISPLAY_PADDING);
+            program.set_coverage(padding.clone(), texturewaraq_engine::session::DISPLAY_PADDING);
         }
         if let Err(reason) = program.set_surface_inputs(&session.mesh, &cache.gbuf, session.doc.baked.get(&ts)) {
             if stroke_id.is_none() {
@@ -495,7 +495,7 @@ impl SetCompositor {
             && let Ok(mut suffix) = CompositeProgram::try_compile_above(&project, pixels, ts, cache_below.boundary.first, below_dirty, brush)
         {
             if let Some(padding) = padding {
-                suffix.set_coverage(padding, texturecraft_engine::session::DISPLAY_PADDING);
+                suffix.set_coverage(padding, texturewaraq_engine::session::DISPLAY_PADDING);
             }
             if suffix.set_surface_inputs(&session.mesh, &cache.gbuf, session.doc.baked.get(&ts)).is_ok() {
                 suffix.set_tile_images(&session.images);
@@ -536,7 +536,7 @@ impl SetCompositor {
 mod tests {
     use super::*;
     use serde_json::json;
-    use texturecraft_engine::{execute, geom::primitives};
+    use texturewaraq_engine::{execute, geom::primitives};
 
     #[test]
     fn filter_and_generator_edits_keep_the_same_lower_material_inside_a_folder() {
@@ -617,7 +617,7 @@ mod tests {
         let mut out = crate::gpu::SceneSync::default();
         link.plan_gpu_composites(&mut session, 0, false, false, &mut out, 0.0);
         let program = out.composites.remove(0).program;
-        let job = Arc::new(std::sync::Mutex::new(texturecraft_render::renderer::MaterialRedraw::drawn_in_place(64)));
+        let job = Arc::new(std::sync::Mutex::new(texturewaraq_render::renderer::MaterialRedraw::drawn_in_place(64)));
         link.compositors[0].redraw = Some(FullRedraw { selection: session.selected_layer(), program, job });
 
         // The frame that would have resumed it was dropped: the display holds new and older rows
@@ -638,7 +638,7 @@ mod tests {
         let program = out.composites.remove(0).program;
         session.caches[0].dirty.remove(&(0, 0));
         session.caches[0].upload.clear();
-        let job = Arc::new(std::sync::Mutex::new(texturecraft_render::renderer::MaterialRedraw::drawn_in_place(64)));
+        let job = Arc::new(std::sync::Mutex::new(texturewaraq_render::renderer::MaterialRedraw::drawn_in_place(64)));
         link.compositors[0].redraw = Some(FullRedraw { selection: session.selected_layer(), program, job });
 
         link.prefer_gpu_layers = false;

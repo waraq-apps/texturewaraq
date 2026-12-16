@@ -16,8 +16,8 @@ pub use stage::Stage;
 use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
-use texturecraft_compose::BakedMaps;
-use texturecraft_core::BakedMap;
+use texturewaraq_compose::BakedMaps;
+use texturewaraq_core::BakedMap;
 
 use crate::bake::StreamedMap;
 use crate::commands::{CommandSpec, always, bad, strp};

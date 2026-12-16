@@ -1,9 +1,9 @@
 # Localization
 
-TextureCraft's interface text goes through one lookup, `tr("English text")` in
+TextureWaraq's interface text goes through one lookup, `tr("English text")` in
 `crates/ui-egui/src/i18n.rs`: the English string is the key, so English needs no table and a
 missing translation falls back to English. Translations are embedded from the optional shared
-craft-i18n catalogs; see [integration and contribution instructions](internationalization.md).
+waraq-i18n catalogs; see [integration and contribution instructions](internationalization.md).
 Text with values uses `trf("Saved {path}", &[("path", &p)])`; static labels translated where
 they are shown are marked with `n_("…")`.
 
@@ -13,7 +13,7 @@ the operating system's language (the browser's in the web build).
 ## Status
 
 The table records coverage before the initial catalog migration. Actual coverage depends on
-the craft-i18n catalogs embedded in a build. Without catalogs, only English is offered.
+the waraq-i18n catalogs embedded in a build. Without catalogs, only English is offered.
 
 UI strings: every `tr`/`trf`/`n_` literal in `crates/ui-egui/src` plus the menu catalog, panel
 names, shortcut editor rows and the engine's channel, blend mode, mesh map, tool, procedural,
@@ -23,17 +23,17 @@ generator, filter and brush alpha names (**KEYS** strings, counted by the
 | Language | Code | UI strings | Dialogs, tooltips, help | Script support | Native review | Status | To `full` |
 |---|---|---|---|---|---|---|---|
 | English | `en` | KEYS (100%) | yes | Latin | yes | full | 0 h |
-| Simplified Chinese | `zh-Hans` | KEYS (100%) | yes | CJK glyphs: craft-fonts (Noto Sans CJK SC) or system fonts on desktop; see below | no | full | 2 h (review) |
+| Simplified Chinese | `zh-Hans` | KEYS (100%) | yes | CJK glyphs: waraq-fonts (Noto Sans CJK SC) or system fonts on desktop; see below | no | full | 2 h (review) |
 | Spanish | `es` | KEYS (100%) | yes | Latin | no | full | 1 h (review) |
 | Hindi | `hi` | 0 | no | Devanagari shaping: not yet (egui has no complex shaping) | no | none | 12 h |
-| Arabic | `ar` | KEYS (100%) | yes | Arabic glyphs: craft-fonts (Noto Sans Arabic) or system fonts on desktop; egui shapes the text and orders it right to left (panels keep the left-to-right layout) | yes | full | 0 h |
+| Arabic | `ar` | KEYS (100%) | yes | Arabic glyphs: waraq-fonts (Noto Sans Arabic) or system fonts on desktop; egui shapes the text and orders it right to left (panels keep the left-to-right layout) | yes | full | 0 h |
 | French | `fr` | KEYS (100%) | yes | Latin | no | full | 1 h (review) |
 | Portuguese (Brazil) | `pt-BR` | KEYS (100%) | yes | Latin | no | full | 1 h (review) |
-| Russian | `ru` | KEYS (~99%) | yes | Cyrillic: egui's built-in fonts | yes | full with the craft-i18n `ru/texturecraft.tsv` catalog | 0 h |
+| Russian | `ru` | KEYS (~99%) | yes | Cyrillic: egui's built-in fonts | yes | full with the waraq-i18n `ru/texturewaraq.tsv` catalog | 0 h |
 | Indonesian | `id` | 0 | no | Latin | no | none | 3 h |
-| Japanese | `ja` | KEYS (100%) | yes | CJK glyphs: craft-fonts (BIZ UDPGothic) or system fonts on desktop | no | full | 2 h (review) |
+| Japanese | `ja` | KEYS (100%) | yes | CJK glyphs: waraq-fonts (BIZ UDPGothic) or system fonts on desktop | no | full | 2 h (review) |
 | German | `de` | KEYS (100%) | yes | Latin | no | full | 1 h (review) |
-| Korean | `ko` | KEYS (100%) | yes | Hangul glyphs: system fonts on desktop (craft-fonts has no Korean face yet) | no | full | 2 h (review) |
+| Korean | `ko` | KEYS (100%) | yes | Hangul glyphs: system fonts on desktop (waraq-fonts has no Korean face yet) | no | full | 2 h (review) |
 | Vietnamese | `vi` | 0 | no | Latin with diacritics | no | none | 3 h |
 | Italian | `it` | KEYS (100%) | yes | Latin | no | full | 1 h (review) |
 
@@ -48,9 +48,9 @@ egui's built-in fonts have no CJK or Arabic glyphs. `crates/ui-egui/src/fonts.rs
 app's own fonts (Latin text and row heights keep the default font), loading them only when the
 UI language needs them or the language picker shows every language's own name:
 
-1. **craft-fonts** ([storytold/craft-fonts](https://github.com/storytold/craft-fonts)), embedded at
-   build time when `CRAFT_FONTS_DIR` points at a checkout (`crates/ui-egui/build.rs`, the recipe in
-   craft-fonts' `docs/integration.md`; `CRAFT_FONTS_REQUIRED=1` makes it mandatory for releases).
+1. **waraq-fonts** (the font catalogue), embedded at
+   build time when `WARAQ_FONTS_DIR` points at a checkout (`crates/ui-egui/build.rs`, the recipe in
+   waraq-fonts' `docs/integration.md`; `WARAQ_FONTS_REQUIRED=1` makes it mandatory for releases).
    Desktop builds embed BIZ UDPGothic Regular (Japanese), Noto Sans CJK SC Regular (Simplified
    Chinese) and Noto Sans Arabic Regular; the web build embeds BIZ UDPGothic (about 4.5 MB of the
    download) and Noto Sans Arabic (0.8 MB).
@@ -61,5 +61,5 @@ UI language needs them or the language picker shows every language's own name:
 
 **Web limitation:** a browser page can't read system fonts, so the web build shows CJK text only
 with the fonts it embeds: Japanese (and most shared Han characters) and Arabic when built with
-craft-fonts, none without it. A language no available font can draw appears in the picker under its English
+waraq-fonts, none without it. A language no available font can draw appears in the picker under its English
 name and can't be selected.

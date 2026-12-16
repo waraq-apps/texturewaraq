@@ -3,7 +3,7 @@
 //! for a mesh whose triangles cover many cells.
 
 use crate::cached_pipelines::CachedPipelines as _;
-use texturecraft_compose::projector_depth::{EDGE_TOLERANCE, MAX_SLOPE, MIN_SCREEN_AREA};
+use texturewaraq_compose::projector_depth::{EDGE_TOLERANCE, MAX_SLOPE, MIN_SCREEN_AREA};
 use wgpu::util::DeviceExt;
 
 use super::GridJob;
@@ -211,10 +211,10 @@ impl GpuProjectorDepth {
 mod tests {
     use std::sync::Arc;
 
-    use texturecraft_compose::projector_depth::{GRID_SIDE, ProjectorDepth};
-    use texturecraft_compose::projector_view::ProjectorView;
-    use texturecraft_core::{Projection, Projector, UvTransform};
-    use texturecraft_geom::{Mesh, glam::Vec3};
+    use texturewaraq_compose::projector_depth::{GRID_SIDE, ProjectorDepth};
+    use texturewaraq_compose::projector_view::ProjectorView;
+    use texturewaraq_core::{Projection, Projector, UvTransform};
+    use texturewaraq_geom::{Mesh, glam::Vec3};
 
     use super::*;
     use crate::headless::Headless;

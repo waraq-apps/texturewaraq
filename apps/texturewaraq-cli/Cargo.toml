@@ -1,0 +1,38 @@
+[package]
+name = "texturewaraq-cli"
+description = "Headless TextureWaraq: info, run, batch, bake, export, render, MCP server, JSON-lines server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[lib]
+name = "texturewaraq_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "texturewaraq-cli"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+texturewaraq-automation = { workspace = true }
+texturewaraq-engine = { workspace = true }
+texturewaraq-core = { workspace = true }
+waraq-licence = { workspace = true, features = ["net"] }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+thiserror = { workspace = true }
+clap = { workspace = true }
+
+[dev-dependencies]
+image = { workspace = true }
+clap_complete = { workspace = true }
+clap_mangen = { workspace = true }
+# The in-process tests never open the user's GPU pipeline cache
+texturewaraq-render = { workspace = true, features = ["test-support"] }
+
+[build-dependencies]
+winresource = "0.1"

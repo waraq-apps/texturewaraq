@@ -1,7 +1,7 @@
 //! The MCP server (rmcp). Tool names are `snake_case`; each tool maps to one control-channel
 //! method (see [`crate::rpc`]), answered in process (headless), by the open window while the
-//! ArtCraft Launcher's switch lets agents use it ([`crate::live`]), or by an app started with
-//! `texturecraft --control` (bridge, deprecated).
+//! Waraq Hub's switch lets agents use it ([`crate::live`]), or by an app started with
+//! `texturewaraq --control` (bridge, deprecated).
 
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -37,7 +37,7 @@ pub enum Backend {
     Live(Arc<Live>),
 }
 
-/// Where one tool call runs, found once per call ([`TexturecraftMcp::on`]). A call made of several
+/// Where one tool call runs, found once per call ([`TexturewaraqMcp::on`]). A call made of several
 /// requests (a batch, a stroke's tool settings) keeps it, so a live session that finds the app gone
 /// halfway doesn't finish the call in another session.
 #[derive(Clone)]
@@ -51,7 +51,7 @@ enum On {
 }
 
 #[derive(Clone)]
-pub struct TexturecraftMcp {
+pub struct TexturewaraqMcp {
     backend: Arc<Backend>,
     tool_router: ToolRouter<Self>,
 }
@@ -105,7 +105,7 @@ pub struct OpenParams {
 
 #[derive(Debug, Default, Deserialize, Serialize, JsonSchema)]
 pub struct SaveParams {
-    /// Forward-slash path relative to the write root (`.tcraft` is appended if missing). Omit to
+    /// Forward-slash path relative to the write root (`.twaraq` is appended if missing). Omit to
     /// save to the project's own file.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path: Option<String>,
@@ -330,7 +330,7 @@ fn params<T: Serialize>(p: &T) -> Value {
     serde_json::to_value(p).unwrap_or(Value::Null)
 }
 
-impl TexturecraftMcp {
+impl TexturewaraqMcp {
     pub fn headless(h: Headless) -> Self {
         let folders = h.folders_answer();
         Self::with_backend(Backend::Headless(Arc::new(Mutex::new(h)), folders))
@@ -347,7 +347,7 @@ impl TexturecraftMcp {
     }
 
     pub fn with_backend(backend: Backend) -> Self {
-        TexturecraftMcp { backend: Arc::new(backend), tool_router: Self::tool_router() }
+        TexturewaraqMcp { backend: Arc::new(backend), tool_router: Self::tool_router() }
     }
 
     /// Serve MCP on stdin/stdout until the client disconnects.
@@ -478,7 +478,7 @@ impl TexturecraftMcp {
 // Tools
 
 #[tool_router]
-impl TexturecraftMcp {
+impl TexturewaraqMcp {
     #[tool(description = "The whole session as JSON: project, mesh, texture sets (resolution, channels, baked maps), the layer stack \
         top to bottom (fill sources, masks, effects, painted tile counts), tool, camera, display and history.")]
     async fn session_inspect(&self) -> Result<CallToolResult, McpError> {
@@ -537,12 +537,12 @@ impl TexturecraftMcp {
         to_result(self.run("project.new", params(&p)).await)
     }
 
-    #[tool(description = "Open a .tcraft project or a mesh file (path relative to the read root). Returns the session.")]
+    #[tool(description = "Open a .twaraq project or a mesh file (path relative to the read root). Returns the session.")]
     async fn project_open(&self, Parameters(p): Parameters<OpenParams>) -> Result<CallToolResult, McpError> {
         to_result(self.call("project.open", params(&p)).await)
     }
 
-    #[tool(description = "Save the project as .tcraft (path relative to the write root; omit to save to its own file).")]
+    #[tool(description = "Save the project as .twaraq (path relative to the write root; omit to save to its own file).")]
     async fn project_save(&self, Parameters(p): Parameters<SaveParams>) -> Result<CallToolResult, McpError> {
         to_result(self.call("project.save", params(&p)).await)
     }
@@ -651,11 +651,11 @@ impl TexturecraftMcp {
     instructions = "TextureWaraq 3D texture painter. Every edit is an engine command: `command_list` shows ids and params, \
         `command_run`/`command_batch` run them. Start with `project_new` (built-in mesh) or `project_open`/`mesh_import` (files \
         relative to the workspace root), check your work with `session_inspect` and `viewport_render`, paint with `paint_stroke`, \
-        bake with `bake` (high polys and the cage: `bake_mesh_add`), then `project_save` (.tcraft), `textures_export` and \
+        bake with `bake` (high polys and the cage: `bake_mesh_add`), then `project_save` (.twaraq), `textures_export` and \
         `mesh_export`. Undo: command_run edit.undo. `agent_folders` tells where to put files for TextureWaraq and where it saves; \
         with the open app the `ui_*` and `viewport_screenshot` tools show its window."
 )]
-impl ServerHandler for TexturecraftMcp {}
+impl ServerHandler for TexturewaraqMcp {}
 
 #[cfg(test)]
 mod tests {
@@ -664,8 +664,8 @@ mod tests {
 
     #[tokio::test(flavor = "multi_thread")]
     async fn a_panic_does_not_wedge_the_session() {
-        let s = texturecraft_engine::Session::new_project("t", texturecraft_engine::geom::primitives::cube(2.0), "builtin:cube", None, 128).unwrap();
-        let mcp = TexturecraftMcp::headless(Headless::new(s, Filesystem::Denied));
+        let s = texturewaraq_engine::Session::new_project("t", texturewaraq_engine::geom::primitives::cube(2.0), "builtin:cube", None, 128).unwrap();
+        let mcp = TexturewaraqMcp::headless(Headless::new(s, Filesystem::Denied));
         let Backend::Headless(h, _) = &*mcp.backend else { panic!("headless") };
         let h2 = h.clone();
         let _ = tokio::task::spawn_blocking(move || {

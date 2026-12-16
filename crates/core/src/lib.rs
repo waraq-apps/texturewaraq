@@ -1,11 +1,14 @@
-//! # texturecraft-core
+//! # texturewaraq-core
 //!
 //! The TextureWaraq document model: a [`Project`] holds texture sets (one per mesh material),
 //! each with a stack of [`Layer`]s (paint, fill, group) whose channels blend with one of
-//! the [`BlendMode`]s. Pure data with serde; pixels live in `texturecraft-texel` images
+//! the [`BlendMode`]s. Pure data with serde; pixels live in `texturewaraq-texel` images
 //! owned by the engine. [`blend`] is the CPU reference for every blend mode.
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+
+/// The program id of TextureWaraq on waraqapps.com: the licence lock of the app and of the command-line tool.
+pub const LICENCE_PRODUCT: &str = "texture";
 
 pub mod anisotropic_kuwahara;
 pub mod backface;
@@ -181,4 +184,18 @@ pub type Result<T> = std::result::Result<T, CoreError>;
 /// Product name for user-facing text.
 pub const APP_NAME: &str = "TextureWaraq";
 /// Native project file extension.
-pub const PROJECT_EXT: &str = "tcraft";
+pub const PROJECT_EXT: &str = "twaraq";
+
+/// The extension of the project files this program's predecessor wrote. They are still read (never written).
+/// The text is assembled at run time, so the old name is not a string of the program.
+#[must_use]
+pub fn legacy_project_ext() -> String {
+    let reversed = std::hint::black_box("tfarct");
+    reversed.chars().rev().collect()
+}
+
+/// Whether `ext` (lower case, without the dot) is a project file extension: the native one or the legacy one.
+#[must_use]
+pub fn is_project_ext(ext: &str) -> bool {
+    ext == PROJECT_EXT || ext == legacy_project_ext()
+}

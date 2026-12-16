@@ -258,7 +258,7 @@ impl GpuCompositor {
             bind_group_layouts: &[Some(&bindings)],
             immediate_size: 0,
         });
-        let values = texturecraft_texel::srgb_lut().map(u32::from);
+        let values = texturewaraq_texel::srgb_lut().map(u32::from);
         let lookup = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("tc_composite_srgb"),
             contents: bytemuck::cast_slice(&values),
@@ -1754,7 +1754,7 @@ impl GpuCompositor {
             if program.tile_patterns.is_empty() && program.ramp_words.is_empty() && program.geometry.words.is_empty() && program.material_images.is_empty() {
                 (Cow::Borrowed(program.operations.as_slice()), self.lookup.clone())
             } else {
-                let mut words = texturecraft_texel::srgb_lut().map(u32::from).to_vec();
+                let mut words = texturewaraq_texel::srgb_lut().map(u32::from).to_vec();
                 words.extend(&program.ramp_words);
                 let geometry_start = words.len();
                 words.extend(&program.geometry.words);
@@ -2651,8 +2651,8 @@ mod tests {
     use crate::gpu_composite::*;
     use crate::headless::Headless;
     use crate::mips_dirty::MipsDirty;
-    use texturecraft_core::TextureSet;
-    use texturecraft_geom::primitives;
+    use texturewaraq_core::TextureSet;
+    use texturewaraq_geom::primitives;
 
     #[test]
     fn compacted_batches_keep_their_budget_until_the_copy_retires() {
@@ -2718,7 +2718,7 @@ mod tests {
     #[test]
     fn paint_reuses_material_prepared_on_multiple_pages_before_the_first_stroke() {
         use crate::readback::Readback;
-        use texturecraft_core::Layer;
+        use texturewaraq_core::Layer;
 
         let Some(gpu) = Headless::for_required_tests() else { return };
         let size = (256, 128);
@@ -2876,7 +2876,7 @@ mod tests {
     /// budget and a whole-set draw afterwards free them
     #[test]
     fn a_whole_set_draw_or_a_lower_budget_frees_the_counted_paint_tiles() {
-        use texturecraft_core::Layer;
+        use texturewaraq_core::Layer;
 
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         let (device, queue) = (&gpu.device, &gpu.queue);
@@ -3010,7 +3010,7 @@ mod tests {
     fn warm_paint_windows_resume_without_waiting_or_repeating_the_whole_set_filter() {
         use crate::gpu_neighbourhood::WHOLE_SET_TEST_REACH;
         use crate::readback::Readback;
-        use texturecraft_core::Layer;
+        use texturewaraq_core::Layer;
 
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         let (device, queue) = (&gpu.device, &gpu.queue);
@@ -3116,7 +3116,7 @@ mod tests {
     fn warm_whole_set_stripes_yield_at_the_upload_limit_and_resume_where_they_stopped() {
         use crate::gpu_neighbourhood::WHOLE_SET_TEST_REACH;
         use crate::readback::Readback;
-        use texturecraft_core::Layer;
+        use texturewaraq_core::Layer;
 
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         let (device, queue) = (&gpu.device, &gpu.queue);
@@ -3186,7 +3186,7 @@ mod tests {
     #[test]
     fn inverse_divide_roughness_matches_the_uncached_draw_on_a_warm_page() {
         use crate::readback::Readback;
-        use texturecraft_core::Layer;
+        use texturewaraq_core::Layer;
 
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         let channel = Channel::Roughness;
@@ -3291,7 +3291,7 @@ mod tests {
             let (_, _, bytes) = crate::readback::Readback::blocking_rows(&gpu.device, &gpu.queue, ready.texture(), y..y + 1).unwrap();
             for (x, texel) in bytes.as_chunks::<8>().0.iter().enumerate() {
                 let i = y as usize * grid.width as usize + x;
-                let [u, v] = grid.bary[i].map(texturecraft_texel::to_u16);
+                let [u, v] = grid.bary[i].map(texturewaraq_texel::to_u16);
                 let (tri, bary) = texel.split_at(4);
                 assert_eq!(tri, grid.tri[i].to_le_bytes());
                 assert_eq!(bary, (u32::from(u) | (u32::from(v) << 16)).to_le_bytes());
@@ -3386,7 +3386,7 @@ mod tests {
         program
             .p3b_fields
             .requests
-            .push(p3b::field_request::FieldRequest { controls: texturecraft_core::KindControls::UvChecker(Default::default()), seed: 0 });
+            .push(p3b::field_request::FieldRequest { controls: texturewaraq_core::KindControls::UvChecker(Default::default()), seed: 0 });
         program.set_surface_inputs(&mesh, &grid, Some(&baked)).unwrap();
         let (surface, _) = compositor.uv_surface(device, queue, &mesh, &grid).unwrap();
         let identity = Arc::new(());

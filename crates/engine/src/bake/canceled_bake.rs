@@ -2,8 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use texturecraft_compose::BakedMaps;
-use texturecraft_core::{BakeSource, BakedMap};
+use texturewaraq_compose::BakedMaps;
+use texturewaraq_core::{BakeSource, BakedMap};
 
 use crate::{Result, Session};
 

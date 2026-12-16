@@ -1,4 +1,4 @@
-use texturecraft_core::BakedMap;
+use texturewaraq_core::BakedMap;
 
 use super::BakeMapState;
 

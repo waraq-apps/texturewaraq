@@ -3,8 +3,8 @@
 //! when there is no adapter), and every stage the app runs is timed separately.
 //!
 //! ```sh
-//! cargo test -p texturecraft-automation --release --test perf -- --ignored --nocapture --test-threads=1
-//! cargo test -p texturecraft-automation --release --test perf -- --ignored --nocapture bake_   # bakes only
+//! cargo test -p texturewaraq-automation --release --test perf -- --ignored --nocapture --test-threads=1
+//! cargo test -p texturewaraq-automation --release --test perf -- --ignored --nocapture bake_   # bakes only
 //! ```
 //!
 //! Each stage has a budget; a release run fails when a stage blows its budget. The budgets are
@@ -21,13 +21,13 @@ use std::time::{Duration, Instant};
 
 use rayon::prelude::*;
 use serde_json::{Value, json};
-use texturecraft_automation::headless::{Filesystem, Headless};
-use texturecraft_engine::Session;
-use texturecraft_engine::bake::Progress;
-use texturecraft_engine::compose::{DisplayKind, tile_bytes};
-use texturecraft_engine::core::{BakeResolution, BakedMap};
-use texturecraft_engine::geom::glam::Vec2;
-use texturecraft_engine::project_cmds::sample_session;
+use texturewaraq_automation::headless::{Filesystem, Headless};
+use texturewaraq_engine::Session;
+use texturewaraq_engine::bake::Progress;
+use texturewaraq_engine::compose::{DisplayKind, tile_bytes};
+use texturewaraq_engine::core::{BakeResolution, BakedMap};
+use texturewaraq_engine::geom::glam::Vec2;
+use texturewaraq_engine::project_cmds::sample_session;
 
 #[path = "perf/report.rs"]
 mod report;
@@ -309,7 +309,7 @@ fn composite_after_edits() {
 fn composite_per_layer() {
     let mut report = Report::new("composite_per_layer");
     let mut backend = sample(1024);
-    let set_visibility = |backend: &mut Headless, ids: &[texturecraft_engine::core::LayerId], visible: bool| {
+    let set_visibility = |backend: &mut Headless, ids: &[texturewaraq_engine::core::LayerId], visible: bool| {
         for id in ids {
             backend.command_run("layer.visible", json!({"layer": id.0, "visible": visible})).unwrap();
         }
@@ -385,7 +385,7 @@ fn cold_median(backend: &mut Headless, texture_set: usize) -> Duration {
 #[test]
 #[ignore]
 fn composite_per_effect() {
-    use texturecraft_engine::core::{LayerKind, Source};
+    use texturewaraq_engine::core::{LayerKind, Source};
 
     let mut report = Report::new("composite_per_effect");
     let mut backend = sample(1024);
@@ -413,8 +413,8 @@ fn composite_per_effect() {
                 edits.push(("mask off".into(), "mask.toggle", json!({"layer": id.0, "enabled": false})));
                 for (index, effect) in mask.effects.iter().enumerate() {
                     let description = match &effect.kind {
-                        texturecraft_engine::core::EffectKind::Generator(generator) => format!("{:?} generator", generator.kind),
-                        texturecraft_engine::core::EffectKind::Fill { source: Source::Procedural { pattern, .. }, .. } => {
+                        texturewaraq_engine::core::EffectKind::Generator(generator) => format!("{:?} generator", generator.kind),
+                        texturewaraq_engine::core::EffectKind::Fill { source: Source::Procedural { pattern, .. }, .. } => {
                             format!("{:?} pattern (scale {})", pattern.kind, pattern.scale)
                         }
                         kind => format!("{kind:?}").chars().take(40).collect(),

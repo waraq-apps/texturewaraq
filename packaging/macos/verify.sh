@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Check the macOS release artifacts exactly as users download them:
 #
-#   $DIST/texturecraft-<version>-macos-<arch>.dmg       signed, notarized, ticket stapled
-#   $DIST/texturecraft-cli-<version>-macos-<arch>.zip   unpacked here; the binary inside must be
+#   $DIST/texturewaraq-<version>-macos-<arch>.dmg       signed, notarized, ticket stapled
+#   $DIST/texturewaraq-cli-<version>-macos-<arch>.zip   unpacked here; the binary inside must be
 #                                                    Developer ID signed with the hardened runtime,
 #                                                    timestamped and notarized
 #
@@ -37,8 +37,8 @@ case "$ARCH" in
   *) echo "unknown --arch $ARCH" >&2; exit 2 ;;
 esac
 
-DMG="$DIST/texturecraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/texturecraft-cli-$VERSION-macos-$ARCH.zip"
+DMG="$DIST/texturewaraq-$VERSION-macos-$ARCH.dmg"
+CLI_ZIP="$DIST/texturewaraq-cli-$VERSION-macos-$ARCH.zip"
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 STRICT=0
 if [[ "$IDENTITY" != "-" ]] && [[ -n "${APPLE_ID:-}" ]] && [[ -n "${APPLE_PASSWORD:-}" ]] && [[ -n "${APPLE_TEAM_ID:-}" ]]; then
@@ -89,15 +89,15 @@ for f in "$DMG" "$CLI_ZIP"; do
   fi
 done
 
-WORK="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/texturecraft-verify.XXXXXX")"
+WORK="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/texturewaraq-verify.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 # ---- CLI zip -----------------------------------------------------------------------------------
 echo "==> $(basename "$CLI_ZIP")"
 ditto -x -k "$CLI_ZIP" "$WORK/cli"
-CLI="$WORK/cli/texturecraft-cli-$VERSION-macos-$ARCH/texturecraft-cli"
+CLI="$WORK/cli/texturewaraq-cli-$VERSION-macos-$ARCH/texturewaraq-cli"
 if [[ ! -x "$CLI" ]]; then
-  echo "error: $(basename "$CLI_ZIP") has no executable texturecraft-cli-$VERSION-macos-$ARCH/texturecraft-cli" >&2
+  echo "error: $(basename "$CLI_ZIP") has no executable texturewaraq-cli-$VERSION-macos-$ARCH/texturewaraq-cli" >&2
   exit 1
 fi
 

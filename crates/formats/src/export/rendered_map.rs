@@ -1,4 +1,4 @@
-use texturecraft_texel::ColorSpace;
+use texturewaraq_texel::ColorSpace;
 
 /// One output map's linear samples at its export size, ready to encode
 pub(super) struct RenderedMap {

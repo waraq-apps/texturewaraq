@@ -1,15 +1,15 @@
 //! TextureWaraq: renders the Arabic interface offscreen so the images can be looked at (CI uploads them).
 //!
-//! WARAQ_SHOTS=<dir> cargo test -p texturecraft-ui-egui --test waraq_arabic -- --ignored
+//! WARAQ_SHOTS=<dir> cargo test -p texturewaraq-ui-egui --test waraq_arabic -- --ignored
 
 use std::path::{Path, PathBuf};
 
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
-use texturecraft_engine::Session;
-use texturecraft_engine::geom::primitives;
-use texturecraft_ui_egui::TextureCraftApp;
-use texturecraft_ui_egui::i18n::{self, tr};
+use texturewaraq_engine::Session;
+use texturewaraq_engine::geom::primitives;
+use texturewaraq_ui_egui::TextureWaraqApp;
+use texturewaraq_ui_egui::i18n::{self, tr};
 
 fn out() -> PathBuf {
     let dir = std::env::var_os("WARAQ_SHOTS").map(PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join("waraq-shots"));
@@ -24,7 +24,7 @@ fn save<S>(harness: &mut Harness<'_, S>, dir: &Path, name: &str) {
 
 #[test]
 fn the_arabic_catalog_is_embedded_and_carries_the_new_name() {
-    assert!(i18n::available("ar"), "build with CRAFT_I18N_DIR=<repo>/waraq-i18n");
+    assert!(i18n::available("ar"), "build with WARAQ_I18N_DIR=<repo>/waraq-i18n");
     i18n::set_language("ar");
     for key in ["File", "About TextureWaraq", "More Waraq Apps", "More Waraq apps", "Off: turn on Let AI agents use this window."] {
         assert_ne!(tr(key), key, "no Arabic for {key:?}");
@@ -36,7 +36,7 @@ fn the_arabic_catalog_is_embedded_and_carries_the_new_name() {
 #[test]
 #[ignore]
 fn arabic_specimen() {
-    let mut fonts = texturecraft_ui_egui::fonts::UiFonts::default();
+    let mut fonts = texturewaraq_ui_egui::fonts::UiFonts::default();
     let lines = [
         "الطبقات والأقنعة والمواد الذكية",
         "لا لأ لإ لآ — الإعدادات، الأدوات، الإضاءة",
@@ -62,8 +62,8 @@ fn arabic_app_screens() {
     let session = Session::new_project("مشروع تجريبي", primitives::material_ball(), "builtin:material_ball", None, 128).unwrap();
     let mut harness = Harness::builder()
         .with_size(egui::vec2(1600.0, 960.0))
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     harness.state_mut().ui.prefs.language = "ar".into();
     save(&mut harness, &dir, "main");
     for (top, name) in [("File", "menu-file"), ("Edit", "menu-edit"), ("Help", "menu-help")] {

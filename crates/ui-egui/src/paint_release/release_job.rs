@@ -1,6 +1,6 @@
 use std::{sync::mpsc, time::Instant};
 
-use texturecraft_engine::painting::PreparedPaint;
+use texturewaraq_engine::painting::PreparedPaint;
 
 use super::{AfterPaintCommit, DeferredSave};
 

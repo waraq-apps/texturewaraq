@@ -1,23 +1,23 @@
 //! COLLADA (`.dae`) scene import through the shared bounded reader.
 
-use texturecraft_geom::glam::{Mat3, Mat4, Vec2, Vec3};
+use texturewaraq_geom::glam::{Mat3, Mat4, Vec2, Vec3};
 
 use super::{Corner, PolygonSink, RawCamera, RawMesh};
 use crate::{FormatError, Result, malformed};
 
 const KIND: &str = "COLLADA";
 
-fn limits() -> craft_mesh::Limits {
+fn limits() -> waraq_mesh::Limits {
     const MAX_NODE_VISITS: usize = 1_000_000;
     const MAX_HIERARCHY_DEPTH: usize = 256;
 
-    craft_mesh::Limits { max_nodes: MAX_NODE_VISITS, max_depth: MAX_HIERARCHY_DEPTH, ..super::mesh_reader_limits() }
+    waraq_mesh::Limits { max_nodes: MAX_NODE_VISITS, max_depth: MAX_HIERARCHY_DEPTH, ..super::mesh_reader_limits() }
 }
 
-fn convert(e: craft_mesh::Error) -> FormatError {
+fn convert(e: waraq_mesh::Error) -> FormatError {
     match e {
-        craft_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
-        craft_mesh::Error::Unsupported(s) => FormatError::Unsupported(s),
+        waraq_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
+        waraq_mesh::Error::Unsupported(s) => FormatError::Unsupported(s),
         e => FormatError::Invalid(e.to_string()),
     }
 }
@@ -28,9 +28,9 @@ pub(crate) fn read(bytes: &[u8]) -> Result<RawMesh> {
 
 fn read_inner(bytes: &[u8]) -> Result<RawMesh> {
     let limits = limits();
-    let cameras_doc = craft_mesh::dae::read_document_with_cameras(bytes, &limits).map_err(convert)?;
+    let cameras_doc = waraq_mesh::dae::read_document_with_cameras(bytes, &limits).map_err(convert)?;
     let doc = cameras_doc.document();
-    let to_mat = |m: craft_mesh::Mat4| Mat4::from_cols_array(&m.map(|v| v as f32));
+    let to_mat = |m: waraq_mesh::Mat4| Mat4::from_cols_array(&m.map(|v| v as f32));
     let global = to_mat(doc.global_transform());
     let scene = &doc.scene;
 
@@ -52,8 +52,8 @@ fn read_inner(bytes: &[u8]) -> Result<RawMesh> {
 
         for cam in cameras_doc.cameras_for_node(id) {
             let (fov, ortho) = match cam.projection {
-                craft_mesh::Projection::Perspective { yfov, .. } => (yfov.to_degrees() as f32, None),
-                craft_mesh::Projection::Orthographic { ymag, .. } => (40.0, Some(ymag as f32)),
+                waraq_mesh::Projection::Perspective { yfov, .. } => (yfov.to_degrees() as f32, None),
+                waraq_mesh::Projection::Orthographic { ymag, .. } => (40.0, Some(ymag as f32)),
             };
             cameras.push(RawCamera::placed(cam.name.clone(), world, Vec3::NEG_Z, fov, ortho));
         }
@@ -72,13 +72,13 @@ fn read_inner(bytes: &[u8]) -> Result<RawMesh> {
                     for c in face {
                         let p = mesh.positions.get(c.position as usize).ok_or_else(|| malformed(KIND, "position index out of range"))?;
                         let p = world.transform_point3(Vec3::new(p[0] as f32, p[1] as f32, p[2] as f32));
-                        let n = if c.normal == craft_mesh::NONE {
+                        let n = if c.normal == waraq_mesh::NONE {
                             None
                         } else {
                             let n = mesh.normals.get(c.normal as usize).ok_or_else(|| malformed(KIND, "normal index out of range"))?;
                             Some(normal_transform * Vec3::new(n[0] as f32, n[1] as f32, n[2] as f32))
                         };
-                        let uv = if c.uv == craft_mesh::NONE { None } else { uvs.and_then(|s| s.get(c.uv as usize)).map(|v| Vec2::new(v[0], v[1])) };
+                        let uv = if c.uv == waraq_mesh::NONE { None } else { uvs.and_then(|s| s.get(c.uv as usize)).map(|v| Vec2::new(v[0], v[1])) };
                         corners.push(Corner { p, n, uv, color: None });
                     }
                     if flip {

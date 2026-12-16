@@ -1,5 +1,5 @@
 use super::*;
-use texturecraft_core::{
+use texturewaraq_core::{
     AmbientOcclusionAttenuation, HeightNormalization, IdColorSource, MeshMatchMode, PositionAxis, PositionNormalizationScale, ThicknessNormalization,
 };
 

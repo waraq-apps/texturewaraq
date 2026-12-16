@@ -1,16 +1,16 @@
 //! Solo: a view-only preview of one layer on its own. The compositor draws a copy of the project
 //! in which the other layers of the soloed layer's texture set are hidden (see
-//! [`texturecraft_compose::solo_project`]); the document, the undo history, saving, exporting and
+//! [`texturewaraq_compose::solo_project`]); the document, the undo history, saving, exporting and
 //! baking never see it.
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
-use texturecraft_compose::{Composite, PaddingMaps, composite_tiles};
-use texturecraft_core::{Channel, LayerId, Project};
-use texturecraft_geom::NO_TRI;
-use texturecraft_texel::TILE;
+use texturewaraq_compose::{Composite, PaddingMaps, composite_tiles};
+use texturewaraq_core::{Channel, LayerId, Project};
+use texturewaraq_geom::NO_TRI;
+use texturewaraq_texel::TILE;
 
 use crate::commands::{CommandSpec, always, bad, boolp, layer_param};
 use crate::{Result, Session, cmd};
@@ -70,7 +70,7 @@ impl Session {
     /// The project as the compositor draws it: the soloed layer's, or None for the document's own.
     pub(crate) fn solo_view(&self) -> Option<Project> {
         let solo = self.solo?;
-        texturecraft_compose::solo_project(&self.doc.project, solo.layer, solo.ignore_mask)
+        texturewaraq_compose::solo_project(&self.doc.project, solo.layer, solo.ignore_mask)
     }
 
     /// Sample the document even when the viewport has a soloed layer or owns the result on GPU.

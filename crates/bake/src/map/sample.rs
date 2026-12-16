@@ -1,4 +1,4 @@
-use texturecraft_geom::Surface;
+use texturewaraq_geom::Surface;
 
 pub(crate) struct Sample {
     pub x: usize,

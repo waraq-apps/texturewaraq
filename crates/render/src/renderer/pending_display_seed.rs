@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use texturecraft_compose::DisplayKind;
+use texturewaraq_compose::DisplayKind;
 
 use super::{SeedTile, Tex};
 

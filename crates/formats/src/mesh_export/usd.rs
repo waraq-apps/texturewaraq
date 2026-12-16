@@ -5,11 +5,11 @@
 //! roughness, metallic, normal, emissive, opacity, clear coat and its roughness) are
 //! UsdUVTexture shaders. Meters, Y up.
 
-use craft_usd::scene::{SceneError, UsdAttr, UsdLayer, UsdPrim, UsdValue, write_usda, write_usdc};
-use texturecraft_core::{Channel, NormalFormat, TextureSet};
-use texturecraft_geom::Mesh;
+use waraq_usd::scene::{SceneError, UsdAttr, UsdLayer, UsdPrim, UsdValue, write_usda, write_usdc};
+use texturewaraq_core::{Channel, NormalFormat, TextureSet};
+use texturewaraq_geom::Mesh;
 
-use texturecraft_texel::ColorSpace;
+use texturewaraq_texel::ColorSpace;
 
 use super::{is_black, parts};
 use crate::export::{
@@ -82,7 +82,7 @@ pub fn usd_export_options() -> ExportOptions {
     super::png8_options(ExportPreset { name: "USD preview surface".into(), maps }, NormalFormat::OpenGl)
 }
 
-/// Map a `craft-usd` scene error into [`FormatError`].
+/// Map a `waraq-usd` scene error into [`FormatError`].
 fn map_scene_err(e: SceneError) -> FormatError {
     match e {
         SceneError::Malformed(m) => FormatError::Invalid(m),
@@ -320,7 +320,7 @@ pub(crate) fn material_maps(mesh: &Mesh, stem: &str, textures: &[Vec<ExportedFil
 
 /// A usdz package: the layer first, every entry stored uncompressed at a 64-byte aligned offset.
 pub(crate) fn usdz(layer_name: &str, layer: &[u8], files: &[(String, Vec<u8>)]) -> Result<Vec<u8>> {
-    let mut zip = craft_zip::Writer::new();
+    let mut zip = waraq_zip::Writer::new();
     let err = |e| FormatError::Invalid(format!("usdz package: {e}"));
     for (name, bytes) in std::iter::once((layer_name, layer)).chain(files.iter().map(|(n, b)| (n.as_str(), b.as_slice()))) {
         zip.add_stored_aligned(name, bytes, 64).map_err(err)?;
@@ -591,7 +591,7 @@ mod aligned_package_tests {
 #[cfg(test)]
 mod texture_binding_tests {
     use super::*;
-    use texturecraft_core::ChannelFormat;
+    use texturewaraq_core::ChannelFormat;
 
     const BASE_COLOR: usize = 0;
     const ROUGHNESS: usize = 1;
@@ -669,7 +669,7 @@ mod texture_binding_tests {
             map("orm", FileFormat::Png, vec![(Dest::G, ch(Channel::Roughness, 0)), (Dest::B, ch(Channel::Metallic, 0))]),
         ]);
         let bindings = vec![bind(&set_with(&[Channel::Opacity]), &opts, NormalFormat::OpenGl), Vec::new()];
-        let mesh = texturecraft_geom::primitives::material_ball();
+        let mesh = texturewaraq_geom::primitives::material_ball();
         assert_eq!(mesh.materials.len(), 2);
 
         let text = write_usda(&textured_layer(&mesh, "ball", &bindings).unwrap());

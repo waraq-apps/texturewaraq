@@ -7,14 +7,14 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use texturecraft_engine::Session;
-use texturecraft_engine::core::PROJECT_EXT;
+use texturewaraq_engine::Session;
+use texturewaraq_engine::core::PROJECT_EXT;
 #[cfg(any(target_arch = "wasm32", test))]
-use texturecraft_engine::formats::ExportedFile;
-use texturecraft_engine::formats::export::sanitize_file_stem;
-use texturecraft_engine::formats::mesh_import::MESH_EXTENSIONS;
+use texturewaraq_engine::formats::ExportedFile;
+use texturewaraq_engine::formats::export::sanitize_file_stem;
+use texturewaraq_engine::formats::mesh_import::MESH_EXTENSIONS;
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::i18n::{tr, trf};
 
 /// What File › Open accepts: projects and meshes.
@@ -28,7 +28,7 @@ pub const ENV_EXTS: &[&str] = &["hdr", "exr"];
 
 /// Materials File › Import material adds as layers: smart materials, MaterialWaraq portable
 /// materials and MaterialWaraq packages.
-pub const MATERIAL_EXTS: &[&str] = &["tcmat", "mcmat", "mcraft"];
+pub const MATERIAL_EXTS: &[&str] = &["tcmat", "mcmat", "mwaraq"];
 
 /// Texture size of a project made from an opened mesh (smaller on the single-threaded web).
 const MESH_RESOLUTION: u32 = if cfg!(target_arch = "wasm32") { 1024 } else { 2048 };
@@ -55,12 +55,12 @@ enum Pick {
 static INBOX: Mutex<Vec<(String, Vec<u8>, Pick)>> = Mutex::new(Vec::new());
 
 /// Load files that arrived since the last frame. Call once per frame.
-pub fn poll(app: &mut TextureCraftApp) {
+pub fn poll(app: &mut TextureWaraqApp) {
     let picked = std::mem::take(&mut *INBOX.lock().unwrap_or_else(PoisonError::into_inner));
     apply_picked(app, picked);
 }
 
-fn apply_picked(app: &mut TextureCraftApp, picked: Vec<(String, Vec<u8>, Pick)>) {
+fn apply_picked(app: &mut TextureWaraqApp, picked: Vec<(String, Vec<u8>, Pick)>) {
     for (name, bytes, pick) in picked {
         let done = match pick {
             Pick::Open => {
@@ -91,7 +91,7 @@ fn apply_picked(app: &mut TextureCraftApp, picked: Vec<(String, Vec<u8>, Pick)>)
             }
 
             Pick::ExportPreset => {
-                match texturecraft_engine::formats::preset_from_json(&String::from_utf8_lossy(&bytes)) {
+                match texturewaraq_engine::formats::preset_from_json(&String::from_utf8_lossy(&bytes)) {
                     Ok(p) => crate::export_templates::import(app, &p),
                     Err(e) => app.toast(trf("Couldn't import {name}: {error}", &[("name", &name), ("error", &e)]), true),
                 }
@@ -106,7 +106,7 @@ fn apply_picked(app: &mut TextureCraftApp, picked: Vec<(String, Vec<u8>, Pick)>)
 
 /// Bake mode: add high polys (they load on a worker) or load the cage with the native file dialog, once it answers
 #[cfg(not(target_arch = "wasm32"))]
-pub fn import_bake_mesh(app: &mut TextureCraftApp, _ctx: &egui::Context, cage: bool) {
+pub fn import_bake_mesh(app: &mut TextureWaraqApp, _ctx: &egui::Context, cage: bool) {
     use crate::file_dialogs::{Bound, FileDialog};
     let dialog = if cage { FileDialog::open() } else { FileDialog::open_many() };
     app.ask_file(dialog.filter(tr("Meshes"), &MESH_EXTENSIONS), Bound::Project, move |app, paths| {
@@ -122,7 +122,7 @@ pub fn import_bake_mesh(app: &mut TextureCraftApp, _ctx: &egui::Context, cage: b
 /// Display settings › Import HDR: pick an equirect `.hdr`/`.exr`, import it as a resource and
 /// light the scene with it, on a later frame when the dialog answers.
 #[cfg(not(target_arch = "wasm32"))]
-pub fn import_environment(app: &mut TextureCraftApp, _ctx: &egui::Context) {
+pub fn import_environment(app: &mut TextureWaraqApp, _ctx: &egui::Context) {
     use crate::file_dialogs::{Bound, FileDialog};
     app.ask_file(FileDialog::open().filter(tr("HDR environments"), ENV_EXTS), Bound::Project, |app, paths| {
         let Some(p) = paths.first() else { return };
@@ -135,16 +135,16 @@ pub fn import_environment(app: &mut TextureCraftApp, _ctx: &egui::Context) {
 }
 
 /// Make image resource `name` the environment.
-pub(crate) fn use_environment(app: &mut TextureCraftApp, name: &str) {
-    let env = format!("{}{name}", texturecraft_engine::core::project::ENV_RESOURCE_PREFIX);
+pub(crate) fn use_environment(app: &mut TextureWaraqApp, name: &str) {
+    let env = format!("{}{name}", texturewaraq_engine::core::project::ENV_RESOURCE_PREFIX);
     if app.run("display.set", serde_json::json!({ "environment": env })).is_some() {
         app.toast(trf("Environment: {name}", &[("name", &name)]), false);
     }
 }
 
-/// Import an image as a project resource, or replace the session with a `.tcraft` project or a
+/// Import an image as a project resource, or replace the session with a `.twaraq` project or a
 /// mesh file's bytes, after asking to save unsaved changes (errors become toasts).
-pub fn load(app: &mut TextureCraftApp, name: &str, bytes: Vec<u8>) {
+pub fn load(app: &mut TextureWaraqApp, name: &str, bytes: Vec<u8>) {
     let path = std::path::Path::new(name);
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
     if (IMAGE_EXTS.contains(&ext.as_str()) || MATERIAL_EXTS.contains(&ext.as_str())) && !app.session.project_open {
@@ -190,7 +190,7 @@ pub fn load(app: &mut TextureCraftApp, name: &str, bytes: Vec<u8>) {
 }
 
 /// A file dropped on the window: images import as resources, anything else opens.
-pub fn dropped(app: &mut TextureCraftApp, ctx: &egui::Context, file: &egui::DroppedFileHandle) {
+pub fn dropped(app: &mut TextureWaraqApp, ctx: &egui::Context, file: &egui::DroppedFileHandle) {
     #[cfg(not(target_arch = "wasm32"))]
     {
         let _ = ctx;
@@ -225,23 +225,23 @@ pub fn dropped(app: &mut TextureCraftApp, ctx: &egui::Context, file: &egui::Drop
 }
 
 /// The project's download / suggested file name.
-pub fn project_file_name(app: &TextureCraftApp) -> String {
+pub fn project_file_name(app: &TextureWaraqApp) -> String {
     format!("{}.{PROJECT_EXT}", sanitize_file_stem(&app.session.doc.project.name))
 }
 
 /// Pack exported textures into one zip archive.
 #[cfg(any(target_arch = "wasm32", test))]
 fn zip_files(files: Vec<ExportedFile>) -> Result<Vec<u8>, String> {
-    let mut zip = craft_zip::Writer::new();
+    let mut zip = waraq_zip::Writer::new();
     for f in files {
         // Reserve ZIP64 headers up front, even for small entries
-        zip.add_with(&f.name, craft_zip::Compression::Deflated, |out| out.write_all(&f.bytes)).map_err(|e| e.to_string())?;
+        zip.add_with(&f.name, waraq_zip::Compression::Deflated, |out| out.write_all(&f.bytes)).map_err(|e| e.to_string())?;
     }
     zip.finish().map_err(|e| e.to_string())
 }
 
 #[cfg(any(target_arch = "wasm32", test))]
-use texturecraft_engine::shader_parameters::shader_parameters_sidecar;
+use texturewaraq_engine::shader_parameters::shader_parameters_sidecar;
 
 #[cfg(target_arch = "wasm32")]
 pub use web::{
@@ -259,7 +259,7 @@ mod web {
     static UNSAVED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
     /// Refresh [`unsaved`] (once per frame).
-    pub fn sync_unsaved(app: &TextureCraftApp) {
+    pub fn sync_unsaved(app: &TextureWaraqApp) {
         UNSAVED.store(app.session.modified, std::sync::atomic::Ordering::Relaxed);
     }
 
@@ -290,12 +290,12 @@ mod web {
 
     /// Display settings › Import HDR: pick an equirect image; it becomes the environment on a
     /// later frame.
-    pub fn import_environment(app: &mut TextureCraftApp, ctx: &egui::Context) {
+    pub fn import_environment(app: &mut TextureWaraqApp, ctx: &egui::Context) {
         pick(ctx, tr("HDR environments"), ENV_EXTS, false, Pick::Environment(app.session.project_id));
     }
 
     /// Bake mode: pick high-definition meshes (or the cage); they load on a later frame.
-    pub fn import_bake_mesh(app: &mut TextureCraftApp, ctx: &egui::Context, cage: bool) {
+    pub fn import_bake_mesh(app: &mut TextureWaraqApp, ctx: &egui::Context, cage: bool) {
         pick(ctx, tr("Meshes"), &MESH_EXTENSIONS, !cage, if cage { Pick::Cage(app.session.project_id) } else { Pick::HighPoly(app.session.project_id) });
     }
 
@@ -322,8 +322,8 @@ mod web {
         });
     }
 
-    /// File › Save: download the project as `<name>.tcraft`.
-    pub fn save_project(app: &mut TextureCraftApp) {
+    /// File › Save: download the project as `<name>.twaraq`.
+    pub fn save_project(app: &mut TextureWaraqApp) {
         let name = project_file_name(app);
 
         match app.session.to_project_bytes().map_err(|e| e.to_string()).and_then(|bytes| download(&name, &bytes)) {
@@ -340,11 +340,11 @@ mod web {
 
     /// File › Export Mesh: download the working mesh as `ext`: `glb` or `usdz` with its
     /// textures inside, else OBJ.
-    pub fn export_mesh(app: &mut TextureCraftApp, ext: &str) {
+    pub fn export_mesh(app: &mut TextureWaraqApp, ext: &str) {
         let name = format!("{}.{ext}", sanitize_file_stem(&app.session.doc.project.name));
         let bytes = match ext {
             "glb" => app.session.mesh_glb_bytes_with_normals(app.ui.mesh_recompute_normals),
-            "usdz" => app.session.mesh_usd_with_normals(texturecraft_engine::formats::UsdFormat::Usdz, app.ui.mesh_recompute_normals).map(|u| u.bytes),
+            "usdz" => app.session.mesh_usd_with_normals(texturewaraq_engine::formats::UsdFormat::Usdz, app.ui.mesh_recompute_normals).map(|u| u.bytes),
             _ => app.session.mesh_obj_bytes_with_normals(app.ui.mesh_recompute_normals),
         };
         match bytes.map_err(|e| e.to_string()).and_then(|b| download(&name, &b)) {
@@ -355,17 +355,17 @@ mod web {
 
     /// Export each texture set with its own `file.exportTextures` params (minus `dir`): one file
     /// downloads as is, several as `<project>_textures.zip`.
-    pub fn export_textures(app: &mut TextureCraftApp, jobs: &[(usize, Value)]) {
+    pub fn export_textures(app: &mut TextureWaraqApp, jobs: &[(usize, Value)]) {
         match export(app, jobs) {
             Ok(name) => app.toast(trf("Downloaded {name}", &[("name", &name)]), false),
             Err(e) => app.toast(trf("Couldn't export textures: {error}", &[("error", &e)]), true),
         }
     }
 
-    fn export(app: &mut TextureCraftApp, jobs: &[(usize, Value)]) -> Result<String, String> {
+    fn export(app: &mut TextureWaraqApp, jobs: &[(usize, Value)]) -> Result<String, String> {
         let options = jobs
             .iter()
-            .map(|(_, params)| texturecraft_engine::file_cmds::export_options(&app.session, params, "file.exportTextures"))
+            .map(|(_, params)| texturewaraq_engine::file_cmds::export_options(&app.session, params, "file.exportTextures"))
             .collect::<Result<Vec<_>, _>>()
             .map_err(|error| error.to_string())?;
         let jobs_with_options = jobs.iter().zip(&options).map(|((set_index, _), options)| (*set_index, options));
@@ -453,7 +453,7 @@ mod tests {
     fn mesh_picks_only_update_the_current_new_project_request() {
         let session = Session::closed().unwrap();
         let mut harness =
-            Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|context| TextureCraftApp::new(context, session));
+            Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|context| TextureWaraqApp::new(context, session));
         let app = harness.state_mut();
         crate::new_project_advanced::open(app);
         app.ui.new_project.mesh_request_id = 2;
@@ -474,10 +474,10 @@ mod tests {
 
     #[test]
     fn environment_pick_after_close_does_not_edit_the_placeholder() {
-        let session = texturecraft_engine::sample_session(128, 32).unwrap();
+        let session = texturewaraq_engine::sample_session(128, 32).unwrap();
         let mut harness =
-            Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|context| TextureCraftApp::new(context, session));
-        let png = texturecraft_engine::formats::gray16_png(1, 1, [0.5].into_iter()).unwrap();
+            Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|context| TextureWaraqApp::new(context, session));
+        let png = texturewaraq_engine::formats::gray16_png(1, 1, [0.5].into_iter()).unwrap();
         let old_project_id = harness.state().session.project_id;
 
         assert!(harness.state_mut().run("file.close", serde_json::Value::Null).is_some());
@@ -497,10 +497,10 @@ mod tests {
 
     #[test]
     fn environment_pick_from_replaced_project_does_not_edit_the_new_project() {
-        let session = texturecraft_engine::sample_session(128, 32).unwrap();
+        let session = texturewaraq_engine::sample_session(128, 32).unwrap();
         let mut harness =
-            Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|context| TextureCraftApp::new(context, session));
-        let png = texturecraft_engine::formats::gray16_png(1, 1, [0.5].into_iter()).unwrap();
+            Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|context| TextureWaraqApp::new(context, session));
+        let png = texturewaraq_engine::formats::gray16_png(1, 1, [0.5].into_iter()).unwrap();
         let old_project_id = harness.state().session.project_id;
 
         assert!(harness.state_mut().run("file.close", serde_json::Value::Null).is_some());
@@ -516,9 +516,9 @@ mod tests {
 
     #[test]
     fn bake_mesh_picks_after_close_do_not_edit_the_placeholder() {
-        let session = texturecraft_engine::sample_session(128, 32).unwrap();
+        let session = texturewaraq_engine::sample_session(128, 32).unwrap();
         let mut harness =
-            Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|context| TextureCraftApp::new(context, session));
+            Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|context| TextureWaraqApp::new(context, session));
         let old_project_id = harness.state().session.project_id;
         assert!(harness.state_mut().run("file.close", serde_json::Value::Null).is_some());
         let cage = harness.state().session.mesh_obj_bytes().unwrap();
@@ -548,7 +548,7 @@ mod tests {
 
     #[test]
     fn shader_sidecar_does_not_take_a_texture_folder_name() {
-        let project = texturecraft_engine::core::Project::new("Chair", "builtin:sphere");
+        let project = texturewaraq_engine::core::Project::new("Chair", "builtin:sphere");
         let name = "chair_SHADERS.json/Color.png";
         let mut files = vec![ExportedFile { name: name.into(), bytes: vec![1, 2, 3], width: 1, height: 1, warnings: Vec::new() }];
 

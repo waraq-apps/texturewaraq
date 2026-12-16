@@ -12,8 +12,8 @@
 //! reads its field, adjusts and runs the global blur (`generator_second_stages`).
 
 use bytemuck::Zeroable;
-use texturecraft_compose::generator_terms;
-use texturecraft_core::{
+use texturewaraq_compose::generator_terms;
+use texturewaraq_core::{
     AxisBlend, BakedMap, ChannelKind, Filter, Generator, GeneratorKind, LightParameters, Projection, Sampling, SectionParameters, Source, WearParameters,
 };
 
@@ -363,12 +363,12 @@ mod tests {
     use std::f32::consts::TAU;
     use std::sync::Arc;
 
-    use texturecraft_compose::{BakedMaps, ImageRes, ImageStore, PixelStore};
-    use texturecraft_core::{
+    use texturewaraq_compose::{BakedMaps, ImageRes, ImageStore, PixelStore};
+    use texturewaraq_core::{
         AxisBlend, AxisLayer, BakedMap, Channel, Effect, EffectKind, Fill, Generator, GeneratorKind, Layer, LayerKind, LightParameters, Mask, MaskBackground,
         Procedural, ProceduralKind, Project, SectionParameters, Source, TextureLayer, TextureSet, WearParameters,
     };
-    use texturecraft_geom::{Mesh, primitives};
+    use texturewaraq_geom::{Mesh, primitives};
 
     use crate::gpu_composite::CompositeRegion;
     use crate::gpu_composite::oracle::{OracleCase, Tolerance, assert_matches_cpu, headless};

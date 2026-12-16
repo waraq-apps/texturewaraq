@@ -2,8 +2,8 @@
 use super::*;
 use std::io::Write;
 use std::time::Instant;
-use texturecraft_engine::core::Channel;
-use texturecraft_render::{headless::Headless, readback::Readback};
+use texturewaraq_engine::core::Channel;
+use texturewaraq_render::{headless::Headless, readback::Readback};
 
 #[test]
 #[ignore = "large matched CPU/GPU pickup benchmark"]

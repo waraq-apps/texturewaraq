@@ -1,4 +1,4 @@
-# Flatpak manifest for TextureCraft, ready for a Flathub submission.
+# Flatpak manifest for TextureWaraq, ready for a Flathub submission.
 #
 # Flatpak builds run offline, so the crate sources must be vendored first. From the repo root:
 #
@@ -16,10 +16,10 @@ runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
-command: texturecraft
+command: texturewaraq
 finish-args:
   # Honor the launcher's pinned and nightly version choices before offering updates.
-  - --filesystem=xdg-data/ArtCraft/versions:ro
+  - --filesystem=xdg-data/Waraq/versions:ro
   # Release checks and downloads use HTTPS.
   - --share=network
   # The shared updater inspects and updates this installation via flatpak-spawn --host.
@@ -40,16 +40,16 @@ finish-args:
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
 modules:
-  - name: texturecraft
+  - name: texturewaraq
     buildsystem: simple
     build-options:
       env:
-        CARGO_HOME: /run/build/texturecraft/cargo
+        CARGO_HOME: /run/build/texturewaraq/cargo
         CARGO_NET_OFFLINE: 'true'
     build-commands:
-      - cargo --offline build --release --locked -p texturecraft -p texturecraft-cli
-      - install -Dm755 target/release/texturecraft /app/bin/texturecraft
-      - install -Dm755 target/release/texturecraft-cli /app/bin/texturecraft-cli
+      - cargo --offline build --release --locked -p texturewaraq -p texturewaraq-cli
+      - install -Dm755 target/release/texturewaraq /app/bin/texturewaraq
+      - install -Dm755 target/release/texturewaraq-cli /app/bin/texturewaraq-cli
       - install -Dm644 packaging/linux/com.waraqapps.texturewaraq.desktop /app/share/applications/com.waraqapps.texturewaraq.desktop
       - install -Dm644 packaging/linux/com.waraqapps.texturewaraq.mime.xml /app/share/mime/packages/com.waraqapps.texturewaraq.xml
       - mkdir -p /app/share/icons && cp -R assets/app-icon/hicolor /app/share/icons/

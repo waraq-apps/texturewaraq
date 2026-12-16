@@ -1,4 +1,4 @@
-use texturecraft_core::BlockScales;
+use texturewaraq_core::BlockScales;
 
 use super::cached_bytes::CachedBytes;
 

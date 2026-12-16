@@ -1,22 +1,22 @@
-//! Agent requests in the open window (the ArtCraft Launcher's switch): files are opened and saved
+//! Agent requests in the open window (the Waraq Hub's switch): files are opened and saved
 //! only in the agent folders, and the person's unsaved work and preferences stay out of reach.
 
 use egui_kittest::Harness;
 use serde_json::{Value, json};
-use texturecraft_automation::AuthorizedWorkspace;
-use texturecraft_ui_egui::TextureCraftApp;
-use texturecraft_ui_egui::agents::AgentScope;
-use texturecraft_ui_egui::control::{handle, handle_agent};
+use texturewaraq_automation::AuthorizedWorkspace;
+use texturewaraq_ui_egui::TextureWaraqApp;
+use texturewaraq_ui_egui::agents::AgentScope;
+use texturewaraq_ui_egui::control::{handle, handle_agent};
 
 use crate::temp_dir::TempDir;
 
-fn harness(modified: bool) -> Harness<'static, TextureCraftApp> {
-    let mut session = texturecraft_engine::sample_session(256, 64).unwrap();
+fn harness(modified: bool) -> Harness<'static, TextureWaraqApp> {
+    let mut session = texturewaraq_engine::sample_session(256, 64).unwrap();
     session.modified = modified;
     let mut h = Harness::builder()
         .with_size(egui::vec2(1600.0, 960.0))
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     h.run_steps(2);
     h
 }
@@ -36,12 +36,12 @@ fn an_agent_opens_and_saves_only_in_its_folders() {
     let mut h = harness(false);
     let ctx = h.ctx.clone();
     let app = h.state_mut();
-    let agent = |app: &mut TextureCraftApp, method: &str, params: Value| handle_agent(app, &ctx, method, &params, &scope);
+    let agent = |app: &mut TextureWaraqApp, method: &str, params: Value| handle_agent(app, &ctx, method, &params, &scope);
 
     // Host paths are refused, through the file tools and through engine commands alike.
     let elsewhere = path_text(&outside.join("x"));
     assert_eq!(agent(app, "project.save", json!({"path": elsewhere}))["ok"], false);
-    assert_eq!(agent(app, "command.run", json!({"id": "file.saveAs", "params": {"path": path_text(&outside.join("y.tcraft"))}}))["ok"], false);
+    assert_eq!(agent(app, "command.run", json!({"id": "file.saveAs", "params": {"path": path_text(&outside.join("y.twaraq"))}}))["ok"], false);
     assert_eq!(agent(app, "command.run", json!({"id": "material.save", "params": {"path": path_text(&outside.join("m.tcmat"))}}))["ok"], false);
     // Menu items that write the project's own file, and preferences that name folders, are the person's.
     assert_eq!(agent(app, "ui.menu.invoke", json!({"id": "file.save"}))["ok"], false);
@@ -66,14 +66,14 @@ fn an_agent_opens_and_saves_only_in_its_folders() {
     // Inside the folder: saved there, and the window keeps the file's real path for Save and the title.
     let saved = agent(app, "project.save", json!({"path": "made"}));
     assert_eq!(saved["ok"], true, "{saved}");
-    let made = folder.join("made.tcraft");
+    let made = folder.join("made.twaraq");
     assert!(made.is_file());
     assert_eq!(app.session.path.as_deref(), Some(path_text(&made).as_str()));
     // Without a path: the project's own file, which is in the folder now.
     assert_eq!(agent(app, "project.save", json!({}))["ok"], true);
     // Even when the person's project had the same relative name (relative to the working folder).
-    app.session.path = Some("made.tcraft".into());
-    let opened = agent(app, "project.open", json!({"path": "made.tcraft"}));
+    app.session.path = Some("made.twaraq".into());
+    let opened = agent(app, "project.open", json!({"path": "made.twaraq"}));
     assert_eq!(opened["ok"], true, "{opened}");
     assert_eq!(app.session.path.as_deref(), Some(path_text(&made).as_str()));
 
@@ -82,7 +82,7 @@ fn an_agent_opens_and_saves_only_in_its_folders() {
     assert_eq!(folders["result"]["confined"], true);
 
     // The person's own `--control` channel is not held to the agent folders.
-    let mine = outside.join("mine.tcraft");
+    let mine = outside.join("mine.twaraq");
     let r = handle(app, &ctx, "command.run", &json!({"id": "file.saveAs", "params": {"path": path_text(&mine)}}));
     assert_eq!(r["ok"], true, "{r}");
     assert!(mine.is_file());
@@ -97,7 +97,7 @@ fn an_agent_keeps_the_project_with_unsaved_changes() {
     let app = h.state_mut();
     let project = app.session.project_id;
     for (method, params) in [
-        ("project.open", json!({"path": "other.tcraft"})),
+        ("project.open", json!({"path": "other.twaraq"})),
         ("mesh.import", json!({"path": "other.glb"})),
         ("command.run", json!({"id": "file.close"})),
         ("command.run", json!({"id": "project.new"})),
@@ -118,16 +118,16 @@ fn an_agent_keeps_the_project_with_unsaved_changes() {
 /// that open the Settings window or patch the UI state leave them, and the saved file, as they were.
 #[test]
 fn an_agent_cannot_turn_on_its_own_consent() {
-    use texturecraft_automation::agents::{read_connect_agents, read_settings, write_settings};
+    use texturewaraq_automation::agents::{read_connect_agents, read_settings, write_settings};
     let (folder, settings_dir) = (TempDir::new("agent-consent-folder"), TempDir::new("agent-consent-settings"));
     let scope = scope(&folder);
     let mut h = harness(false);
     let ctx = h.ctx.clone();
-    let saved = craft_control::agents::AgentSettings::default();
+    let saved = waraq_control::agents::AgentSettings::default();
     write_settings(&settings_dir, &saved, false).unwrap();
     let save_dir = settings_dir.to_path_buf();
-    let switch = craft_control::agents::AgentSwitch::fixed(false, false);
-    let agents = texturecraft_ui_egui::agents::Agents::new(
+    let switch = waraq_control::agents::AgentSwitch::fixed(false, false);
+    let agents = texturewaraq_ui_egui::agents::Agents::new(
         Some(settings_dir.to_path_buf()),
         "TextureWaraq test".into(),
         switch,

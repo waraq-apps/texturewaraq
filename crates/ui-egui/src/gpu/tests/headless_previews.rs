@@ -4,7 +4,7 @@ use super::{AtomicUsize, DisplayKind, Headless, Mutex, Ordering, preview_composi
 /// maps it composited
 pub(crate) struct HeadlessPreviews {
     pub(super) gpu: (wgpu::Device, wgpu::Queue),
-    pub(super) compositor: Mutex<texturecraft_render::gpu_preview::PreviewCompositor>,
+    pub(super) compositor: Mutex<texturewaraq_render::gpu_preview::PreviewCompositor>,
     pub(crate) composited: AtomicUsize,
     /// Idle unless a test marks the user active
     pub(super) activity: crate::user_activity::UserActivity,
@@ -12,17 +12,17 @@ pub(crate) struct HeadlessPreviews {
 
 impl HeadlessPreviews {
     pub(crate) fn new(gpu: &Headless) -> HeadlessPreviews {
-        let compositor = Mutex::new(texturecraft_render::gpu_preview::PreviewCompositor::asynchronous());
+        let compositor = Mutex::new(texturewaraq_render::gpu_preview::PreviewCompositor::asynchronous());
         HeadlessPreviews { gpu: (gpu.device.clone(), gpu.queue.clone()), compositor, composited: AtomicUsize::new(0), activity: Default::default() }
     }
 }
 
-impl texturecraft_engine::composite_device::CompositeDevice for HeadlessPreviews {
+impl texturewaraq_engine::composite_device::CompositeDevice for HeadlessPreviews {
     fn display_maps(
         &self,
-        job: &texturecraft_engine::composite_device::CompositeJob,
+        job: &texturewaraq_engine::composite_device::CompositeJob,
         kinds: &[DisplayKind],
-    ) -> Result<texturecraft_engine::composite_device::DisplayMaps, texturecraft_engine::gpu_failure::GpuFailure> {
+    ) -> Result<texturewaraq_engine::composite_device::DisplayMaps, texturewaraq_engine::gpu_failure::GpuFailure> {
         let maps = preview_composite_device::display_maps((&self.compositor, &self.activity), (&self.gpu.0, &self.gpu.1), job, kinds)?;
         self.composited.fetch_add(1, Ordering::Relaxed);
         Ok(maps)
@@ -30,9 +30,9 @@ impl texturecraft_engine::composite_device::CompositeDevice for HeadlessPreviews
 
     fn thumbnail(
         &self,
-        job: &texturecraft_engine::composite_device::CompositeJob,
-        output: texturecraft_engine::compose::ThumbOutput,
-    ) -> Result<texturecraft_engine::compose::ThumbImage, texturecraft_engine::gpu_failure::GpuFailure> {
+        job: &texturewaraq_engine::composite_device::CompositeJob,
+        output: texturewaraq_engine::compose::ThumbOutput,
+    ) -> Result<texturewaraq_engine::compose::ThumbImage, texturewaraq_engine::gpu_failure::GpuFailure> {
         preview_composite_device::thumbnail((&self.compositor, &self.activity), (&self.gpu.0, &self.gpu.1), job, output)
     }
 }

@@ -5,10 +5,10 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Weak};
 
-use texturecraft_compose::field_recipe as recipe;
-use texturecraft_core::{BorderDistanceParameters, DrippingRustParameters, KindControls, UvCheckerParameters};
-use texturecraft_geom::{Mesh, TrianglePartition, UvGBuffer};
-use texturecraft_texel::linear_to_srgb;
+use texturewaraq_compose::field_recipe as recipe;
+use texturewaraq_core::{BorderDistanceParameters, DrippingRustParameters, KindControls, UvCheckerParameters};
+use texturewaraq_geom::{Mesh, TrianglePartition, UvGBuffer};
+use texturewaraq_texel::linear_to_srgb;
 
 use super::field_plan::FieldPlan;
 use super::field_request::FieldRequest;
@@ -462,7 +462,7 @@ mod tests {
         // A smaller device limit exercises the same refusal without a large texture
         let limits = wgpu::Limits { max_compute_workgroups_per_dimension: 128, ..Default::default() };
         let (device, queue) = wgpu::Device::noop(&wgpu::DeviceDescriptor { required_limits: limits, ..Default::default() });
-        let mesh = Arc::new(texturecraft_geom::primitives::plane(1.0, 1));
+        let mesh = Arc::new(texturewaraq_geom::primitives::plane(1.0, 1));
         let mut gbuf = UvGBuffer::new(&mesh, 0, 1, 1);
         (gbuf.width, gbuf.height) = (1024, 1024);
         let plan = FieldPlan { surface: Some((mesh, Arc::new(gbuf))), requests: vec![blurred], ..Default::default() };
@@ -518,7 +518,7 @@ mod tests {
             base,
         };
         let target = plane(&device, "rust result", (width, height), 1).create_view(&Default::default());
-        let mesh = texturecraft_geom::primitives::plane(1.0, 1);
+        let mesh = texturewaraq_geom::primitives::plane(1.0, 1);
         let seed_only = DrippingRustParameters { spreading_smoothness: 0.0, drips_intensity: 0.0, drips_smoothness: 0.0, ..Default::default() };
         let drips = DrippingRustParameters { drips_intensity: 1.0, drips_samples: 1, ..seed_only };
         let mixed_scale_blur = DrippingRustParameters { spreading_smoothness: 1.0, ..seed_only };

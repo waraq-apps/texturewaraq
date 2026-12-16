@@ -1,26 +1,26 @@
-//! UI text lookup over the optional shared craft-i18n catalogs.
+//! UI text lookup over the optional shared waraq-i18n catalogs.
 //! Missing translations and builds without catalogs use the English source text.
 
 use std::cell::Cell;
 use std::fmt::Display;
 use std::sync::{LazyLock, OnceLock};
 
-include!(concat!(env!("OUT_DIR"), "/craft_i18n.rs"));
+include!(concat!(env!("OUT_DIR"), "/waraq_i18n.rs"));
 
-static I18N: LazyLock<craft_i18n::I18n> = LazyLock::new(|| {
+static I18N: LazyLock<waraq_i18n::I18n> = LazyLock::new(|| {
     let offered: Vec<_> = LANGUAGES.iter().map(|l| l.code).collect();
-    let (i18n, problems) = craft_i18n::I18n::new(craft_i18n_catalogs(), &offered);
+    let (i18n, problems) = waraq_i18n::I18n::new(waraq_i18n_catalogs(), &offered);
     for problem in problems {
         log::warn!("translation catalog: {problem}");
     }
     i18n
 });
 
-static SHARED_LANGUAGES: OnceLock<[craft_i18n::Lang; COUNT]> = OnceLock::new();
+static SHARED_LANGUAGES: OnceLock<[waraq_i18n::Lang; COUNT]> = OnceLock::new();
 
 /// Resolve the fixed picker codes once; hot text lookups only load the cached language handle.
-fn shared_languages() -> &'static [craft_i18n::Lang; COUNT] {
-    SHARED_LANGUAGES.get_or_init(|| LANGUAGES.each_ref().map(|l| I18N.from_code(l.code).unwrap_or(craft_i18n::Lang::EN)))
+fn shared_languages() -> &'static [waraq_i18n::Lang; COUNT] {
+    SHARED_LANGUAGES.get_or_init(|| LANGUAGES.each_ref().map(|l| I18N.from_code(l.code).unwrap_or(waraq_i18n::Lang::EN)))
 }
 
 /// Whether this build embeds a catalog for a supported language.
@@ -59,8 +59,8 @@ thread_local! {
 }
 
 /// How a fill reads its images, as the Filtering combo names it
-pub(crate) fn filtering_label(filtering: texturecraft_engine::core::Filtering) -> &'static str {
-    use texturecraft_engine::core::Filtering;
+pub(crate) fn filtering_label(filtering: texturewaraq_engine::core::Filtering) -> &'static str {
+    use texturewaraq_engine::core::Filtering;
     match filtering {
         Filtering::BilinearHq => n_("Bilinear | HQ"),
         Filtering::BilinearSharp => n_("Bilinear | Sharp"),
@@ -69,8 +69,8 @@ pub(crate) fn filtering_label(filtering: texturecraft_engine::core::Filtering) -
 }
 
 /// Whether a fill repeats past its tile, as the UV Wrap combo names it
-pub(crate) fn wrap_label(wrap: texturecraft_engine::core::UvWrap) -> &'static str {
-    use texturecraft_engine::core::UvWrap;
+pub(crate) fn wrap_label(wrap: texturewaraq_engine::core::UvWrap) -> &'static str {
+    use texturewaraq_engine::core::UvWrap;
     match wrap {
         UvWrap::None => n_("None"),
         UvWrap::RepeatHorizontally => n_("Repeat horizontally"),
@@ -80,8 +80,8 @@ pub(crate) fn wrap_label(wrap: texturecraft_engine::core::UvWrap) -> &'static st
 }
 
 /// Display labels belong to the UI; the model exposes only map identities
-pub(crate) fn baked_map_label(map: texturecraft_engine::core::BakedMap) -> &'static str {
-    use texturecraft_engine::core::BakedMap;
+pub(crate) fn baked_map_label(map: texturewaraq_engine::core::BakedMap) -> &'static str {
+    use texturewaraq_engine::core::BakedMap;
 
     match map {
         BakedMap::Normal => n_("Normal"),
@@ -98,8 +98,8 @@ pub(crate) fn baked_map_label(map: texturecraft_engine::core::BakedMap) -> &'sta
 }
 
 /// Why a baked map is out of date: one sentence for what changed after its bake
-pub(crate) fn bake_change_reason(change: texturecraft_engine::core::BakeChange) -> &'static str {
-    use texturecraft_engine::core::BakeChange;
+pub(crate) fn bake_change_reason(change: texturewaraq_engine::core::BakeChange) -> &'static str {
+    use texturewaraq_engine::core::BakeChange;
 
     match change {
         BakeChange::LowPoly => n_("The mesh changed after this bake."),
@@ -126,7 +126,7 @@ pub fn current() -> &'static Language {
 
 /// `text` in the current language (unchanged when it has no translation).
 pub fn tr(text: &str) -> &str {
-    let lang = shared_languages().get(CURRENT.get()).copied().unwrap_or(craft_i18n::Lang::EN);
+    let lang = shared_languages().get(CURRENT.get()).copied().unwrap_or(waraq_i18n::Lang::EN);
     I18N.t(lang, text)
 }
 
@@ -140,7 +140,7 @@ pub const fn n_(text: &'static str) -> &'static str {
 pub fn trf(template: &str, args: &[(&str, &dyn Display)]) -> String {
     let values: Vec<_> = args.iter().map(|(name, value)| (*name, value.to_string())).collect();
     let args: Vec<_> = values.iter().map(|(name, value)| (*name, value.as_str())).collect();
-    craft_i18n::fmt(tr(template), &args)
+    waraq_i18n::fmt(tr(template), &args)
 }
 
 /// An undo step's label in the current language. A label with a layer name, path number or
@@ -153,7 +153,7 @@ pub fn tr_history(label: &str) -> String {
 /// [`tr_history`] with its own lookup `translate`
 fn tr_history_with(label: &str, translate: impl Fn(&str) -> String) -> String {
     match history_template(label) {
-        Some((template, name, value)) => craft_i18n::fmt(&translate(template), &[(name, value)]),
+        Some((template, name, value)) => waraq_i18n::fmt(&translate(template), &[(name, value)]),
         None => translate(label),
     }
 }
@@ -161,7 +161,7 @@ fn tr_history_with(label: &str, translate: impl Fn(&str) -> String) -> String {
 /// The engine template a history label was made from, its placeholder name and the value in it.
 /// The template with the longest fixed start wins.
 fn history_template(label: &str) -> Option<(&'static str, &'static str, &str)> {
-    texturecraft_engine::HISTORY_TEMPLATES
+    texturewaraq_engine::HISTORY_TEMPLATES
         .iter()
         .filter_map(|template| {
             let (open, close) = (template.find('{')?, template.find('}')?);
@@ -255,10 +255,10 @@ mod tests {
     /// The labels of the menu catalog, panels, shortcuts, shelf tabs and engine enums that are
     /// translated where they are shown.
     fn catalog_keys() -> Vec<&'static str> {
-        use texturecraft_engine::core::{
+        use texturewaraq_engine::core::{
             BlendMode, Channel, EffectKind, GeneratorKind, ProceduralKind, TileBlending, TileInputDistribution, TileShape, TileSizeMode, TileSymmetry,
         };
-        use texturecraft_engine::filter_lib::{FILTERS, build, scalar_params};
+        use texturewaraq_engine::filter_lib::{FILTERS, build, scalar_params};
         let mut keys: Vec<&'static str> = Vec::new();
         keys.extend(crate::menus::TOP);
         for item in crate::menus::CATALOG.iter().filter(|item| item.label != "-") {
@@ -273,12 +273,12 @@ mod tests {
         keys.extend(crate::shelf::TABS.iter().map(|tab| tab.2));
         keys.extend(Channel::ALL.iter().flat_map(|channel| [channel.label(), channel.short()]));
         keys.extend(BlendMode::all().map(|mode| mode.label()));
-        keys.extend(texturecraft_engine::formats::export::VirtualMap::ALL.iter().map(|map| map.label()));
-        keys.extend(texturecraft_engine::Tool::ALL.iter().map(|tool| tool.label()));
-        keys.extend(texturecraft_engine::ResourceStatus::ALL.iter().map(|status| status.label()));
+        keys.extend(texturewaraq_engine::formats::export::VirtualMap::ALL.iter().map(|map| map.label()));
+        keys.extend(texturewaraq_engine::Tool::ALL.iter().map(|tool| tool.label()));
+        keys.extend(texturewaraq_engine::ResourceStatus::ALL.iter().map(|status| status.label()));
         let notice = crate::toast_action::ToastAction::UpdateResources { project: 0 };
         keys.extend([notice.label(), notice.accessible_name()]);
-        keys.extend(texturecraft_engine::HISTORY_TEMPLATES);
+        keys.extend(texturewaraq_engine::HISTORY_TEMPLATES);
         keys.extend(ProceduralKind::ALL.iter().map(|kind| kind.label()));
         keys.extend(GeneratorKind::ALL.iter().map(|kind| kind.label()));
         keys.extend(TileShape::ALL.iter().map(|shape| shape.label()));
@@ -286,8 +286,8 @@ mod tests {
         keys.extend(TileInputDistribution::ALL.iter().map(|distribution| distribution.label()));
         keys.extend(TileSymmetry::ALL.iter().map(|symmetry| symmetry.label()));
         keys.extend(TileBlending::ALL.iter().map(|blending| blending.label()));
-        keys.extend(texturecraft_engine::paint::BrushAlpha::ALL.iter().map(|alpha| alpha.label()));
-        keys.extend(texturecraft_engine::geom::primitives::BUILTINS.iter().map(|(_, label)| *label));
+        keys.extend(texturewaraq_engine::paint::BrushAlpha::ALL.iter().map(|alpha| alpha.label()));
+        keys.extend(texturewaraq_engine::geom::primitives::BUILTINS.iter().map(|(_, label)| *label));
         for filter in FILTERS {
             keys.extend([filter.label, filter.group]);
             if let Some(about) = filter.about() {
@@ -311,7 +311,7 @@ mod tests {
             "Compare mask",
             "Anchor point",
             "Layer mask",
-            texturecraft_engine::camera_cmds::DEFAULT_CAMERA,
+            texturewaraq_engine::camera_cmds::DEFAULT_CAMERA,
             crate::dock::SOLO_HINT,
         ]);
         keys.retain(|key| !key.is_empty() && !UNTRANSLATED.contains(key));
@@ -378,7 +378,7 @@ mod tests",
         let keys = keys();
         assert!(keys.len() > 300, "found only {} keys", keys.len());
         let used: BTreeSet<_> = keys.iter().map(String::as_str).collect();
-        for &(locale, common, app) in craft_i18n_catalogs() {
+        for &(locale, common, app) in waraq_i18n_catalogs() {
             let Some(lang) = I18N.from_code(locale) else { continue };
             let missing: Vec<_> = keys.iter().filter(|key| I18N.get(lang, "", key).is_none()).collect();
 
@@ -449,7 +449,7 @@ mod tests",
         set_language("xx");
         assert_eq!(current().code, "en");
         assert_eq!(tr("Layers"), "Layers");
-        assert_eq!(trf("Saved {path}", &[("path", &"a.tcraft")]), "Saved a.tcraft");
+        assert_eq!(trf("Saved {path}", &[("path", &"a.twaraq")]), "Saved a.twaraq");
         assert_eq!(trf("{a} of {b} {c}", &[("a", &1), ("b", &2)]), "1 of 2 {c}");
         assert_eq!(trf("{unclosed", &[]), "{unclosed");
         for (locale, code) in [

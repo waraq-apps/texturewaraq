@@ -2,9 +2,9 @@
 
 use egui::{RichText, Ui, vec2};
 use egui_phosphor::regular as ic;
-use texturecraft_engine::core::project::{DisplaySettings, MAX_INDEX_OF_REFRACTION, MIN_INDEX_OF_REFRACTION};
+use texturewaraq_engine::core::project::{DisplaySettings, MAX_INDEX_OF_REFRACTION, MIN_INDEX_OF_REFRACTION};
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::i18n::tr;
 use crate::section_page::{self, PageSection};
 use crate::theme::Tokens;
@@ -66,7 +66,7 @@ const SHADER_TILE_COLUMNS: usize = 5;
 const RESET_QUERY_SIZE: f32 = 22.0;
 
 /// The Shader Settings panel body (a dock tab or rail popup)
-pub(crate) fn body(app: &mut TextureCraftApp, ui: &mut Ui) {
+pub(crate) fn body(app: &mut TextureWaraqApp, ui: &mut Ui) {
     header(ui);
 
     let mut display = app.session.doc.project.display.clone();

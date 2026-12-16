@@ -803,11 +803,11 @@ pub struct Fill {
 
 /// A MaterialWaraq material behind a fill (from a `.mcmat` portable material): its channel
 /// sources are image resources cooked from the graph, and changing a parameter re-cooks them
-/// through `materialcraft-cli`.
+/// through `materialwaraq-cli`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MaterialLink {
     pub name: String,
-    /// The image resource holding the material's package (`.mcraft`).
+    /// The image resource holding the material's package (`.mwaraq`).
     pub package: String,
     /// The package's graph the maps come from.
     pub graph: String,

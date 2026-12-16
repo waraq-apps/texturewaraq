@@ -1,7 +1,7 @@
 //! Pattern settings in commands: the resolution a pattern is computed at and the Tile Generator's settings
 
 use serde_json::{Map, Value};
-use texturecraft_core::{
+use texturewaraq_core::{
     OutputResolution, Procedural, ProceduralKind, ResolutionMode, TileBlending, TileGenerator, TileInputDistribution, TileShape, TileSizeMode, TileSymmetry,
 };
 

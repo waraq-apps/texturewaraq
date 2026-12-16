@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use texturecraft_compose::{BakedMaps, ImageRes};
-use texturecraft_core::{BakedMap, BlockScales};
+use texturewaraq_compose::{BakedMaps, ImageRes};
+use texturewaraq_core::{BakedMap, BlockScales};
 
 /// What [`crate::Renderer::draw_aux_view`] draws into a texture set's aux texture.
 #[derive(Clone, Debug)]

@@ -2,9 +2,9 @@
 //! frames, jitter and symmetry.
 
 use serde::{Deserialize, Serialize};
-use texturecraft_geom::glam::{Mat3, Quat, Vec2, Vec3};
-use texturecraft_geom::{Bvh, Mesh, OrbitCamera, surface_at};
-use texturecraft_texel::noise::pcg3d;
+use texturewaraq_geom::glam::{Mat3, Quat, Vec2, Vec3};
+use texturewaraq_geom::{Bvh, Mesh, OrbitCamera, surface_at};
+use texturewaraq_texel::noise::pcg3d;
 
 use crate::brush::{Alignment, BrushSettings};
 use crate::stamp_source::StampSource;
@@ -406,7 +406,7 @@ impl Stroke {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use texturecraft_geom::primitives;
+    use texturewaraq_geom::primitives;
 
     fn ctx_parts() -> (Mesh, Bvh, OrbitCamera) {
         let m = primitives::sphere(1.0, 64, 32);

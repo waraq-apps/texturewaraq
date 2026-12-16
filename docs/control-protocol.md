@@ -1,12 +1,12 @@
 # Control protocol, MCP and CLI
 
-Everything TextureCraft does is an engine command with a stable id (`layer.add.fill`,
+Everything TextureWaraq does is an engine command with a stable id (`layer.add.fill`,
 `bake.run`, `edit.undo`, …). Agents and scripts reach the same commands four ways:
 
 | Surface | Start it with | Use it for |
 |---|---|---|
-| Control channel | `texturecraft --control <port>` | Drive the running desktop app: commands, inspect, menus, screenshots |
-| MCP server | `texturewaraq-cli mcp` | AI agents (Claude Code, Claude Desktop, any MCP client): plain `mcp` in the open window while agents may use TextureCraft, or `--headless` with both roots ([setup](#setting-up-an-mcp-client)) |
+| Control channel | `texturewaraq --control <port>` | Drive the running desktop app: commands, inspect, menus, screenshots |
+| MCP server | `texturewaraq-cli mcp` | AI agents (Claude Code, Claude Desktop, any MCP client): plain `mcp` in the open window while agents may use TextureWaraq, or `--headless` with both roots ([setup](#setting-up-an-mcp-client)) |
 | JSON-lines server | `texturewaraq-cli serve [--port <port>]` | Scripts that keep one headless session open |
 | CLI subcommands | `texturewaraq-cli info/run/batch/bake/export/render/new` | One-shot jobs in shells and pipelines |
 
@@ -283,8 +283,8 @@ data. Float format selections currently store 16-bit precision.
 ## Control channel (desktop app)
 
 ```sh
-texturecraft --control 7878
-# stderr: texturecraft: control token written to <temp>/texturecraft-control-7878.token
+texturewaraq --control 7878
+# stderr: texturewaraq: control token written to <temp>/texturewaraq-control-7878.token
 ```
 
 Loopback TCP (`127.0.0.1` only), one JSON object per line each way. Requests are
@@ -297,18 +297,18 @@ Loopback TCP (`127.0.0.1` only), one JSON object per line each way. Requests are
 {"id": 0, "method": "auth", "params": {"token": "<token>"}}
 ```
 
-The token is `TEXTURECRAFT_CONTROL_TOKEN` when that is set (16 to 1024 printable ASCII
+The token is `TEXTUREWARAQ_CONTROL_TOKEN` when that is set (16 to 1024 printable ASCII
 characters; surrounding whitespace is ignored), otherwise a fresh random 256-bit token the app
-writes to `<temp>/texturecraft-control-<port>.token` (`<temp>` is `%TEMP%` on Windows, `$TMPDIR`
+writes to `<temp>/texturewaraq-control-<port>.token` (`<temp>` is `%TEMP%` on Windows, `$TMPDIR`
 or `/tmp` elsewhere). On Unix the file is created new and readable by its owner only; when an
 existing file there cannot be replaced (another user's, in a shared `/tmp`), the control server
-stays off: set `TEXTURECRAFT_CONTROL_TOKEN` instead. Clients (`texturewaraq-cli mcp --bridge`)
+stays off: set `TEXTUREWARAQ_CONTROL_TOKEN` instead. Clients (`texturewaraq-cli mcp --bridge`)
 only read a token file that is a regular file owned by them with no group or other permissions.
 
 A connection must authenticate within 10 seconds. Any other first request, or a wrong token, is
 refused and the connection closed. At most 16 connections are served at once.
 
-Scripted runs (agents, recordings, tests) can set `TEXTURECRAFT_NO_PREFS` (any value) so the app
+Scripted runs (agents, recordings, tests) can set `TEXTUREWARAQ_NO_PREFS` (any value) so the app
 neither reads nor overwrites the user's saved layout and settings: it starts from the defaults and
 keeps its state in a throwaway file.
 
@@ -321,14 +321,14 @@ keeps its state in a throwaway file.
 | `ui.inspect` | | UI state, viewport rect, fps, bake progress (`baking`, 0..1), the running bake's stage (`bakeStatus`, e.g. "Baking Ambient Occlusion (2/4)") and live preview (`bakePreview`, see *Live bake preview*), toasts, `titleBar` (who draws the title bar this run: `app`, `integrated` on macOS, or `system`), `shaderCompile` (while GPU shaders compile: `done` and `total` of the round and whether the notice shows its first-time `hint`; null otherwise) |
 | `ui.menu.list` | | the menu catalog: `{menu, submenu, label, id, shortcut, implemented, enabled, checked}` |
 | `ui.menu.invoke` | `{id}` | behaves like a menu click (may open a window; `ui.resetUi` opens its question; `file.exportMesh` opens the Mesh Export Options prompt, whose Export asks for the file; `ui.view.export` opens the right bar's Export panel). `{"id": "ui.layout.apply", "name": "<layout>"}` switches to a legacy named panel layout (still accessible through assigned shortcuts) (panels only; mode, zoom and wireframes stay) and errors when no layout has that name. `ui.layout.save` still saves the active mode; `ui.layout.save.painting`, `ui.layout.save.rendering` and `ui.layout.save.baking` ask where to save only that mode's panels and view arrangement as a JSON file (without preferences or recent projects); loading preserves the other modes, `ui.layout.load` asks for one to load ("Load UI Layout"); `ui.toolbar.docks` and `ui.toolbar.tools` show or hide the right bar and the painting tools; the disabled Snooze Autosave button and the Resources Updater button (enabled while a project is open) stay visible when Tools is off; `ui.view.renderer` toggles the Renderer Settings panel (Rendering Mode only). `{"id": "ui.layout.swap"}` swaps the 3D and 2D views of the split layout (F4) |
-| `ui.menu.invoke` id `project.sample` | `{id}` | File > Open Sample Project opens a picker for a `.tcraft` file. On desktop, it copies any missing bundled samples (currently `Material Ball.tcraft`) into `Samples` under the data folder and opens the picker there. If preparation fails, it shows an error and opens the picker without a start folder. In the browser, the picker uses local files. The direct `project.sample` engine command generates a sample for automation. |
+| `ui.menu.invoke` id `project.sample` | `{id}` | File > Open Sample Project opens a picker for a `.twaraq` file. On desktop, it copies any missing bundled samples (currently `Material Ball.twaraq`) into `Samples` under the data folder and opens the picker there. If preparation fails, it shows an error and opens the picker without a start folder. In the browser, the picker uses local files. The direct `project.sample` engine command generates a sample for automation. |
 | `ui.menu.invoke` id `ui.saveAsTemplate` | `{id}` | File > More Save Options > Save As Template opens a save dialog in the user templates folder. The choice supplies the file path and template name to `project.template.save`. `ui.saveReduced` (Save and Reduce File Size) is listed as not implemented and not enabled |
-| `ui.menu.invoke` ids `ui.help.releaseNotes`, `ui.help.showLog`, `ui.help.exportLog` | `{id}` | Help > Release Notes opens the releases page in the browser; Help > Show Log opens the current desktop run's rolling `log.txt` in the system text-file handler; Help > Export Log exports the session log with each entry’s recorded UTC time, severity and source (a save dialog on desktop with a `Log_TextureCraft_<version>_<date>_<os>_<gpuMode>.txt` name, a download on the web) |
+| `ui.menu.invoke` ids `ui.help.releaseNotes`, `ui.help.showLog`, `ui.help.exportLog` | `{id}` | Help > Release Notes opens the releases page in the browser; Help > Show Log opens the current desktop run's rolling `log.txt` in the system text-file handler; Help > Export Log exports the session log with each entry’s recorded UTC time, severity and source (a save dialog on desktop with a `Log_TextureWaraq_<version>_<date>_<os>_<gpuMode>.txt` name, a download on the web) |
 | `ui.menu.invoke` id `ui.wireframe` | `{id}` | Show mesh wireframe: shows or hides the mesh wireframe in the 3D and 2D views (the Display Settings check box). It has no menu entry and no default key; bind it in Settings > Shortcuts. The key bindings `camera.next` and `camera.previous` (Select next camera `>`, Select previous camera `<`) and `ui.mode.bake` (F8) run the same commands as before |
 | `ui.reset` | | resets the panels, view settings and interface language without asking for confirmation. Other preferences and shortcuts stay |
 | `ui.bake.start` | `{ts?: index \| [indices]}` (default: the sets ticked in Bake mode) | Opens Bake mode and bakes in the background like the Bake button: the 3D view shows the maps landing on the model as they finish (see *Live bake preview*). → the `bake.preview` state. Errors when a bake is already running |
 | `ui.bake.cancel` | | Stops the running bake and restores the previous view mode. Finished sets stay applied. Eligible maps from the current set are kept in one undo step (see *Live bake preview*) |
-| `ui.set` | fields of the UI state, e.g. `{"layout": "Only3D"}`; `dock` is the panel layout, a craft-ui docking `Workspace` (`{version, layout: {root, floating}, hidden}`; `root` is a tree of `Split`, `Tabs` and `Stack` nodes over the panels `Viewport`, `Assets`, `TextureSetList`, `Layers`, `TextureSetSettings`, `Properties`, `Display`, `Shader`, `History`, `Log`, `BakingLog`, `MeshMapBakers`, `BakeMaps`, `BakeSettings`, `Export` and `Renderer` (a floating window holding one right-bar panel is that panel undocked); `hidden` lists where each closed panel was, so reopening it puts it back; a layout that does not read or has no docked `Viewport` becomes the default), `prefs` the settings (`{"language": "ja", "viewport_texture": 1, "brightness": "light", "accent": "blue"}`; missing fields take their defaults; `brightness` is `dark`, `mediumDark` (default), `mediumLight` or `light`, `accent` `copper` (default), `coral`, `blue`, `violet`, `green`, `amber` or `pink`, applied on the next frame; `system_title_bar` `true` has the system draw the title bar from the next start), `keymap` the custom shortcuts (`{"file.save": "F5"}`, `""` unbinds), `log_channel` the Log panel's tab (`General` or `Assets`) | `null` |
+| `ui.set` | fields of the UI state, e.g. `{"layout": "Only3D"}`; `dock` is the panel layout, a waraq-ui docking `Workspace` (`{version, layout: {root, floating}, hidden}`; `root` is a tree of `Split`, `Tabs` and `Stack` nodes over the panels `Viewport`, `Assets`, `TextureSetList`, `Layers`, `TextureSetSettings`, `Properties`, `Display`, `Shader`, `History`, `Log`, `BakingLog`, `MeshMapBakers`, `BakeMaps`, `BakeSettings`, `Export` and `Renderer` (a floating window holding one right-bar panel is that panel undocked); `hidden` lists where each closed panel was, so reopening it puts it back; a layout that does not read or has no docked `Viewport` becomes the default), `prefs` the settings (`{"language": "ja", "viewport_texture": 1, "brightness": "light", "accent": "blue"}`; missing fields take their defaults; `brightness` is `dark`, `mediumDark` (default), `mediumLight` or `light`, `accent` `copper` (default), `coral`, `blue`, `violet`, `green`, `amber` or `pink`, applied on the next frame; `system_title_bar` `true` has the system draw the title bar from the next start), `keymap` the custom shortcuts (`{"file.save": "F5"}`, `""` unbinds), `log_channel` the Log panel's tab (`General` or `Assets`) | `null` |
 | `viewport.screenshot` | `{view?: "3d" \| "2d"}` | `{width, height, png}` (PNG, base64) |
 | `ui.screenshot` | | `{width, height, png}` of the whole window, after the next frame |
 | `ui.resize` | `{width, height}` | Sets the window's inner size in points (640–7680), leaving maximized state; for recordings and screenshots at a fixed size |
@@ -435,8 +435,8 @@ A minimal client (Python, for illustration):
 ```python
 import json, os, socket, tempfile
 port = 7878
-token = os.environ.get("TEXTURECRAFT_CONTROL_TOKEN") or open(
-    os.path.join(tempfile.gettempdir(), f"texturecraft-control-{port}.token")).read().strip()
+token = os.environ.get("TEXTUREWARAQ_CONTROL_TOKEN") or open(
+    os.path.join(tempfile.gettempdir(), f"texturewaraq-control-{port}.token")).read().strip()
 s = socket.create_connection(("127.0.0.1", port)); f = s.makefile("rw")
 def call(method, params=None, _id=[0]):
     _id[0] += 1
@@ -474,11 +474,11 @@ rays on the CPU), `show_world_axes` (the 3D view's X, Y and Z corner, default tr
 (the folders the shelf scans for saved smart materials and masks). `live_preview_baking` enables
 the automatic Bake mode map preview when the panel's Map Preview switch is also on.
 `show_keyboard_helper`, `only_selected_material_when_painting` and `save_preprocessed_scene_files`
-are stored preferences for future use. Cooked material maps and packages for MaterialCraft go to
+are stored preferences for future use. Cooked material maps and packages for MaterialWaraq go to
 the `work` folder of `local_cache_directory`; an empty or relative path selects the app's per-user
 cache directory, or the profile cache for Nightly.
 For example, the `libraries` field can contain `[{"name": "Studio", "path": "/assets/studio"}]`.
-Use an absolute path on the host running TextureCraft. To change one preference, read `state.prefs`
+Use an absolute path on the host running TextureWaraq. To change one preference, read `state.prefs`
 with `ui.inspect`, update that field and send the full `prefs` object to `ui.set`.
 A `prefs` object without `language` sets the system language (`""`), the default.
 
@@ -486,32 +486,32 @@ A `prefs` object without `language` sets the system language (`""`), the default
 
 `texturewaraq-cli mcp` speaks MCP on stdin/stdout (stdout carries only protocol messages).
 
-- **Open window** (plain `mcp`): while agents may use TextureCraft (Edit › Settings › AI Agents ›
-  *Let AI agents use this window*; with the suite's `AI-MCP` flag, ArtCraft Launcher › Settings ›
-  AI agents › *Let AI agents use Craft apps* naming TextureCraft instead), each tool call goes to the
+- **Open window** (plain `mcp`): while agents may use TextureWaraq (Edit › Settings › AI Agents ›
+  *Let AI agents use this window*; with the suite's `AI-MCP` flag, Waraq Hub › Settings ›
+  AI agents › *Let AI agents use Waraq apps* naming TextureWaraq instead), each tool call goes to the
   open window, which `mcp` finds by itself before every call: no port or token in the MCP client's
   configuration. See [Agents in the open window](#agents-in-the-open-window). While agents are off,
-  the session works without a window (headless, below). While agents may use TextureCraft but it is
+  the session works without a window (headless, below). While agents may use TextureWaraq but it is
   closed, `--when-closed launch|headless|error` decides (with the `AI-MCP` flag also Edit › Settings ›
-  AI Agents › *When TextureCraft is closed*, which `--when-closed` overrides): open TextureCraft and wait for
+  AI Agents › *When TextureWaraq is closed*, which `--when-closed` overrides): open TextureWaraq and wait for
   it, work without a window in the agent folders (a `--read-root` or `--write-root` given to `mcp`
   replaces the agent folder for its direction), or answer with an error asking to open it. A
-  session that went without a window (TextureCraft closed, or agents off) stays so until the MCP
+  session that went without a window (TextureWaraq closed, or agents off) stays so until the MCP
   client restarts it, so the project doesn't move under the agent: restart the client after opening
-  TextureCraft or turning agents on.
+  TextureWaraq or turning agents on.
 - **Headless** (`--headless`, or agents off): an in-process session that starts on the material ball (1024).
   Files are reachable only below the roots given at launch, as forward-slash paths relative to
   them: `--read-root <dir>` for `project_open` / `mesh_import` / `mesh_reimport` / `bake_mesh_add`,
   `--write-root <dir>` for `project_save` / `material_save` / `textures_export` / `mesh_export`
-  (`--automation-read-root` / `--automation-write-root`, as in the other crafting apps, are the
-  same flags). `--headless`, and plain `mcp` started while TextureCraft's own consent is off (or
+  (`--automation-read-root` / `--automation-write-root`, as in the other building apps, are the
+  same flags). `--headless`, and plain `mcp` started while TextureWaraq's own consent is off (or
   Allow Agent Control is off) without the `AI-MCP` flag, refuse to start unless both roots are set.
   With the flag plain `mcp` starts without them; while the launcher's switch keeps agents out it
   then has file access only below roots given to it, none without them. `..`, absolute
   paths, drive letters, device names and symlink or junction escapes are refused.
 - **Bridge** (still works for now, but deprecated and going away in the next release; it says so on stderr): `--bridge <port>`
-  forwards to a running `texturecraft --control <port>` (token from `--token`,
-  `TEXTURECRAFT_CONTROL_TOKEN` or the app's token file). The path tools are unavailable there;
+  forwards to a running `texturewaraq --control <port>` (token from `--token`,
+  `TEXTUREWARAQ_CONTROL_TOKEN` or the app's token file). The path tools are unavailable there;
   `project_save` without a path invokes File › Save. It takes neither `--headless` nor
   `--when-closed`.
 
@@ -521,7 +521,7 @@ the files a project names) and any command given a `path` or `dir`, at the top l
 a `files` entry (`resource.import`, `material.save`, `material.load`, `textureSet.meshMap.import`, …), in both modes: use the workspace tools below. `resource.text`
 takes a font family, not a path: it reads only the system's font folders.
 
-`file.close` leaves no project open: `session.inspect` then reports `projectOpen: false`, `command.list` marks every command but the project-independent ones as not enabled: the ones that open or create a project (`file.open`, `file.new`, `project.new`, `project.sample`), `project.inspect`, `viewport.frame`, `project.templates`, the `export.preset*` commands (`export.presets`, `export.preset.get`, `export.preset.save`, `export.preset.remove`) and the library and preset listings (`brush.preset.list`, `alpha.list`, `filter.list`, `material.list`, `mask.smart.list`, `text.fonts`), each still subject to its own enabled check. The rest are refused with "no project is open" until a project is opened or created. A `texturecraft --control` run starts with the sample project (an empty material ball with `--empty`); the app without `--control` starts with no project.
+`file.close` leaves no project open: `session.inspect` then reports `projectOpen: false`, `command.list` marks every command but the project-independent ones as not enabled: the ones that open or create a project (`file.open`, `file.new`, `project.new`, `project.sample`), `project.inspect`, `viewport.frame`, `project.templates`, the `export.preset*` commands (`export.presets`, `export.preset.get`, `export.preset.save`, `export.preset.remove`) and the library and preset listings (`brush.preset.list`, `alpha.list`, `filter.list`, `material.list`, `mask.smart.list`, `text.fonts`), each still subject to its own enabled check. The rest are refused with "no project is open" until a project is opened or created. A `texturewaraq --control` run starts with the sample project (an empty material ball with `--empty`); the app without `--control` starts with no project.
 
 The desktop control channel accepts `rebuildUvs: true` on `file.new` to generate a new UV layout.
 The default keeps a complete authored layout and unwraps meshes that need UVs, including on reopen.
@@ -535,15 +535,15 @@ With `rebuildUvs: true`, the project file saves the generated layout. Reopening 
 | `command_run` | `{id, params?}` | Any command by id |
 | `command_batch` | `{steps: [{id, params?}]}` | Stops at the first error: `{completed, results, failed: {index, id, error}}` (a tool error) |
 | `project_new` | `{mesh?, resolution?, name?, template?}` | Built-in mesh: material_ball, sphere, cube, rounded_cube, cylinder, torus, plane, crate; `template` names a project template (`project.templates`, listed as `{name, label, builtin, ...}`; the label the New project list shows is "Default (OpenPBR)", "<name> (starter_assets)" or "<name> (your_assets)", and `template` takes the name or the label) |
-| `project_open` | `{path}` | `.tcraft` or a mesh file, relative to the read root |
-| `project_save` | `{path?}` | `.tcraft` (appended if missing), relative to the write root |
+| `project_open` | `{path}` | `.twaraq` or a mesh file, relative to the read root |
+| `project_save` | `{path?}` | `.twaraq` (appended if missing), relative to the write root |
 | `mesh_import` | `{path, resolution?}` | New project from .glb/.gltf/.fbx/.dae/.usd/.usda/.usdc/.usdz/.abc/.obj/.ply/.stl; a .gltf's buffers and images and a loose USD layer's textures are read from its folder |
 | `mesh_reimport` | `{path?, preserveStrokes?}` | Reimport the mesh from a file, or (no path) from the project's own copy; bridge mode supports only the latter |
 | `mesh_export` | `{path, format?, recomputeNormals?}` | The mesh as obj, glb, usda, usdc or usdz below the write root; `recomputeNormals: true` writes smooth area-weighted normals on the exported copy (default false) (obj: its .mtl and textures, usda / usdc: textures next to it) → `{path, textures?}` |
 | `bake_mesh_add` | `{path, cage?}` | Add a high-definition mesh for baking, or set the cage → `{name, meshes}` |
 | `resource_import` | `{path}` | Image resource (png, jpg, tga, tif, bmp, webp, exr, hdr) → its name, for `layer.add.image` / `tool.stencil`, or as a mesh map instead of baking it: `textureSet.meshMap.set {ts?, map, image}` (`textureSet.meshMap.clear {ts?, map}` empties the slot); call it once per baked map file (the desktop app's `textureSet.meshMap.import`, which takes host paths, is refused through `command_run`) |
 | `material_save` | `{path, layer?, name?}` | A layer or folder as a `.tcmat` smart material below the write root |
-| `material_load` | `{path}` | Add a `.tcmat` smart material, a MaterialCraft `.mcmat` material or a `.mcraft` package above the selection |
+| `material_load` | `{path}` | Add a `.tcmat` smart material, a MaterialWaraq `.mcmat` material or a `.mwaraq` package above the selection |
 | `textures_export` | `{dir, preset?, ts?, format?, padding?, size?}` | Writes files below the write root |
 | `bake` | `{ts?, resolution?, maps?, cpu?}` | Mesh maps for generators and smart materials; rays on the GPU when there is one (`cpu: true`: on the CPU). Per-map ray settings (`ao`, `thickness`, `bentNormal`: rays, maxDistance, spread, distribution; AO ignoreBackface, selfOcclusion) are `bake.settings` parameters |
 | `paint_stroke` | `{points, viewport?, color?, roughness?, metallic?, height?, size?, hardness?}` | Paint tool + brush material + `tool.stroke`; points in viewport pixels |
@@ -561,33 +561,33 @@ sizes share one space: the default render size is the session viewport (1280×80
 A typical agent run: `project_new {"mesh": "sphere"}` → `command_run layer.add.fill
 {"color": "#336699", "roughness": 0.2}` → `bake {"resolution": 512}` → `command_run
 mask.add.black` → `command_run effect.add.generator {"generator": "edgeWear"}` →
-`session_inspect` → `viewport_render` → `project_save {"path": "ball.tcraft"}` →
+`session_inspect` → `viewport_render` → `project_save {"path": "ball.twaraq"}` →
 `textures_export {"dir": "textures", "preset": "glTF PBR Metal Roughness"}`.
 
 ### Agents in the open window
 
-Without the suite's `AI-MCP` flag, TextureCraft's own consent decides whether agents may use the
+Without the suite's `AI-MCP` flag, TextureWaraq's own consent decides whether agents may use the
 open window: Edit › Settings › AI Agents › *Let AI agents use this window* (`connectAgents` in the
 settings folder's `agents.json`, off by default) lets them in, and *Allow Agent Control* off refuses
 them either way. A file without `connectAgents`, also one an earlier version saved with a Control
 Port, reads as off; only a saved `true` lets agents in. The page then shows where the link
 stands. Only the person changes this: the Settings window's OK saves it, agent requests can't reach
-the settings folder's files, refuse `ui.set` of preferences and have no clicks or keys to press OK. With the flag, the ArtCraft Launcher's *Settings › AI agents*
+the settings folder's files, refuse `ui.set` of preferences and have no clicks or keys to press OK. With the flag, the Waraq Hub's *Settings › AI agents*
 switch decides instead (the page then also sets the agent folders and what happens while
-TextureCraft is closed). While agents are allowed, the window serves its control channel on loopback (`127.0.0.1`, Edit › Settings
+TextureWaraq is closed). While agents are allowed, the window serves its control channel on loopback (`127.0.0.1`, Edit › Settings
 › AI Agents › *Control Port*, 0 picks a free port) and publishes where in its settings folder
 (`agent-connection.json`, beside `ui.json`: the port, its process id and the token file
 `agent-control.token`, owner-only). Plain `texturewaraq-cli mcp` reads that file before every tool call,
 checks that the process is still running, and signs in with the challenge handshake: the window
 first proves it holds the token, and the token itself never crosses the wire. When agents are turned
 off, the server stops and the file goes, without a restart; a file a crashed run left behind is
-removed at the next start. A Nightly profile and a run with `TEXTURECRAFT_NO_PREFS` take no agents;
+removed at the next start. A Nightly profile and a run with `TEXTUREWARAQ_NO_PREFS` take no agents;
 with `--control` the launch options manage the control channel for the whole run. The consent and
-*Allow Agent Control* govern this agent link only: `texturecraft --control <port>` starts its own
+*Allow Agent Control* govern this agent link only: `texturewaraq --control <port>` starts its own
 control server whatever they say, which the deprecated `mcp --bridge <port>` can use.
 
 Agents open and save files only in the agent folders of Edit › Settings › AI Agents (*Folder agents
-can open from*, *Folder agents can save to*, set there with the `AI-MCP` flag), or `Documents/Waraq/Agents/TextureCraft` for an
+can open from*, *Folder agents can save to*, set there with the `AI-MCP` flag), or `Documents/Waraq/Agents/TextureWaraq` for an
 empty one; `agent_folders` names them. In the window:
 
 - The path tools (`project_open`, `project_save`, `mesh_import`, `mesh_reimport`, `mesh_export`,
@@ -603,15 +603,15 @@ empty one; `agent_folders` names them. In the window:
   `file.close`, `project.new`, `project.sample`): it saves first, or asks the person.
 - Screenshots are downscaled to 2048 px a side, so a reply stays within the agent server's 8 MiB.
 
-TextureCraft writes no MCP client configuration: register `texturewaraq-cli mcp` as below. The
-ArtCraft Launcher, where it is used, adds one `ArtCraft` entry for every Craft app instead.
+TextureWaraq writes no MCP client configuration: register `texturewaraq-cli mcp` as below. The
+Waraq Hub, where it is used, adds one `Waraq` entry for every Waraq app instead.
 
 ### Setting up an MCP client
 
 An MCP client starts `texturewaraq-cli mcp` itself and speaks MCP with it on stdin/stdout; you
 register the command. Install the CLI from the root of a checkout with
-`cargo install --path apps/texturecraft-cli --locked` (it lands in Cargo's `bin` folder), or build
-it with `cargo build --release -p texturecraft-cli` and use `target/release/texturecraft-cli`
+`cargo install --path apps/texturewaraq-cli --locked` (it lands in Cargo's `bin` folder), or build
+it with `cargo build --release -p texturewaraq-cli` and use `target/release/texturewaraq-cli`
 (`.exe` on Windows) from there. Register it by its absolute path, so the client finds it whatever
 folder it starts in.
 
@@ -619,21 +619,21 @@ folder it starts in.
 `mcp` refuses to start without both roots and reaches no file outside them.
 
 ```sh
-claude mcp add texturecraft -- /abs/path/to/texturecraft-cli mcp --headless --read-root /work/project --write-root /work/project
+claude mcp add texturewaraq -- /abs/path/to/texturewaraq-cli mcp --headless --read-root /work/project --write-root /work/project
 ```
 
-**In the open window**: turn agents on in TextureCraft (Edit › Settings › AI Agents › *Let AI
-agents use this window*; with the suite's `AI-MCP` flag the ArtCraft Launcher's switch instead, see
+**In the open window**: turn agents on in TextureWaraq (Edit › Settings › AI Agents › *Let AI
+agents use this window*; with the suite's `AI-MCP` flag the Waraq Hub's switch instead, see
 [Agents in the open window](#agents-in-the-open-window)), then register plain `texturewaraq-cli mcp`,
 no `--headless` and no roots. Tool calls go to the open window, found through
 `agent-connection.json`; the agent folders hold its files. A session that went without a window
-(TextureCraft closed, or agents off) stays so until the MCP client restarts it, so restart the client
-after opening TextureCraft or turning agents on. While agents are off when it starts, plain `mcp`
+(TextureWaraq closed, or agents off) stays so until the MCP client restarts it, so restart the client
+after opening TextureWaraq or turning agents on. While agents are off when it starts, plain `mcp`
 works without a window and needs both roots; with the `AI-MCP` flag it starts without them (see
 [MCP server](#mcp-server)).
 
 ```sh
-claude mcp add texturecraft -- /abs/path/to/texturecraft-cli mcp
+claude mcp add texturewaraq -- /abs/path/to/texturewaraq-cli mcp
 ```
 
 The same as a JSON entry (a project `.mcp.json`, or the client's own configuration file), here on
@@ -642,7 +642,7 @@ Windows, headless:
 ```json
 {
   "mcpServers": {
-    "texturecraft": {
+    "texturewaraq": {
       "command": "C:\\Users\\me\\.cargo\\bin\\texturewaraq-cli.exe",
       "args": ["mcp", "--headless", "--read-root", "C:\\Users\\me\\Texturing", "--write-root", "C:\\Users\\me\\Texturing"]
     }
@@ -657,7 +657,7 @@ For the open window, `args` is `["mcp"]`.
 `texturewaraq-cli serve` keeps one headless session open and answers the control channel's
 envelope on stdin/stdout (no authentication: the caller started the process). With
 `--port <port>` it listens on `127.0.0.1:<port>` instead, with the same `auth` handshake and
-token rules as the app (a generated token goes to `<temp>/texturecraft-control-<port>.token`).
+token rules as the app (a generated token goes to `<temp>/texturewaraq-control-<port>.token`).
 File access follows `--read-root` / `--write-root` as for MCP.
 
 | Method | Params |
@@ -702,7 +702,7 @@ saved with the project): `resource.import {path}`, the images `file.importPbrFol
 (not ORM channels split out, not archive entries), the images of `file.importMaterialX` and the files of
 `textureSet.meshMap.import` (with their mesh map: an update resamples it while it still holds what the
 old file gave it, so a bake or another image set over it since is kept). The shelf's Resources Updater
-window lists the project's images and linked MaterialCraft packages. It checks image files when it opens, on
+window lists the project's images and linked MaterialWaraq packages. It checks image files when it opens, on
 Refresh, twice a second while it stays open, once after a project opens and when the app gets the
 focus back; a notice ("N resources changed on disk", with an Update button) appears when the set of
 outdated resources differs from the last notice. A file whose size matches but whose time changed is
@@ -711,7 +711,7 @@ modification time, each check compares its contents.
 
 | Command | Params and result |
 |---|---|
-| `resource.status` | `{}` → `{resources: [{name, status, path?, error?}], total, outdated}`; `status` is `outdated` (the file's size or contents differ from the resource), `missing` (the file is gone or unreadable, `error` says why), `upToDate`, `noSource` (made in the app or imported without a path) or `material` (the package of a linked MaterialCraft material, stored in the project without a source file); outdated first, then by name. An equal-size file is compared when its modification time changed or is unknown |
+| `resource.status` | `{}` → `{resources: [{name, status, path?, error?}], total, outdated}`; `status` is `outdated` (the file's size or contents differ from the resource), `missing` (the file is gone or unreadable, `error` says why), `upToDate`, `noSource` (made in the app or imported without a path) or `material` (the package of a linked MaterialWaraq material, stored in the project without a source file); outdated first, then by name. An equal-size file is compared when its modification time changed or is unknown |
 | `resource.update` | `{names?: [name]}` (default: every outdated resource) → `{updated, failed: [{name, error}]}`: reads the files again and replaces the resources' bytes and pixels under the same names, so every layer, mask and view using them recomposites; one undo step, none when nothing changed. A file that cannot be read fails alone; when none could be read the command is an error. Unknown names and resources without a file are refused |
 | `resource.relink` | `{name, path}` → `{name, path}`: an image resource takes the image file's pixels (within the image import limits) and follows that file from then on; one undo step |
 
@@ -783,7 +783,7 @@ does it.
 ## Smart masks
 
 `mask.smart.list` lists the built-in smart masks and `mask.smart.apply {name, layer?}` replaces a
-layer's mask with one. A user smart mask is a layer's mask saved as a `.tcmask` file (the `.tcraft`
+layer's mask with one. A user smart mask is a layer's mask saved as a `.tcmask` file (the `.twaraq`
 container holding one layer with the mask): all effects with their parameters, painted pixels and the
 images they read.
 
@@ -821,7 +821,7 @@ a copy).
 
 ## Camera bookmarks
 
-Saved cameras (`Project.cameras`, stored in the `.tcraft` file) are the camera bookmarks.
+Saved cameras (`Project.cameras`, stored in the `.twaraq` file) are the camera bookmarks.
 `camera.add {name?}` saves the current view, `camera.list` lists them (`current` is the one the view
 is at), `camera.select {index? | name?}` restores one, `camera.rename {index? | name?, to}` and
 `camera.remove {index? | name?}` edit them. `camera.bookmark1` … `camera.bookmark9` (Ctrl+1 … Ctrl+9)
@@ -881,7 +881,7 @@ tangent-space form.
 
 ## Colour swatches
 
-The project's swatches (`Project.swatches`, linear RGB, stored in the `.tcraft` file; projects without any
+The project's swatches (`Project.swatches`, linear RGB, stored in the `.twaraq` file; projects without any
 save none) are the Swatches row under the colour picker. `swatch.list` lists them, `swatch.add {color}`
 (`[r, g, b]` linear or `"#rrggbb"`, clamped to 0..1) adds one at the end and
 `swatch.remove {index}` removes one; `project.inspect` shows them as `swatches`. Applying a swatch is an
@@ -894,7 +894,7 @@ its Material section). `layer.fill.material {layer? | effect?, material}` sets e
 material writes from it, turns those channels on and the others off, and keeps the fill's projection;
 `material: null` returns the channels to their defaults (a content fill effect keeps the channels it
 changes, at their defaults); setting what the fill already holds adds no undo step. Smart materials (folders of layers) are added
-with `material.apply` instead. The command rejects linked MaterialCraft fills. The fill remembers the material (`Fill.material`, saved only when set;
+with `material.apply` instead. The command rejects linked MaterialWaraq fills. The fill remembers the material (`Fill.material`, saved only when set;
 `project.inspect` shows it as `material`) until a channel's source is set on its own with
 `layer.fill.set`. A plain material added from the shelf names its fill the same way.
 
@@ -928,9 +928,9 @@ with `material.apply` instead. The command rejects linked MaterialCraft fills. T
   rotation and scale. Projection Depth, crop and culling stay. Each reset is one undo step, or none
   when nothing changes.
 
-## MaterialCraft materials
+## MaterialWaraq materials
 
-A v3 `.mcmat` holds a published SBS graph and its source assets. TextureCraft uses the shared `craft-mcmat` reader and cooks the archive through `materialcraft-cli`. The resulting fill stores its channel textures and the original archive in the project. Linked cooks use the Settings percentage of available RAM. A cook that exceeds the estimated budget reports the required and configured byte counts without replacing the current fill. Its exposed values, presets and mesh-map inputs appear in `project.inspect`. Republish older MCMAT files from their original authoring project. Procedural imports and re-cooks require the desktop CLI. Saved projects retain their baked maps for use in the browser.
+A v3 `.mcmat` holds a published SBS graph and its source assets. TextureWaraq uses the shared `waraq-mcmat` reader and cooks the archive through `materialwaraq-cli`. The resulting fill stores its channel textures and the original archive in the project. Linked cooks use the Settings percentage of available RAM. A cook that exceeds the estimated budget reports the required and configured byte counts without replacing the current fill. Its exposed values, presets and mesh-map inputs appear in `project.inspect`. Republish older MCMAT files from their original authoring project. Procedural imports and re-cooks require the desktop CLI. Saved projects retain their baked maps for use in the browser.
 
 Saving and linked cooks share one reservation for the configured RAM allowance. Autosave waits
 until a cook releases the reservation. An explicit save or cook that conflicts with the other
@@ -938,17 +938,17 @@ operation returns a busy error and can be retried.
 
 | Command | Params |
 |---|---|
-| `material.load` | `{path, above?, inside?, index?}`: `.tcmat`, `.mcmat` or `.mcraft` (cooked first) |
+| `material.load` | `{path, above?, inside?, index?}`: `.tcmat`, `.mcmat` or `.mwaraq` (cooked first) |
 | `material.link.set` | `{layer?, id, value, cook?: true}`: a number, `[..]`, a bool, `"#rrggbb"` or a typed `{"t", "v"}`; re-cooks unless `cook: false` |
 | `material.link.preset` | `{layer?, name, cook?: true}` |
 | `material.link.map` | `{layer?, channel, output}`: the channel reads another output of the material |
 | `material.link.resolution` | `{layer?, relative: -3..3 \| fixed: 128..8192, cook?: true}`: the size the material cooks at |
 | `material.link.cook` | `{layer?}`: re-cook at its picked resolution (default: the texture set's) with its baked mesh maps (after a bake or a resize) |
-| `material.link.saveSource` | `{layer?, path}`: the original linked source with its `.mcmat`, `.mcraft` or `.sbs` extension |
+| `material.link.saveSource` | `{layer?, path}`: the original linked source with its `.mcmat`, `.mwaraq` or `.sbs` extension |
 
-For a 1024-pixel texture set, TextureCraft requests `materialcraft-cli export source.mcmat maps --profile maps --size 1024x1024` with repeated `--set` and `--input` arguments. It discovers the published image inputs through `info` when the texture set supplies mesh maps. The desktop worker decodes the returned maps before installing the fill at its original drop target. The executable is resolved from
-`$MATERIALCRAFT_CLI`, else `materialcraft-cli` next to the TextureCraft executable, else in a `MaterialCraft` folder beside TextureCraft's own folder (the launcher's layout), else on `PATH`
-(the app is `$MATERIALCRAFT` / `materialcraft`). Baked maps feed graph input nodes whose identifier
+For a 1024-pixel texture set, TextureWaraq requests `materialwaraq-cli export source.mcmat maps --profile maps --size 1024x1024` with repeated `--set` and `--input` arguments. It discovers the published image inputs through `info` when the texture set supplies mesh maps. The desktop worker decodes the returned maps before installing the fill at its original drop target. The executable is resolved from
+`$MATERIALWARAQ_CLI`, else `materialwaraq-cli` next to the TextureWaraq executable, else in a `MaterialWaraq` folder beside TextureWaraq's own folder (the launcher's layout), else on `PATH`
+(the app is `$MATERIALWARAQ` / `materialwaraq`). Baked maps feed graph input nodes whose identifier
 matches the map's shared id (`ambientOcclusion`, `curvature`, `thickness`, `position`,
 `worldNormal`, `normal`, `height`, `id`, `bentNormal`, `opacity`, `colorMap`, `worldDirection`;
 case and underscores ignored; `normal` and `bentNormal` are tangent space, OpenGL green). Usages
@@ -961,19 +961,19 @@ set.
 ```sh
 texturewaraq-cli --version                                   # texturewaraq-cli 0.1.0 (abc1234 2026-10-14)
 texturewaraq-cli info model.glb                              # triangles, materials, UV report
-texturewaraq-cli info project.tcraft                         # texture sets, layers, baked maps
+texturewaraq-cli info project.twaraq                         # texture sets, layers, baked maps
 texturewaraq-cli commands --filter mask --json
-texturewaraq-cli new builtin:material_ball ball.tcraft --resolution 1024 --sample   # mesh maps baked at ≤ 1024 px
-texturewaraq-cli new model.glb model.tcraft --resolution 2048
-texturewaraq-cli run ball.tcraft layer.add.fill '{"color":"#c08040","metallic":1}' -o ball.tcraft --in-place
+texturewaraq-cli new builtin:material_ball ball.twaraq --resolution 1024 --sample   # mesh maps baked at ≤ 1024 px
+texturewaraq-cli new model.glb model.twaraq --resolution 2048
+texturewaraq-cli run ball.twaraq layer.add.fill '{"color":"#c08040","metallic":1}' -o ball.twaraq --in-place
 texturewaraq-cli batch script.json
-texturewaraq-cli bake model.tcraft --resolution 2048 --maps ambientOcclusion,curvature,thickness --in-place
-texturewaraq-cli export model.tcraft out/ --preset "Unreal Engine (Packed)" --format png --size 2048
-texturewaraq-cli render ball.tcraft ball.png --size 1280x800 --view 3d --yaw 30 --pitch 15
-texturewaraq-cli render scene.tcraft hero.png --size 1200x900 --camera Hero --samples 2048   # a saved camera (camera.add), path traced
+texturewaraq-cli bake model.twaraq --resolution 2048 --maps ambientOcclusion,curvature,thickness --in-place
+texturewaraq-cli export model.twaraq out/ --preset "Unreal Engine (Packed)" --format png --size 2048
+texturewaraq-cli render ball.twaraq ball.png --size 1280x800 --view 3d --yaw 30 --pitch 15
+texturewaraq-cli render scene.twaraq hero.png --size 1200x900 --camera Hero --samples 2048   # a saved camera (camera.add), path traced
 ```
 
-`<input>` is a `.tcraft` project, a mesh file or `builtin:<id>`. A batch script is a list of
+`<input>` is a `.twaraq` project, a mesh file or `builtin:<id>`. A batch script is a list of
 steps or an object with an optional input and output (paths relative to the current directory):
 
 ```json
@@ -984,12 +984,12 @@ steps or an object with an optional input and output (paths relative to the curr
     {"id": "bake.run", "params": {"resolution": 512}},
     {"id": "material.apply", "params": {"material": "iron_rusted"}}
   ],
-  "save": "rusty.tcraft"
+  "save": "rusty.twaraq"
 }
 ```
 
 Every subcommand, `mcp` and `serve` work with the desktop app's saved settings (`ui.json` in the
-app's settings folder, or `TEXTURECRAFT_DATA_DIR`): the project open limit, worker threads, the
+app's settings folder, or `TEXTUREWARAQ_DATA_DIR`): the project open limit, worker threads, the
 cores and RAM share kept for file work, GPU raytracing for bakes, undo history steps, the cache
 budget, the background color of renders and the local cache directory. A local run also loads the
 brushes, project templates and export templates of the data folder (`mcp` and `serve` with roots
@@ -1002,7 +1002,7 @@ traces (`--samples`). Like the desktop app, it takes the high-performance GPU; `
 (part of the adapter's name or backend) or `WGPU_POWER_PREF` (`high`, `low` or `none`) picks another.
 `WGPU_BACKEND` narrows the list first, so a name on a backend it leaves out matches nothing.
 
-`texturewaraq-cli` follows [RFC-0018](https://github.com/storytold/craft-contrib/blob/main/rfcs/0018-cli-conventions.md)
+`texturewaraq-cli` follows [RFC-0018](https://github.com/storytold/waraq-contrib/blob/main/rfcs/0018-cli-conventions.md)
 (command-line conventions); `texturewaraq-cli --help` and `<subcommand> --help` are the reference for every flag.
 Exit status: 0 success, 1 a command failed, 2 a usage error (an unknown or repeated flag, a bad value, flags that
 conflict or that the subcommand doesn't use, all checked before any file is touched), and 128 plus the signal number
@@ -1011,10 +1011,10 @@ when a signal ends the process. Errors are `error: <message>` on stderr. `--vers
 stderr and exit 2. `info`, `run`, `batch` and `bake` print JSON because agents read it; `commands --json` prints the
 list as JSON where it prints a table without it.
 
-- **Environment.** `TEXTURECRAFT_CONTROL_TOKEN` is the one variable the CLI reads for a flag (`mcp --bridge`'s
+- **Environment.** `TEXTUREWARAQ_CONTROL_TOKEN` is the one variable the CLI reads for a flag (`mcp --bridge`'s
   `--token`; `serve --port` reads it for its own token). The flag wins, an empty or blank variable counts as unset,
   and `--help` never shows its value. No variable grants file access (roots come from `--read-root`/`--write-root`)
-  or replaces a file. The app's own `TEXTURECRAFT_NO_PREFS` is a setting of the app, not a flag fallback.
+  or replaces a file. The app's own `TEXTUREWARAQ_NO_PREFS` is a setting of the app, not a flag fallback.
 - **Replacing files.** `run -o` and `bake -o` onto the project they opened, and `bake` of a project without `-o`,
   need `--in-place`; `render` and `new` never replace their input, and `bake` of a mesh needs `-o`.
 - **Packages.** The Linux packages (deb, rpm, tar.gz) and the FreeBSD package install `texturewaraq-cli`'s man pages

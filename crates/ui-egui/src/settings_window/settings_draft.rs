@@ -1,4 +1,4 @@
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::keymap::Keymap;
 use crate::state::Prefs;
 
@@ -18,10 +18,10 @@ pub struct SettingsDraft {
     /// The Libraries page's Name and Path fields.
     pub library_name: String,
     pub library_path: String,
-    /// The AI Agents page's values under [`AGENTS`] (`craft_control::agents::AgentSettings`), as the
+    /// The AI Agents page's values under [`AGENTS`] (`waraq_control::agents::AgentSettings`), as the
     /// shared Agents page edits them.
     #[cfg(not(target_arch = "wasm32"))]
-    pub agents: craft_ui::patterns::preferences::SettingsDraft,
+    pub agents: waraq_ui::patterns::preferences::SettingsDraft,
 }
 
 /// The key the AI Agents page keeps the agent settings under in [`SettingsDraft::agents`].
@@ -29,7 +29,7 @@ pub struct SettingsDraft {
 pub const AGENTS: &str = "agents";
 
 impl SettingsDraft {
-    pub(super) fn of(app: &TextureCraftApp) -> SettingsDraft {
+    pub(super) fn of(app: &TextureWaraqApp) -> SettingsDraft {
         #[cfg(not(target_arch = "wasm32"))]
         static NEXT_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
@@ -44,7 +44,7 @@ impl SettingsDraft {
             library_path: String::new(),
             #[cfg(not(target_arch = "wasm32"))]
             agents: {
-                let mut draft = craft_ui::patterns::preferences::SettingsDraft::default();
+                let mut draft = waraq_ui::patterns::preferences::SettingsDraft::default();
                 if let Some(agents) = &app.agents
                     && let Err(error) = draft.replace(&serde_json::json!({ AGENTS: shown_agent_settings(agents) }))
                 {
@@ -57,14 +57,14 @@ impl SettingsDraft {
 
     /// The agent settings the AI Agents page shows now; `None` when they don't read as settings.
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn agent_settings(&self) -> Option<craft_control::agents::AgentSettings> {
+    pub fn agent_settings(&self) -> Option<waraq_control::agents::AgentSettings> {
         self.agents.get(AGENTS)
     }
 
     /// TextureWaraq's own agents consent the AI Agents page shows now (`connectAgents`).
     #[cfg(not(target_arch = "wasm32"))]
     pub fn connect_agents(&self) -> Option<bool> {
-        self.agents.get(&format!("{AGENTS}.{}", texturecraft_automation::agents::CONNECT_AGENTS))
+        self.agents.get(&format!("{AGENTS}.{}", texturewaraq_automation::agents::CONNECT_AGENTS))
     }
 
     /// Whether the Name and Path fields make a new location: both filled, a name not taken yet.
@@ -82,7 +82,7 @@ impl SettingsDraft {
 fn shown_agent_settings(agents: &crate::agents::Agents) -> serde_json::Value {
     let mut shown = serde_json::to_value(agents.settings()).unwrap_or_default();
     if let Some(fields) = shown.as_object_mut() {
-        fields.insert(texturecraft_automation::agents::CONNECT_AGENTS.into(), serde_json::Value::Bool(agents.connect_agents()));
+        fields.insert(texturewaraq_automation::agents::CONNECT_AGENTS.into(), serde_json::Value::Bool(agents.connect_agents()));
     }
     shown
 }

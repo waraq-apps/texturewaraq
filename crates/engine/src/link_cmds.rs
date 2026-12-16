@@ -1,16 +1,16 @@
 //! MaterialWaraq materials as fill layers. A `.mcmat` portable material becomes a fill whose
 //! channel sources are its cooked maps (image resources) and whose [`MaterialLink`] keeps the
-//! graph's exposed parameters. Changing one re-cooks the maps through `materialcraft-cli` at the
+//! graph's exposed parameters. Changing one re-cooks the maps through `materialwaraq-cli` at the
 //! layer's picked resolution (default: the texture set's), with the set's baked mesh maps feeding graph inputs of the same name;
-//! both apps use the shared craft-mcmat container and the public CLI
+//! both apps use the shared waraq-mcmat container and the public CLI
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use serde_json::{Map, Value, json};
-use texturecraft_core::{Channel, CookResolution, Fill, Layer, LayerId, LayerKind, LinkParam, MaterialLink, Source};
-use texturecraft_formats::RamReservation as CookReservation;
-use texturecraft_formats::mcmat::{MCRAFT_EXT, is_mcmat, is_mcraft, validate_mcmat_version};
+use texturewaraq_core::{Channel, CookResolution, Fill, Layer, LayerId, LayerKind, LinkParam, MaterialLink, Source};
+use texturewaraq_formats::RamReservation as CookReservation;
+use texturewaraq_formats::mcmat::{MWARAQ_EXT, is_mcmat, is_mwaraq, validate_mcmat_version};
 
 use crate::commands::{CommandSpec, bad, boolp, channel_param, has_layer, layer_param, strp};
 use crate::materials::Place;
@@ -94,7 +94,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Save MaterialWaraq package",
             [],
             None,
-            "{layer?, path} — writes the MaterialWaraq source (.mcmat, .mcraft or .sbs) behind a material layer",
+            "{layer?, path} — writes the MaterialWaraq source (.mcmat, .mwaraq or .sbs) behind a material layer",
             has_layer,
             save_source
         ),
@@ -306,7 +306,7 @@ fn save_source(s: &mut Session, p: &Value) -> Result<Value> {
     let ext = source_extension(&link.package);
     let path = if path.to_ascii_lowercase().ends_with(&format!(".{ext}")) { path.to_string() } else { format!("{path}.{ext}") };
     let bytes = s.link_package(id)?;
-    texturecraft_formats::write_atomic(std::path::Path::new(&path), &bytes).map_err(|e| bad(CMD, e.to_string()))?;
+    texturewaraq_formats::write_atomic(std::path::Path::new(&path), &bytes).map_err(|e| bad(CMD, e.to_string()))?;
     Ok(json!({"path": path}))
 }
 
@@ -318,7 +318,7 @@ fn save_source(_: &mut Session, _: &Value) -> Result<Value> {
 /// A MaterialWaraq executable: `$<env>`, else next to this program, else in the sibling
 /// `MaterialWaraq` folder (the launcher's layout), else `name` on `PATH`.
 #[cfg(not(target_arch = "wasm32"))]
-pub fn materialcraft_tool(name: &str, env: &str) -> std::path::PathBuf {
+pub fn materialwaraq_tool(name: &str, env: &str) -> std::path::PathBuf {
     if let Some(p) = std::env::var_os(env).filter(|p| !p.is_empty()) {
         return p.into();
     }
@@ -329,16 +329,16 @@ pub fn materialcraft_tool(name: &str, env: &str) -> std::path::PathBuf {
 }
 
 /// `exe` in `app_dir` (next to this program), else in the sibling `MaterialWaraq` folder beside `app_dir`
-/// (`<root>/TextureWaraq` and `<root>/MaterialWaraq`, as the ArtCraft Launcher installs them). `None` if neither has it.
+/// (`<root>/TextureWaraq` and `<root>/MaterialWaraq`, as the Waraq Hub installs them). `None` if neither has it.
 /// Versioned `<app>/<version>/` layouts and macOS `.app` bundles are not searched.
 #[cfg(not(target_arch = "wasm32"))]
 fn find_installed_tool(app_dir: &std::path::Path, exe: &str) -> Option<std::path::PathBuf> {
-    // The Waraq build of the app is MaterialWaraq.exe; the CLI keeps its materialcraft-cli name.
-    let waraq = exe.strip_prefix("materialcraft").filter(|rest| !rest.starts_with('-')).map(|rest| format!("MaterialWaraq{rest}"));
+    // The Waraq build of the app is MaterialWaraq.exe; the CLI keeps its materialwaraq-cli name.
+    let waraq = exe.strip_prefix("materialwaraq").filter(|rest| !rest.starts_with('-')).map(|rest| format!("MaterialWaraq{rest}"));
     let names: Vec<&str> = waraq.as_deref().into_iter().chain([exe]).collect();
     let mut candidates: Vec<std::path::PathBuf> = names.iter().map(|name| app_dir.join(name)).collect();
     if let Some(root) = app_dir.parent() {
-        for folder in ["MaterialWaraq", "MaterialCraft"] {
+        for folder in ["MaterialWaraq", "MaterialWaraq"] {
             candidates.extend(names.iter().map(|name| root.join(folder).join(name)));
         }
     }
@@ -355,14 +355,14 @@ fn quiet(program: &std::path::Path) -> std::process::Command {
     c
 }
 
-/// Open `package` (a published material or authoring package) in the MaterialWaraq app (`$MATERIALCRAFT`, next to this
+/// Open `package` (a published material or authoring package) in the MaterialWaraq app (`$MATERIALWARAQ`, next to this
 /// program, in the sibling `MaterialWaraq` folder, or on `PATH`).
 #[cfg(not(target_arch = "wasm32"))]
-pub fn open_in_materialcraft(package: &std::path::Path) -> Result<()> {
-    let app = materialcraft_tool("materialcraft", "MATERIALCRAFT");
+pub fn open_in_materialwaraq(package: &std::path::Path) -> Result<()> {
+    let app = materialwaraq_tool("materialwaraq", "MATERIALWARAQ");
     quiet(&app).arg(package).spawn().map(drop).map_err(|e| {
         EngineError::Other(format!(
-            "MaterialWaraq ({}) did not start: {e}. Install MaterialWaraq next to TextureWaraq or in a sibling MaterialWaraq folder, or set MATERIALCRAFT",
+            "MaterialWaraq ({}) did not start: {e}. Install MaterialWaraq next to TextureWaraq or in a sibling MaterialWaraq folder, or set MATERIALWARAQ",
             app.display()
         ))
     })
@@ -370,7 +370,7 @@ pub fn open_in_materialcraft(package: &std::path::Path) -> Result<()> {
 
 /// Prefix of the folders [`stage_handoff_package`] makes in the work folder.
 #[cfg(not(target_arch = "wasm32"))]
-const HANDOFF_PREFIX: &str = "texturecraft-open-";
+const HANDOFF_PREFIX: &str = "texturewaraq-open-";
 
 /// Folders from earlier hand-offs older than this are removed (MaterialWaraq may still have a young one open).
 #[cfg(not(target_arch = "wasm32"))]
@@ -378,7 +378,7 @@ const HANDOFF_MAX_AGE: std::time::Duration = std::time::Duration::from_secs(7 * 
 
 /// Write `package` as `file_name` inside a new folder only this call can have made under the work folder (the app's cache
 /// folder, else the temp folder), and return the
-/// file's path (for [`open_in_materialcraft`]). A fixed `<temp>/<name>` is guessable: on a shared `/tmp` another user
+/// file's path (for [`open_in_materialwaraq`]). A fixed `<temp>/<name>` is guessable: on a shared `/tmp` another user
 /// could plant a file or link there first and the write would go through it. The folder name is random, is created
 /// exclusively (mode `0700` on Unix) and the file is created with `create_new` (mode `0600`), so nothing planted is ever written through.
 /// The folder stays after the call because MaterialWaraq needs the file while it is open; folders over a week old go.
@@ -440,7 +440,7 @@ pub fn source_extension(name: &str) -> &'static str {
     } else if name.to_ascii_lowercase().ends_with(".sbs") {
         "sbs"
     } else {
-        MCRAFT_EXT
+        MWARAQ_EXT
     }
 }
 
@@ -448,7 +448,7 @@ pub fn source_extension(name: &str) -> &'static str {
 fn cook_source(
     bytes: Vec<u8>,
     size: u32,
-    #[cfg(not(target_arch = "wasm32"))] baked: Option<texturecraft_compose::BakedMaps>,
+    #[cfg(not(target_arch = "wasm32"))] baked: Option<texturewaraq_compose::BakedMaps>,
     mut budget: LinkMemoryBudget,
     canceled: Arc<std::sync::atomic::AtomicBool>,
     reservation: CookReservation,
@@ -458,8 +458,8 @@ fn cook_source(
     let source_ext = if is_mcmat(&bytes) {
         validate_mcmat_version(&bytes, budget.remaining()).map_err(|error| EngineError::Other(error.to_string()))?;
         "mcmat"
-    } else if is_mcraft(&bytes) {
-        MCRAFT_EXT
+    } else if is_mwaraq(&bytes) {
+        MWARAQ_EXT
     } else {
         return Err(EngineError::Other("expected a MaterialWaraq material or project archive".into()));
     };
@@ -488,14 +488,14 @@ fn cook_source(
 pub fn is_link_file(path: &std::path::Path) -> bool {
     path.extension()
         .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("mcmat") || extension.eq_ignore_ascii_case(MCRAFT_EXT))
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("mcmat") || extension.eq_ignore_ascii_case(MWARAQ_EXT))
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn cook_link_file(
     path: &std::path::Path,
     size: u32,
-    baked: Option<texturecraft_compose::BakedMaps>,
+    baked: Option<texturewaraq_compose::BakedMaps>,
     budget: LinkMemoryBudget,
     canceled: Arc<std::sync::atomic::AtomicBool>,
 ) -> Result<(LinkJob, CookedMaterial)> {
@@ -508,7 +508,7 @@ pub fn cook_link_file(
 }
 
 impl Session {
-    /// Add a MaterialWaraq material (`.mcmat` bytes, or a `.mcraft` package cooked first) as a
+    /// Add a MaterialWaraq material (`.mcmat` bytes, or a `.mwaraq` package cooked first) as a
     /// fill layer at `place` (one undo step). Returns the new layer.
     pub fn add_linked_material_bytes_at(&mut self, bytes: &[u8], place: Place) -> Result<LayerId> {
         let ts = self.ts();
@@ -546,9 +546,9 @@ impl Session {
 
         let label = format!("Add {}", m.interface.name);
         let (id, names) = self.edit(&label, |s| {
-            let stem = texturecraft_formats::sanitize_resource_name(&m.interface.name);
+            let stem = texturewaraq_formats::sanitize_resource_name(&m.interface.name);
             let ext = match source_ext {
-                "mcmat" | "sbs" | "mcraft" => source_ext,
+                "mcmat" | "sbs" | "mwaraq" => source_ext,
                 _ => return Err(EngineError::Other("unknown linked source format".into())),
             };
             let package = unique(s, &stem, &format!(".{ext}"));
@@ -592,7 +592,7 @@ impl Session {
         #[cfg(target_arch = "wasm32")]
         let cap_bytes = u64::MAX;
         #[cfg(not(target_arch = "wasm32"))]
-        let cap_bytes = texturecraft_formats::configured_ram_budget();
+        let cap_bytes = texturewaraq_formats::configured_ram_budget();
         let mut budget = LinkMemoryBudget::new(cap_bytes);
         let mut resources = std::collections::HashSet::new();
         let mut mesh_maps = std::collections::HashSet::new();
@@ -685,7 +685,7 @@ impl Session {
                 }
             }
             link.size = material.size;
-            let stem = texturecraft_formats::sanitize_resource_name(&link.name);
+            let stem = texturewaraq_formats::sanitize_resource_name(&link.name);
             let mut old_names: Vec<String> =
                 fill.sources.values().filter_map(|source| if let Source::Image { name, .. } = source { Some(name.clone()) } else { None }).collect();
             old_names.extend(fill.link_outputs().into_values());
@@ -731,7 +731,7 @@ fn material_bytes(material: &CookedMaterial) -> u64 {
 fn unique(session: &Session, stem: &str, suffix: &str) -> String {
     for number in 1.. {
         let prefix = if number == 1 { String::new() } else { format!("{number}_") };
-        let stem_limit = texturecraft_formats::MAX_RESOURCE_NAME_LEN.saturating_sub(prefix.len() + suffix.len());
+        let stem_limit = texturewaraq_formats::MAX_RESOURCE_NAME_LEN.saturating_sub(prefix.len() + suffix.len());
         let stem = stem.get(..stem.len().min(stem_limit)).unwrap_or(stem);
         let name = format!("{prefix}{stem}{suffix}");
         if !session.doc.resources.contains_key(&name) {
@@ -777,7 +777,7 @@ fn put_maps(s: &mut Session, stem: &str, maps: &[CookedMap], fill: &mut Fill) ->
 mod tests {
     use super::typed;
     use serde_json::json;
-    use texturecraft_core::layer::LinkParam;
+    use texturewaraq_core::layer::LinkParam;
 
     fn color_param() -> LinkParam {
         let c = json!({"t": "color", "v": [0.0, 0.0, 0.0, 1.0]});
@@ -802,12 +802,12 @@ mod tests {
 
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
-    fn launcher_layout_finds_the_sibling_materialcraft_folder() {
+    fn launcher_layout_finds_the_sibling_materialwaraq_folder() {
         let root = tempfile::tempdir().unwrap();
         let app = root.path().join("TextureWaraq");
         std::fs::create_dir_all(&app).unwrap();
-        let tool = touch(&root.path().join("MaterialWaraq"), "materialcraft-cli");
-        assert_eq!(super::find_installed_tool(&app, "materialcraft-cli"), Some(tool));
+        let tool = touch(&root.path().join("MaterialWaraq"), "materialwaraq-cli");
+        assert_eq!(super::find_installed_tool(&app, "materialwaraq-cli"), Some(tool));
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -815,9 +815,9 @@ mod tests {
     fn a_tool_beside_the_program_wins_over_the_sibling_folder() {
         let root = tempfile::tempdir().unwrap();
         let app = root.path().join("TextureWaraq");
-        let beside = touch(&app, "materialcraft-cli");
-        touch(&root.path().join("MaterialWaraq"), "materialcraft-cli");
-        assert_eq!(super::find_installed_tool(&app, "materialcraft-cli"), Some(beside));
+        let beside = touch(&app, "materialwaraq-cli");
+        touch(&root.path().join("MaterialWaraq"), "materialwaraq-cli");
+        assert_eq!(super::find_installed_tool(&app, "materialwaraq-cli"), Some(beside));
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -826,7 +826,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let app = root.path().join("TextureWaraq");
         std::fs::create_dir_all(root.path().join("MaterialWaraq")).unwrap();
-        assert_eq!(super::find_installed_tool(&app, "materialcraft-cli"), None);
+        assert_eq!(super::find_installed_tool(&app, "materialwaraq-cli"), None);
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -834,18 +834,18 @@ mod tests {
     fn a_folder_named_like_the_tool_is_not_the_tool() {
         let root = tempfile::tempdir().unwrap();
         let app = root.path().join("TextureWaraq");
-        std::fs::create_dir_all(app.join("materialcraft-cli")).unwrap();
-        std::fs::create_dir_all(root.path().join("MaterialWaraq").join("materialcraft-cli")).unwrap();
-        assert_eq!(super::find_installed_tool(&app, "materialcraft-cli"), None);
+        std::fs::create_dir_all(app.join("materialwaraq-cli")).unwrap();
+        std::fs::create_dir_all(root.path().join("MaterialWaraq").join("materialwaraq-cli")).unwrap();
+        assert_eq!(super::find_installed_tool(&app, "materialwaraq-cli"), None);
     }
 
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn an_app_folder_with_no_parent_does_not_panic() {
         // The root (or an empty path) has no parent: only the beside-the-program step can apply.
-        assert_eq!(super::find_installed_tool(std::path::Path::new(""), "no-such-materialcraft-tool"), None);
+        assert_eq!(super::find_installed_tool(std::path::Path::new(""), "no-such-materialwaraq-tool"), None);
         let root = std::env::temp_dir().ancestors().last().map(std::path::Path::to_path_buf).unwrap_or_default();
-        assert_eq!(super::find_installed_tool(&root, "no-such-materialcraft-tool"), None);
+        assert_eq!(super::find_installed_tool(&root, "no-such-materialwaraq-tool"), None);
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -853,7 +853,7 @@ mod tests {
     fn a_missing_app_folder_is_none() {
         let root = tempfile::tempdir().unwrap();
         let gone = root.path().join("nowhere").join("TextureWaraq");
-        assert_eq!(super::find_installed_tool(&gone, "materialcraft-cli"), None);
+        assert_eq!(super::find_installed_tool(&gone, "materialwaraq-cli"), None);
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -872,9 +872,9 @@ mod tests {
         let victim = base.join("victim.txt");
         std::fs::write(&victim, b"precious").unwrap();
         // The old code wrote `<temp>/<name>` with `fs::write`; a hard link there reaches the victim on every platform.
-        std::fs::hard_link(&victim, base.join("wood.mcraft")).unwrap();
+        std::fs::hard_link(&victim, base.join("wood.mwaraq")).unwrap();
 
-        let path = super::stage_handoff_package_in(&base, "wood.mcraft", b"package").unwrap();
+        let path = super::stage_handoff_package_in(&base, "wood.mwaraq", b"package").unwrap();
 
         assert_eq!(std::fs::read(&victim).unwrap(), b"precious");
         assert_eq!(std::fs::read(&path).unwrap(), b"package");
@@ -887,8 +887,8 @@ mod tests {
     #[test]
     fn handoff_packages_get_distinct_folders() {
         let base = scratch("distinct");
-        let a = super::stage_handoff_package_in(&base, "m.mcraft", b"a").unwrap();
-        let b = super::stage_handoff_package_in(&base, "m.mcraft", b"b").unwrap();
+        let a = super::stage_handoff_package_in(&base, "m.mwaraq", b"a").unwrap();
+        let b = super::stage_handoff_package_in(&base, "m.mwaraq", b"b").unwrap();
         assert_ne!(a.parent(), b.parent());
         assert_eq!((std::fs::read(&a).unwrap(), std::fs::read(&b).unwrap()), (b"a".to_vec(), b"b".to_vec()));
         #[cfg(unix)]
@@ -905,7 +905,7 @@ mod tests {
     #[test]
     fn handoff_package_rejects_names_that_are_paths() {
         let base = scratch("names");
-        for bad in ["", "..", "a/b.mcraft", "../x.mcraft"] {
+        for bad in ["", "..", "a/b.mwaraq", "../x.mwaraq"] {
             assert!(super::stage_handoff_package_in(&base, bad, b"x").is_err(), "{bad}");
         }
         assert_eq!(std::fs::read_dir(&base).unwrap().count(), 0, "a rejected name leaves nothing behind");
@@ -917,9 +917,9 @@ mod tests {
     #[test]
     fn handoff_sweep_removes_only_old_handoff_folders() {
         let base = scratch("sweep");
-        let old = base.join("texturecraft-open-old");
+        let old = base.join("texturewaraq-open-old");
         let other = base.join("somebody-elses-folder");
-        let file = base.join("texturecraft-open-file");
+        let file = base.join("texturewaraq-open-file");
         for dir in [&old, &other] {
             std::fs::create_dir(dir).unwrap();
         }
@@ -927,7 +927,7 @@ mod tests {
         // Zero age limit: everything with the prefix that is a folder counts as old.
         super::sweep_old_handoffs(&base, std::time::Duration::ZERO);
         assert!(!old.exists() && other.exists() && file.exists());
-        let young = base.join("texturecraft-open-young");
+        let young = base.join("texturewaraq-open-young");
         std::fs::create_dir(&young).unwrap();
         super::sweep_old_handoffs(&base, std::time::Duration::from_secs(3600));
         assert!(young.exists());

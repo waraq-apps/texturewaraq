@@ -9,7 +9,7 @@ folder's `main.rs` so Cargo runs it.
 Run a feature module with a test-name filter, for example:
 
 ```sh
-cargo test -p texturecraft-engine --test it bake::
+cargo test -p texturewaraq-engine --test it bake::
 ```
 
 For faster optimized local verification, run the same workspace tests and doctests
@@ -77,7 +77,7 @@ A project-wide refactor starts with a retrospective audit of the existing
 workspace, including crates, apps, shaders, public commands, portability
 paths, tests and build tooling outside the current diff. Record what was
 investigated and give each subsystem a disposition. Use the portable playbook
-for the pass and the TextureCraft baseline workloads for concrete replays.
+for the pass and the TextureWaraq baseline workloads for concrete replays.
 Use the PR #1000 reports as the model for the outputs. Include a coverage
 inventory, a review guide, replay instructions and raw results or a recipe
 to reproduce them, paired measurements and output checks, and verification by
@@ -85,7 +85,7 @@ revision and environment. Identify earlier-revision results, checks that
 did not exercise the expected path, and hardware that remains unmeasured.
 Give the calculation for headline results so a reviewer can reproduce them
 from the per-run observations, including which runs formed each pair.
-[Project-wide playbook](optimization-playbook/README.md) · [Evidence expectations](optimization-playbook/evidence-package.md#deliverables) · [TextureCraft baseline workloads](optimization-refactor/optimization-verification.md#baseline-workloads) · [PR #1000 reports](optimization-refactor/README.md)
+[Project-wide playbook](optimization-playbook/README.md) · [Evidence expectations](optimization-playbook/evidence-package.md#deliverables) · [TextureWaraq baseline workloads](optimization-refactor/optimization-verification.md#baseline-workloads) · [PR #1000 reports](optimization-refactor/README.md)
 
 | Target | Evidence to collect where the path applies |
 | --- | --- |
@@ -94,7 +94,7 @@ from the per-run observations, including which runs formed each pair.
 | Caching and incremental work | Record cold, warm, partially warm, invalidated, pressured and restarted states where supported. Verify actual reuse, output parity, fallbacks, and live and retained bytes. [Cache checks](#cache-effectiveness-and-startup) |
 | Deep memory and ownership | Measure allocations, peak live and process memory, device allocations where available, and the post-drain floor. Exercise large open, resize, replacement, retry and cleanup. [Memory checks](#memory-optimization-and-leak-detection) |
 | I/O, formats and data movement | Time open, import, save and export through a usable or committed result. Count bytes read or written and verify reopened metadata and payloads. [I/O checks](#io-and-interactive-completion) |
-| Shared dependencies | Use local profiles and inspection to identify worthwhile craft-libs or other upstream recommendations. [Shared dependency boundaries](#shared-dependency-boundaries) |
+| Shared dependencies | Use local profiles and inspection to identify worthwhile waraq-libs or other upstream recommendations. [Shared dependency boundaries](#shared-dependency-boundaries) |
 | Responsiveness and concurrency | Measure input-to-visible, worst stalls and full completion during browser opening, edits and competing background work. Verify ordering, progress and recovery. [Completion checks](#io-and-interactive-completion) |
 | Startup, build and distribution | Time launch and first real use separately, with cold and restored shader state. For web or package changes record relevant release size and startup on affected backends. For tooling work compare clean, incremental and test builds. [Web packaging](../packaging/web/README.md) |
 
@@ -132,7 +132,7 @@ the same work. Count costly calls and copies. The [CPU paint benchmark](../crate
 checks brush coverage and reports median rasterization time.
 
 ```sh
-cargo test --locked -p texturecraft-paint --release --lib -- --ignored --exact raster::tests::benchmark_silhouette_stamps --nocapture
+cargo test --locked -p texturewaraq-paint --release --lib -- --ignored --exact raster::tests::benchmark_silhouette_stamps --nocapture
 ```
 
 For a viewport compositor change, trace live preview and commit through GPU
@@ -154,7 +154,7 @@ prints GPU and CPU times at 2K and 4K. Look for its `BENCH` output to
 confirm the measurements were collected.
 
 ```sh
-cargo test -p texturecraft-render --release --lib bench_gather_filters -- --ignored --nocapture --test-threads=1
+cargo test -p texturewaraq-render --release --lib bench_gather_filters -- --ignored --nocapture --test-threads=1
 ```
 
 The [headless benchmarks](../crates/automation/tests/perf.rs) cover bake and
@@ -170,7 +170,7 @@ after eviction when a budget applies. Compare the visible and committed
 output to fresh computation, including precision-sensitive operations,
 undo or redo, and transitions to a replacement document. Record the actual
 hits, recomputed tiles or pipeline creations, uploads and retained bytes.
-[Cache playbook](optimization-playbook/caching.md) · [8K layer-cache investigation](https://github.com/storytold/texturecraft/pull/1002)
+[Cache playbook](optimization-playbook/caching.md) · [8K layer-cache investigation](https://github.com/storytold/texturewaraq/pull/1002)
 
 Match readiness for a warm comparison and measure the cost of warming
 separately. Replay the first edit while preparation is still in progress.
@@ -186,7 +186,7 @@ driver cache state fixed and show that the measured process accepted and
 reused the snapshot. Record any rejected snapshot or fallback, the adapter,
 driver and backend, and the pipeline preparation time separately from
 first useful output. Cover unsupported persistence where it affects the
-route or claim. [Pipeline-cache investigation](https://github.com/storytold/texturecraft/pull/1004)
+route or claim. [Pipeline-cache investigation](https://github.com/storytold/texturewaraq/pull/1004)
 
 ### I/O and interactive completion
 
@@ -207,19 +207,19 @@ time it separately and verify that the reopened file contains the stroke.
 For thumbnails or histograms, count
 requests when the panel or item is hidden. Exercise a direct command that
 needs the data while it is hidden, then show the panel and check its result.
-[Browser replay](optimization-refactor/optimization-performance-targets.md#browser-project-opening) · [8K preview and paint replay](https://github.com/storytold/texturecraft/pull/1002)
+[Browser replay](optimization-refactor/optimization-performance-targets.md#browser-project-opening) · [8K preview and paint replay](https://github.com/storytold/texturewaraq/pull/1002)
 
 ### Shared dependency boundaries
 
 Use evidence from representative open, import, save and export replays to
-spot opportunities in pinned craft-libs codecs, archives, or mesh and scene
+spot opportunities in pinned waraq-libs codecs, archives, or mesh and scene
 readers. Include other shared libraries when the project audit points to
 them. Check for an existing bounded reader, row decoder or streaming writer
 that may already address the cost. Summarize each upstream recommendation
 with the dependency, affected workload, available evidence, anticipated
 benefit and any relevant format, error or resource constraints. Mark
 unmeasured opportunities as hypotheses.
-[Upstream recommendations](optimization-playbook/dependencies-and-upstream.md) · [TextureCraft craft-libs candidates](optimization-refactor/craft-libs-optimization.md)
+[Upstream recommendations](optimization-playbook/dependencies-and-upstream.md) · [TextureWaraq waraq-libs candidates](optimization-refactor/waraq-libs-optimization.md)
 
 ### Memory optimization and leak detection
 
@@ -273,7 +273,7 @@ undo history after each cancellation. It also logs process resident memory.
 Allocators can retain pages after buffers are freed.
 
 ```sh
-cargo test -p texturecraft-engine --release --test it -- --ignored --exact path_perf::path_preview_memory_soak --nocapture
+cargo test -p texturewaraq-engine --release --test it -- --ignored --exact path_perf::path_preview_memory_soak --nocapture
 ```
 
 ### User data and state transitions
@@ -290,7 +290,7 @@ document replacement when identifiers are local to a document.
 
 For saved data, reopen distinctive content in a fresh session. Where GUI and
 automation promise the same result, compare their observable outputs.
-The [CLI integration tests](../apps/texturecraft-cli/tests/it/process.rs),
+The [CLI integration tests](../apps/texturewaraq-cli/tests/it/process.rs),
 [engine session tests](../crates/engine/tests/session.rs) and
 [UI integration tests](../crates/ui-egui/tests/it) exercise the normal entry
 points.

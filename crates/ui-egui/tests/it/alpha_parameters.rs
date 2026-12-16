@@ -2,8 +2,8 @@
 
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
-use texturecraft_engine::paint::{AlphaParams, BrushAlpha, BrushSettings};
-use texturecraft_ui_egui::TextureCraftApp;
+use texturewaraq_engine::paint::{AlphaParams, BrushAlpha, BrushSettings};
+use texturewaraq_ui_egui::TextureWaraqApp;
 
 const WINDOW_SIZE: egui::Vec2 = egui::vec2(1600.0, 960.0);
 const STARTUP_FRAMES: usize = 4;
@@ -14,12 +14,12 @@ fn changed_params() -> AlphaParams {
 }
 
 /// The app showing the Alpha tab of Properties, with `brush`
-fn app_with_brush(brush: BrushSettings) -> Harness<'static, TextureCraftApp> {
-    let session = texturecraft_engine::sample_session(256, 64).unwrap();
+fn app_with_brush(brush: BrushSettings) -> Harness<'static, TextureWaraqApp> {
+    let session = texturewaraq_engine::sample_session(256, 64).unwrap();
     let mut harness = Harness::builder()
         .with_size(WINDOW_SIZE)
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     harness.state_mut().ui.prefs.language = "en".into();
     harness.state_mut().session.tool.brush = brush;
     harness.run_steps(STARTUP_FRAMES);
@@ -29,7 +29,7 @@ fn app_with_brush(brush: BrushSettings) -> Harness<'static, TextureCraftApp> {
 }
 
 /// The reset on the Parameters band's row
-fn restore_defaults<'tree>(harness: &'tree Harness<'_, TextureCraftApp>) -> egui_kittest::Node<'tree> {
+fn restore_defaults<'tree>(harness: &'tree Harness<'_, TextureWaraqApp>) -> egui_kittest::Node<'tree> {
     let band = harness.get_by_role_and_label(egui::Role::Button, "Parameters").rect();
     harness
         .query_all_by_role_and_label(egui::Role::Button, "Restore defaults")
@@ -37,12 +37,12 @@ fn restore_defaults<'tree>(harness: &'tree Harness<'_, TextureCraftApp>) -> egui
         .unwrap_or_else(|| panic!("no reset on the Parameters band"))
 }
 
-fn invert_checkbox<'tree>(harness: &'tree Harness<'_, TextureCraftApp>) -> Option<egui_kittest::Node<'tree>> {
+fn invert_checkbox<'tree>(harness: &'tree Harness<'_, TextureWaraqApp>) -> Option<egui_kittest::Node<'tree>> {
     harness.query_all_by_role_and_label(egui::Role::CheckBox, "Invert").next()
 }
 
 /// Scrolls the checkbox into view and clicks it
-fn click_invert(harness: &mut Harness<'_, TextureCraftApp>) {
+fn click_invert(harness: &mut Harness<'_, TextureWaraqApp>) {
     if let Some(node) = invert_checkbox(harness) {
         node.scroll_to_me();
     }
@@ -53,7 +53,7 @@ fn click_invert(harness: &mut Harness<'_, TextureCraftApp>) {
     harness.run_steps(SETTLE_FRAMES);
 }
 
-fn show_group(harness: &mut Harness<'_, TextureCraftApp>) {
+fn show_group(harness: &mut Harness<'_, TextureWaraqApp>) {
     restore_defaults(harness).scroll_to_me();
     harness.run_steps(SETTLE_FRAMES);
 }

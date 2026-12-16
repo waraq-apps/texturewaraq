@@ -1,5 +1,5 @@
 //! Plain `texturewaraq-cli mcp`: tools go to the open TextureWaraq window while agents may use it
-//! ([`agents::allowed_now`]: the ArtCraft Launcher's switch with the suite's `AI-MCP` flag, a
+//! ([`agents::allowed_now`]: the Waraq Hub's switch with the suite's `AI-MCP` flag, a
 //! *Let AI agents use this window* in Edit › Settings › AI Agents without it), found through the connection file
 //! the app publishes in its settings folder, and otherwise to a session without a window, as `mcp`
 //! always did (`--headless` forces that). The file is read again on every tool call, so the app may
@@ -11,7 +11,7 @@
 //! error that says what to do. A session that went headless stays headless for the rest of the MCP
 //! session, so the project doesn't move under the agent.
 //!
-//! The lookup is the framework's, shared by every Craft app (`craft_control::agents::Live`); this
+//! The lookup is the framework's, shared by every Waraq app (`waraq_control::agents::Live`); this
 //! module supplies TextureWaraq's parts: where its settings are, its window client
 //! ([`BridgeClient::signed_in`]) and its headless session.
 
@@ -19,8 +19,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use craft_control::agents::{self as shared, AgentFolders, Consent, HeadlessFolders, Route, Window};
-pub use craft_control::agents::{LAUNCH_TIMEOUT, LaunchFn, WhenAppClosed};
+use waraq_control::agents::{self as shared, AgentFolders, Consent, HeadlessFolders, Route, Window};
+pub use waraq_control::agents::{LAUNCH_TIMEOUT, LaunchFn, WhenAppClosed};
 use serde_json::{Value, json};
 
 use crate::agents::{self, APP_NAME};

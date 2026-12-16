@@ -1,6 +1,6 @@
 //! One choice offered by a resource picker
 
-use texturecraft_engine::Session;
+use texturewaraq_engine::Session;
 
 use crate::i18n::tr;
 use crate::tile_picture::TilePicture;

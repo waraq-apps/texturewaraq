@@ -1,16 +1,16 @@
-//! TextureWaraq's colours handed to craft-ui, so the dock's frames, tab strips and splitters draw in our theme instead of the suite's default grey
+//! TextureWaraq's colours handed to waraq-ui, so the dock's frames, tab strips and splitters draw in our theme instead of the suite's default grey
 
 use std::sync::Arc;
 
-use craft_theme::{ColorToken, ModePins, Pins, Rgba, SUITE_DEFAULT, ThemeDef, ThemeId, builtins};
+use waraq_theme::{ColorToken, ModePins, Pins, Rgba, SUITE_DEFAULT, ThemeDef, ThemeId, builtins};
 use egui::{Color32, Context, Id};
 
 use crate::theme::Tokens;
 
 /// The id of TextureWaraq's theme, apart from every built-in one
-const THEME_ID: &str = "texturecraft.app";
+const THEME_ID: &str = "texturewaraq.app";
 
-/// The theme craft-ui resolves its tokens from (`RootEnv::library_theme`), kept while the tokens stay the same so it resolves once per theme change
+/// The theme waraq-ui resolves its tokens from (`RootEnv::library_theme`), kept while the tokens stay the same so it resolves once per theme change
 pub(crate) fn library_theme(ctx: &Context, tokens: &Tokens) -> Option<Arc<ThemeDef>> {
     let pins = app_pins(tokens);
     let memory_id = Id::unique(THEME_ID);

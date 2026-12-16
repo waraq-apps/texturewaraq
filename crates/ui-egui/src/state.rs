@@ -1,7 +1,7 @@
 //! UI state (serde, so the control channel can read and drive it).
 
 use serde::{Deserialize, Serialize};
-use texturecraft_engine::core::{BakedMap, Channel, ChannelBlend, NormalFormat};
+use texturewaraq_engine::core::{BakedMap, Channel, ChannelBlend, NormalFormat};
 
 use crate::docking::Dock;
 use crate::keymap::Keymap;
@@ -240,10 +240,10 @@ impl Default for Prefs {
             system_title_bar: false,
             data_folder: String::new(),
             reserved_cores: 1,
-            project_open_limit_gib: texturecraft_engine::formats::DEFAULT_PROJECT_OPEN_LIMIT_GIB,
+            project_open_limit_gib: texturewaraq_engine::formats::DEFAULT_PROJECT_OPEN_LIMIT_GIB,
             save_ram_percent: 50,
             work_threads: 0,
-            undo_history_steps: texturecraft_engine::history_limit::DEFAULT_HISTORY_STEPS,
+            undo_history_steps: texturewaraq_engine::history_limit::DEFAULT_HISTORY_STEPS,
             cache_budget_mib: None,
             rotation_speed: DEFAULT_ROTATION_SPEED,
             zoom_speed: 1.0,
@@ -252,7 +252,7 @@ impl Default for Prefs {
             wheel_inverse: false,
             gpu_raytracing: true,
             libraries: Vec::new(),
-            background: texturecraft_render::DEFAULT_BACKGROUND,
+            background: texturewaraq_render::DEFAULT_BACKGROUND,
             show_world_axes: true,
             show_keyboard_helper: true,
             only_selected_material_when_painting: false,
@@ -271,15 +271,15 @@ fn camera_speed(value: f32, default: f32) -> f32 {
 impl Prefs {
     /// Apply resource preferences before commands or file workers can start.
     pub fn apply_resource_limits(&self) {
-        texturecraft_engine::formats::set_project_open_limit_gib(self.project_open_limit_gib);
+        texturewaraq_engine::formats::set_project_open_limit_gib(self.project_open_limit_gib);
         #[cfg(not(target_arch = "wasm32"))]
         {
-            texturecraft_engine::formats::set_save_resources(self.reserved_cores as usize, self.save_ram_percent);
-            texturecraft_engine::work_folder::set_work_folder(crate::work_cache_folder(&self.local_cache_directory));
+            texturewaraq_engine::formats::set_save_resources(self.reserved_cores as usize, self.save_ram_percent);
+            texturewaraq_engine::work_folder::set_work_folder(crate::work_cache_folder(&self.local_cache_directory));
         }
-        texturecraft_engine::bake::set_gpu_raytracing(self.gpu_raytracing);
-        texturecraft_engine::history_limit::set_history_steps(self.undo_history_steps);
-        texturecraft_engine::compose::cache_budget::set_cache_limits(self.cache_budget_mib, self.save_ram_percent);
+        texturewaraq_engine::bake::set_gpu_raytracing(self.gpu_raytracing);
+        texturewaraq_engine::history_limit::set_history_steps(self.undo_history_steps);
+        texturewaraq_engine::compose::cache_budget::set_cache_limits(self.cache_budget_mib, self.save_ram_percent);
     }
 
     /// Size the shared worker pool to `work_threads` (0 keeps one thread per logical CPU). Only
@@ -350,7 +350,7 @@ pub struct NewProject {
 }
 
 fn default_template() -> String {
-    texturecraft_engine::template_cmds::DEFAULT_TEMPLATE.into()
+    texturewaraq_engine::template_cmds::DEFAULT_TEMPLATE.into()
 }
 
 fn import_cameras_default() -> bool {
@@ -439,14 +439,14 @@ pub struct ExportUi {
     pub page: Option<usize>,
     /// Output templates tab: the selected user preset being edited (saved whenever it is valid).
     #[serde(skip)]
-    pub draft: Option<texturecraft_engine::formats::ExportPreset>,
+    pub draft: Option<texturewaraq_engine::formats::ExportPreset>,
     /// Output templates tab: for each map of `draft`, its index in the saved template (None: added
     /// since), so the texture set overrides of a map follow it when the draft is saved.
     #[serde(skip)]
     pub draft_maps: Vec<Option<usize>>,
     /// Output templates tab: the saved template `draft_maps` counts from.
     #[serde(skip)]
-    pub draft_base: Option<texturecraft_engine::formats::ExportPreset>,
+    pub draft_base: Option<texturewaraq_engine::formats::ExportPreset>,
     /// Output templates tab: for each map of `draft`, whether its R, G and B show as separate
     /// channel swatches (R+G+B) instead of one RGB swatch.
     #[serde(skip)]
@@ -487,7 +487,7 @@ impl Default for ExportUi {
     fn default() -> Self {
         ExportUi {
             dir: default_export_dir(),
-            preset: texturecraft_engine::formats::DEFAULT_PRESET.into(),
+            preset: texturewaraq_engine::formats::DEFAULT_PRESET.into(),
             format: String::new(),
             bit_depth: 0,
             dithering: false,
@@ -720,7 +720,7 @@ pub struct UiState {
     pub warp_toolbar: crate::frame_gizmo::warp_toolbar::WarpToolbarSettings,
     /// The brush, symmetry and other tool settings of the last session, which the next one starts with
     #[serde(default)]
-    pub tool_settings: texturecraft_engine::ToolSettings,
+    pub tool_settings: texturewaraq_engine::ToolSettings,
     /// The Baking Visualization panel's settings, under a key of their own since the reference defaults: older saved ones start over
     #[serde(default, rename = "baking_visualization")]
     pub bake_visualization: crate::bake_mode::BakeVisualizationToggles,
@@ -976,7 +976,7 @@ mod tests {
 
     #[test]
     fn the_first_run_follows_the_system_language() {
-        let mut session = texturecraft_engine::Session::closed().unwrap();
+        let mut session = texturewaraq_engine::Session::closed().unwrap();
         assert_eq!(crate::start_ui(None, &mut session).prefs.language, crate::i18n::SYSTEM_LANGUAGE);
     }
 
@@ -994,7 +994,7 @@ mod tests {
         use crate::frame_gizmo::warp_toolbar::{GizmoMode, GizmoSpace, WarpToolbarSettings};
 
         let warp_toolbar = WarpToolbarSettings { mode: GizmoMode::Rotate, space: GizmoSpace::World, manipulator_size: 0.4, grid_steps: 0.5, angle_steps: 30.0 };
-        let mut ui = UiState { recent: vec!["a.tcraft".into()], ..UiState::default() };
+        let mut ui = UiState { recent: vec!["a.twaraq".into()], ..UiState::default() };
         ui.warp_toolbar = warp_toolbar;
         ui.export.preset = "Mine".into();
         ui.keymap.insert("file.save".into(), "F5".into());
@@ -1006,7 +1006,7 @@ mod tests {
         ui.adopt_layout(layout);
 
         assert!(!ui.dock.is_open(crate::docking::Panel::Assets));
-        assert_eq!(ui.recent, vec!["a.tcraft".to_string()]);
+        assert_eq!(ui.recent, vec!["a.twaraq".to_string()]);
         assert_eq!(ui.export.preset, "Mine");
         assert_eq!(ui.keymap.get("file.save").map(String::as_str), Some("F5"));
         assert!(!ui.mesh_recompute_normals, "a layout does not change the user's export setting");
@@ -1024,7 +1024,7 @@ mod tests {
             ui.layout = ViewLayout::Only3D;
             ui.uv_zoom = 3.0;
             ui.mesh_wireframe = true;
-            ui.recent = vec!["a.tcraft".into()];
+            ui.recent = vec!["a.twaraq".into()];
 
             ui.reset_panel_layout();
 
@@ -1032,7 +1032,7 @@ mod tests {
             fresh.sync_mode_dock();
             assert_eq!((&ui.dock, &ui.inactive_mode_dock), (&fresh.dock, &fresh.inactive_mode_dock), "baking: {baking}");
             assert_eq!((ui.layout, ui.uv_zoom, ui.mesh_wireframe, ui.mode), (ViewLayout::Only3D, 3.0, true, mode));
-            assert_eq!(ui.recent, vec!["a.tcraft".to_string()]);
+            assert_eq!(ui.recent, vec!["a.twaraq".to_string()]);
         }
     }
 
@@ -1078,7 +1078,7 @@ mod tests {
     }
 
     #[test]
-    fn the_data_folder_is_an_absolute_choice_or_documents_texturecraft() {
+    fn the_data_folder_is_an_absolute_choice_or_documents_texturewaraq() {
         let default = crate::data_folder("");
         assert!(default.ends_with(std::path::Path::new("Documents").join("TextureWaraq")));
         assert_eq!(crate::data_folder("relative/dir"), default, "a relative path is not a choice");

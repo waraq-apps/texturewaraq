@@ -1,9 +1,9 @@
 use super::{Broken, settings};
 use crate::tracing::CpuTracer;
 use crate::{BakeRequest, Progress, bake, bake_in_strips, bake_tiles};
-use texturecraft_core::{BakeAntialiasing, BakedMap, TileGrid};
-use texturecraft_geom::glam::Vec2;
-use texturecraft_geom::{Bvh, primitives};
+use texturewaraq_core::{BakeAntialiasing, BakedMap, TileGrid};
+use texturewaraq_geom::glam::Vec2;
+use texturewaraq_geom::{Bvh, primitives};
 
 #[test]
 fn excluded_tiles_match_across_strips_antialiasing_and_cpu_fallback() {

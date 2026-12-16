@@ -3,11 +3,11 @@ use super::{
     images, ordinary_set, output_of, set_of,
 };
 use std::sync::{Arc, atomic::Ordering::Relaxed};
-use texturecraft_bake::Progress;
-use texturecraft_compose::{PaintTarget, PixelStore};
-use texturecraft_core::Project;
-use texturecraft_formats::{FormatError, StrokeReplayData};
-use texturecraft_geom::Mesh;
+use texturewaraq_bake::Progress;
+use texturewaraq_compose::{PaintTarget, PixelStore};
+use texturewaraq_core::Project;
+use texturewaraq_formats::{FormatError, StrokeReplayData};
+use texturewaraq_geom::Mesh;
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct StrokeReplays(pub(super) Arc<Journal>);

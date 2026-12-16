@@ -1,4 +1,4 @@
-# Italiano (it) interface catalog for every Crafting App.
+# Italiano (it) interface catalog for every Building App.
 # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
 #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
 #            word is a label that tells apart two meanings of the same English.

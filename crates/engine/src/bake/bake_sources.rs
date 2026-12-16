@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use texturecraft_core::{BakeChange, BakeSource, BakedMap, CageType, TextureSet, fingerprint, fingerprint_words};
+use texturewaraq_core::{BakeChange, BakeSource, BakedMap, CageType, TextureSet, fingerprint, fingerprint_words};
 
 use crate::{Result, Session};
 

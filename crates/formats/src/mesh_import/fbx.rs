@@ -1,17 +1,17 @@
 //! FBX scene import through the shared bounded reader.
 use super::{Corner, MAX_ZIP_ENTRIES, PolygonSink, RawBaseColor, RawCamera, RawMesh};
 use crate::{FormatError, Result, malformed};
-use texturecraft_geom::glam::{Mat3, Mat4, Vec2, Vec3, Vec4};
+use texturewaraq_geom::glam::{Mat3, Mat4, Vec2, Vec3, Vec4};
 const KIND: &str = "FBX";
 
 type Files<'a> = dyn FnMut(&[&str]) -> Option<Vec<u8>> + 'a;
 
-fn limits() -> craft_mesh::Limits {
-    craft_mesh::Limits { max_nodes: super::MAX_VERTICES, ..super::mesh_reader_limits() }
+fn limits() -> waraq_mesh::Limits {
+    waraq_mesh::Limits { max_nodes: super::MAX_VERTICES, ..super::mesh_reader_limits() }
 }
 
-fn package_limits() -> craft_mesh::fbx::package::PackageLimits {
-    craft_mesh::fbx::package::PackageLimits {
+fn package_limits() -> waraq_mesh::fbx::package::PackageLimits {
+    waraq_mesh::fbx::package::PackageLimits {
         max_entries: MAX_ZIP_ENTRIES as u64,
         max_model_bytes: u64::MAX,
         max_texture_bytes: u64::MAX,
@@ -19,45 +19,45 @@ fn package_limits() -> craft_mesh::fbx::package::PackageLimits {
     }
 }
 
-fn convert(e: craft_mesh::Error) -> FormatError {
+fn convert(e: waraq_mesh::Error) -> FormatError {
     match e {
-        craft_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
-        craft_mesh::Error::Unsupported(s) => FormatError::Unsupported(s),
+        waraq_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
+        waraq_mesh::Error::Unsupported(s) => FormatError::Unsupported(s),
         e => FormatError::Invalid(e.to_string()),
     }
 }
 
 pub(crate) fn read(bytes: &[u8]) -> Result<RawMesh> {
     crate::guard(KIND, || {
-        if !craft_mesh::fbx::package::is_package(bytes) {
+        if !waraq_mesh::fbx::package::is_package(bytes) {
             return read_inner(bytes, &mut |_| None);
         }
 
-        let mut package = craft_mesh::fbx::package::Package::open(bytes, package_limits()).map_err(convert)?;
+        let mut package = waraq_mesh::fbx::package::Package::open(bytes, package_limits()).map_err(convert)?;
         let fbx = package.model().map_err(convert)?;
         read_inner(&fbx, &mut |paths| package.texture(paths))
     })
 }
 
 pub(crate) fn package(file_name: &str, bytes: &[u8], found: &mut dyn FnMut(&str) -> Option<Vec<u8>>) -> Result<(Option<Vec<u8>>, Vec<String>)> {
-    if craft_mesh::fbx::package::is_package(bytes) {
+    if waraq_mesh::fbx::package::is_package(bytes) {
         return Ok((None, Vec::new()));
     }
 
     crate::guard(KIND, || {
         let limits = limits();
-        let doc = craft_mesh::fbx::read_document_strict(bytes, &limits).map_err(convert)?;
+        let doc = waraq_mesh::fbx::read_document_strict(bytes, &limits).map_err(convert)?;
         if doc.version == 0 {
             return Err(malformed(KIND, "not an FBX file (no FBXHeaderExtension / FBXVersion)"));
         }
 
         doc.scene_with_options(
             &limits,
-            &mut craft_mesh::no_external,
-            &craft_mesh::fbx::SceneOptions { apply_inactive_rotation: true, strict_geometry: true, prefer_last_parent: true, only_object_connections: true },
+            &mut waraq_mesh::no_external,
+            &waraq_mesh::fbx::SceneOptions { apply_inactive_rotation: true, strict_geometry: true, prefer_last_parent: true, only_object_connections: true },
         )
         .map_err(convert)?;
-        craft_mesh::fbx::package::write(&doc, file_name, bytes, &limits, package_limits(), found).map_err(convert)
+        waraq_mesh::fbx::package::write(&doc, file_name, bytes, &limits, package_limits(), found).map_err(convert)
     })
 }
 
@@ -66,7 +66,7 @@ fn read_inner(bytes: &[u8], files: &mut Files) -> Result<RawMesh> {
     const CENTIMETERS_PER_METER: f64 = 100.0;
 
     let limits = limits();
-    let doc = craft_mesh::fbx::read_document_strict(bytes, &limits).map_err(convert)?;
+    let doc = waraq_mesh::fbx::read_document_strict(bytes, &limits).map_err(convert)?;
     if doc.version == 0 {
         return Err(malformed(KIND, "not an FBX file (no FBXHeaderExtension / FBXVersion)"));
     }
@@ -75,11 +75,11 @@ fn read_inner(bytes: &[u8], files: &mut Files) -> Result<RawMesh> {
     let (scene, placements) = doc
         .scene_with_placements(
             &limits,
-            &mut craft_mesh::no_external,
-            &craft_mesh::fbx::SceneOptions { apply_inactive_rotation: true, strict_geometry: true, prefer_last_parent: true, only_object_connections: true },
+            &mut waraq_mesh::no_external,
+            &waraq_mesh::fbx::SceneOptions { apply_inactive_rotation: true, strict_geometry: true, prefer_last_parent: true, only_object_connections: true },
         )
         .map_err(convert)?;
-    let to_mat = |m: craft_mesh::Mat4| Mat4::from_cols_array(&m.map(|v| v as f32));
+    let to_mat = |m: waraq_mesh::Mat4| Mat4::from_cols_array(&m.map(|v| v as f32));
     let global = to_mat(doc.axes_to_y_up()) * Mat4::from_scale(Vec3::splat((doc.unit_scale().unwrap_or(1.0) / CENTIMETERS_PER_METER) as f32));
     let mut sink = PolygonSink::default();
     let mut cameras = Vec::new();
@@ -120,8 +120,8 @@ fn read_inner(bytes: &[u8], files: &mut Files) -> Result<RawMesh> {
             && let (Some(camera), Some(slot)) = (scene.cameras.get(index), cameras.get_mut(index))
         {
             let (fov, ortho) = match camera.projection {
-                craft_mesh::Projection::Perspective { yfov, .. } => (yfov.to_degrees() as f32, None),
-                craft_mesh::Projection::Orthographic { ymag, .. } => (40.0, Some(ymag as f32)),
+                waraq_mesh::Projection::Perspective { yfov, .. } => (yfov.to_degrees() as f32, None),
+                waraq_mesh::Projection::Orthographic { ymag, .. } => (40.0, Some(ymag as f32)),
             };
             *slot = Some(RawCamera::placed(camera.name.clone(), world, Vec3::NEG_Z, fov, ortho));
         }
@@ -207,8 +207,8 @@ Connections: { C: "OO",1,2 }
 "#;
         let raw = super::read(bytes).unwrap();
         let uvs = raw.uvs.unwrap();
-        assert!(uvs.contains(&texturecraft_geom::glam::Vec2::new(0.25, 0.5)));
-        assert!(uvs.contains(&texturecraft_geom::glam::Vec2::ZERO));
+        assert!(uvs.contains(&texturewaraq_geom::glam::Vec2::new(0.25, 0.5)));
+        assert!(uvs.contains(&texturewaraq_geom::glam::Vec2::ZERO));
         assert!(raw.warnings.iter().any(|w| w.contains("1 polygon corners have no UV")));
     }
 }

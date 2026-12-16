@@ -5,24 +5,24 @@ use egui::Key;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 use serde_json::json;
-use texturecraft_ui_egui::TextureCraftApp;
+use texturewaraq_ui_egui::TextureWaraqApp;
 
 mod library;
 
 use library::Library;
 
 /// The Output templates tab with two user templates, "Alpha tpl" (selected) and "Beta tpl", saved in `library`.
-fn harness(library: &Library) -> Harness<'static, TextureCraftApp> {
-    let session = texturecraft_engine::sample_session(256, 64).unwrap();
+fn harness(library: &Library) -> Harness<'static, TextureWaraqApp> {
+    let session = texturewaraq_engine::sample_session(256, 64).unwrap();
     let mut h = Harness::builder()
         .with_size(egui::vec2(1600.0, 960.0))
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     h.run_steps(4);
     h.state_mut().session.load_export_presets(library.0.clone());
-    let base = texturecraft_engine::formats::builtin_presets().remove(0);
+    let base = texturewaraq_engine::formats::builtin_presets().remove(0);
     for name in ["Alpha tpl", "Beta tpl"] {
-        let preset = texturecraft_engine::formats::ExportPreset { name: name.into(), ..base.clone() };
+        let preset = texturewaraq_engine::formats::ExportPreset { name: name.into(), ..base.clone() };
         h.state_mut().run("export.preset.save", json!({ "preset": preset })).unwrap();
     }
     let ui = &mut h.state_mut().ui;
@@ -34,14 +34,14 @@ fn harness(library: &Library) -> Harness<'static, TextureCraftApp> {
 }
 
 /// Type an invalid file name into the first output of the selected template, as the editor would.
-fn break_draft(h: &mut Harness<'_, TextureCraftApp>) {
+fn break_draft(h: &mut Harness<'_, TextureWaraqApp>) {
     let draft = h.state_mut().ui.export.draft.as_mut().unwrap();
     draft.maps[0].file = r"a\b".into();
     assert!(draft.validate().is_err());
     h.run_steps(3);
 }
 
-fn selected(h: &Harness<'_, TextureCraftApp>) -> String {
+fn selected(h: &Harness<'_, TextureWaraqApp>) -> String {
     h.state().ui.export.preset.clone()
 }
 
@@ -161,12 +161,12 @@ fn the_settings_dropdown_asks_about_an_unfinished_edit_too() {
     let library = Library::new("dropdown");
     let mut h = harness(&library);
     break_draft(&mut h);
-    texturecraft_ui_egui::export_templates::select(h.state_mut(), "Beta tpl".into());
+    texturewaraq_ui_egui::export_templates::select(h.state_mut(), "Beta tpl".into());
     assert_eq!(selected(&h), "Alpha tpl");
     assert!(h.state().ui.export.ask.is_some());
     h.state_mut().ui.export.ask = None;
     h.state_mut().ui.export.draft.as_mut().unwrap().maps[0].file = "$mesh_ok".into();
-    texturecraft_ui_egui::export_templates::select(h.state_mut(), "Beta tpl".into());
+    texturewaraq_ui_egui::export_templates::select(h.state_mut(), "Beta tpl".into());
     assert_eq!(selected(&h), "Beta tpl", "a valid edit switches at once");
 }
 
@@ -176,7 +176,7 @@ fn output_templates_keeps_export_and_save_until_an_edit_does_not_validate() {
     let mut h = harness(&library);
 
     // The window's footer is drawn after the app's own menus, which have an Export too
-    let disabled = |h: &Harness<'_, TextureCraftApp>, label: &str| h.get_all_by_label(label).last().unwrap().accesskit_node().is_disabled();
+    let disabled = |h: &Harness<'_, TextureWaraqApp>, label: &str| h.get_all_by_label(label).last().unwrap().accesskit_node().is_disabled();
 
     assert!(!disabled(&h, "Export"), "Export works from the templates tab");
     assert!(!disabled(&h, "Save settings"), "Save settings works from the templates tab");

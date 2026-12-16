@@ -1,5 +1,5 @@
 use bytemuck::Zeroable;
-use texturecraft_core::MicroCurvatureType;
+use texturewaraq_core::MicroCurvatureType;
 
 use super::block_group::BlockGroup;
 use super::capture_layout::CaptureLayout;

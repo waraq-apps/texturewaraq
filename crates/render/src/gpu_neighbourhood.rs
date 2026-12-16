@@ -8,7 +8,7 @@
 use std::ops::Range;
 
 use bytemuck::{Pod, Zeroable};
-use texturecraft_core::{ChannelKind, Filter, HighpassSpace};
+use texturewaraq_core::{ChannelKind, Filter, HighpassSpace};
 use wgpu::util::DeviceExt;
 
 #[path = "gpu_neighbourhood_box.rs"]
@@ -129,10 +129,10 @@ fn supports_built_in(filter: &Filter) -> bool {
 mod tests {
     use std::sync::Arc;
 
-    use texturecraft_compose::{BakedMaps, ImageStore, PixelStore};
-    use texturecraft_core::{Channel, Effect, EffectKind, Filter, Layer, LayerKind, Mask, MaskBackground, Project, TextureSet};
-    use texturecraft_geom::primitives;
-    use texturecraft_texel::{TileImage, to_u16};
+    use texturewaraq_compose::{BakedMaps, ImageStore, PixelStore};
+    use texturewaraq_core::{Channel, Effect, EffectKind, Filter, Layer, LayerKind, Mask, MaskBackground, Project, TextureSet};
+    use texturewaraq_geom::primitives;
+    use texturewaraq_texel::{TileImage, to_u16};
 
     use crate::gpu_composite::CompositeRegion;
     use crate::gpu_composite::oracle::{OracleCase, Tolerance, assert_matches_cpu, headless};
@@ -144,14 +144,14 @@ mod tests {
     fn display(
         gpu: &mut crate::headless::Headless,
         project: &Project,
-        mesh: &Arc<texturecraft_geom::Mesh>,
-        kind: texturecraft_compose::DisplayKind,
+        mesh: &Arc<texturewaraq_geom::Mesh>,
+        kind: texturewaraq_compose::DisplayKind,
     ) -> Vec<u8> {
         use crate::gpu_composite::CompositeProgram;
         let program = CompositeProgram::try_compile_region(project, &PixelStore::default(), 0, None);
         super::INPUT_PROBE.set(false);
         let mut program = program.unwrap();
-        let gbuf = Arc::new(texturecraft_geom::UvGBuffer::new(mesh, 0, 64, 64));
+        let gbuf = Arc::new(texturewaraq_geom::UvGBuffer::new(mesh, 0, 64, 64));
         program.set_surface_inputs(mesh, &gbuf, None).unwrap();
         program.set_tile_images(&ImageStore::default());
         gpu.renderer.set_texture_sets(&gpu.device, &gpu.queue, &[((64, 64), 0)], 1);
@@ -162,10 +162,10 @@ mod tests {
 
     /// A fill layer of `sources` with `content` effects on each channel's content.
     #[allow(clippy::unwrap_used)] // A test helper: a project that does not build fails the test
-    fn fill_layer(sources: &[(Channel, [f32; 3])], content: &[(Channel, Filter)]) -> (Project, texturecraft_core::LayerId) {
+    fn fill_layer(sources: &[(Channel, [f32; 3])], content: &[(Channel, Filter)]) -> (Project, texturewaraq_core::LayerId) {
         use std::collections::BTreeMap;
 
-        use texturecraft_core::{Fill, Source};
+        use texturewaraq_core::{Fill, Source};
         let channels: Vec<Channel> = sources.iter().map(|(channel, _)| *channel).collect();
         let mut project = Project::new("Inputs", "builtin:plane");
         project.texture_sets.push(TextureSet::new("Plane", 0, 64));
@@ -251,11 +251,11 @@ mod tests {
             let mut project = Project::new("Large", "builtin:plane");
             project.texture_sets.push(TextureSet::new("Plane", 0, side));
             let set = &mut project.texture_sets[0];
-            set.channels = channels.iter().map(|&channel| (channel, texturecraft_core::ChannelFormat::default_for(channel))).collect();
+            set.channels = channels.iter().map(|&channel| (channel, texturewaraq_core::ChannelFormat::default_for(channel))).collect();
 
             // A full material below, the painted layer with Base Color, Roughness and Height
             let base = project.alloc_id();
-            project.insert_layer(0, Layer::new(base, "Material", LayerKind::Fill(texturecraft_core::Fill::default()), &channels), None, false).unwrap();
+            project.insert_layer(0, Layer::new(base, "Material", LayerKind::Fill(texturewaraq_core::Fill::default()), &channels), None, false).unwrap();
             let painted = [Channel::BaseColor, Channel::Roughness, Channel::Height];
             let owner = project.alloc_id();
             let mut layer = Layer::new(owner, "Paint", LayerKind::Paint, &painted);
@@ -297,7 +297,7 @@ mod tests {
             WHOLE_SET_TEST_REACH.set(None);
             let mut program = program.unwrap();
             assert_eq!(program.whole_set_passes().len(), 4, "{side}: a pass per stack");
-            let gbuf = Arc::new(texturecraft_geom::UvGBuffer::new(&mesh, 0, side, side));
+            let gbuf = Arc::new(texturewaraq_geom::UvGBuffer::new(&mesh, 0, side, side));
             program.set_surface_inputs(&mesh, &gbuf, None).unwrap();
             program.set_tile_images(&ImageStore::default());
             gpu.renderer.set_texture_sets(&gpu.device, &gpu.queue, &[((side, side), 0)], 1);
@@ -321,8 +321,8 @@ mod tests {
     /// operation it keeps its effect's input. Colour inputs, a second one too, reach the kernel as colour.
     #[test]
     fn stage_inputs_reach_the_kernels() {
-        use texturecraft_compose::DisplayKind;
-        use texturecraft_core::{ColorMatch, HeightToNormal};
+        use texturewaraq_compose::DisplayKind;
+        use texturewaraq_core::{ColorMatch, HeightToNormal};
 
         let Some(mut gpu) = headless() else { return };
         let mesh = Arc::new(primitives::plane(1.0, 1));
@@ -364,7 +364,7 @@ mod tests {
     /// A paint layer of Base Color and Roughness in stripes and steps that run across the set's
     /// edges, its mask painted alike, and `stack` after both.
     #[allow(clippy::unwrap_used)] // A test helper: a project that does not build fails the test
-    fn striped(stack: &[Filter]) -> (Project, PixelStore, texturecraft_core::LayerId) {
+    fn striped(stack: &[Filter]) -> (Project, PixelStore, texturewaraq_core::LayerId) {
         let channels = [Channel::BaseColor, Channel::Roughness];
         let mut project = Project::new("Wrapping", "builtin:plane");
         project.texture_sets.push(TextureSet::new("Plane", 0, SIDE));

@@ -1,8 +1,8 @@
 use super::{
     BOX_CHUNK, BOX_PASSES, DISTANCE_REACH_MARGIN, FieldParams, FieldRequest, Kernels, LINE_WORKGROUP, MAX_DISTANCE_REACH, SCRATCH_PLANES, WORKGROUP, plane,
 };
-use texturecraft_compose::field_recipe as recipe;
-use texturecraft_core::KindControls;
+use texturewaraq_compose::field_recipe as recipe;
+use texturewaraq_core::KindControls;
 use wgpu::util::DeviceExt;
 
 /// One build's fixed inputs: the device, the shared bindings and the base uniform

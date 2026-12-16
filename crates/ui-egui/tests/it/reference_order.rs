@@ -4,20 +4,20 @@
 use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
-use texturecraft_engine::Session;
-use texturecraft_ui_egui::{TextureCraftApp, menus};
+use texturewaraq_engine::Session;
+use texturewaraq_ui_egui::{TextureWaraqApp, menus};
 
-fn harness(session: Session) -> Harness<'static, TextureCraftApp> {
+fn harness(session: Session) -> Harness<'static, TextureWaraqApp> {
     let mut harness = Harness::builder()
         .with_size(egui::vec2(1600.0, 960.0))
-        .with_context_setup(texturecraft_ui_egui::framework::install_headless)
-        .build_eframe(|cc| TextureCraftApp::new(cc, session));
+        .with_context_setup(texturewaraq_ui_egui::framework::install_headless)
+        .build_eframe(|cc| TextureWaraqApp::new(cc, session));
     harness.state_mut().ui.prefs.language = "en".into();
     harness.run_steps(4);
     harness
 }
 
-fn buttons_in(harness: &Harness<'static, TextureCraftApp>, x: std::ops::Range<f32>) -> Vec<(f32, String, bool)> {
+fn buttons_in(harness: &Harness<'static, TextureWaraqApp>, x: std::ops::Range<f32>) -> Vec<(f32, String, bool)> {
     let mut found: Vec<(f32, String, bool)> = harness
         .get_all_by_role(Role::Button)
         .filter(|button| x.contains(&button.rect().min.x))
@@ -126,7 +126,7 @@ fn the_blank_screen_menus_match_the_measured_enabled_states() {
 
 #[test]
 fn opening_a_project_enables_the_same_items() {
-    let harness = harness(texturecraft_engine::sample_session(256, 64).unwrap());
+    let harness = harness(texturewaraq_engine::sample_session(256, 64).unwrap());
     let app = harness.state();
     for id in [
         "file.close",

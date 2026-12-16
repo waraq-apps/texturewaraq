@@ -1,9 +1,9 @@
-//! # texturecraft-ui-egui
+//! # texturewaraq-ui-egui
 //!
 //! The TextureWaraq desktop and web shell: a dense dark professional layout (menu bar,
 //! tool-settings bar, tool shelf, asset shelf, 3D + 2D viewports, texture set list, layer stack,
 //! properties, display/shader/history windows, bake mode). It is a thin layer: every action goes
-//! through `texturecraft-engine` commands, so the CLI, control channel and MCP can do the same.
+//! through `texturewaraq-engine` commands, so the CLI, control channel and MCP can do the same.
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
@@ -241,8 +241,8 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use serde_json::Value;
-use texturecraft_engine::Session;
-use texturecraft_engine::bake::Progress;
+use texturewaraq_engine::Session;
+use texturewaraq_engine::bake::Progress;
 
 pub use bake_job::BakeJob;
 pub use control::ControlRequest;
@@ -250,21 +250,21 @@ pub use control::ControlRequest;
 pub use high_poly_job::HighPolyJob;
 pub use running_bake::RunningBake;
 pub use state::UiState;
-pub use texturecraft_render::gpu_memory;
+pub use texturewaraq_render::gpu_memory;
 
 /// The app as the updater knows it: its releases, and the icon and color of its update prompt.
 #[cfg(not(target_arch = "wasm32"))]
-pub const UPDATE_APP: craft_update::App = craft_update::App {
+pub const UPDATE_APP: waraq_update::App = waraq_update::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.waraqapps.texturewaraq.png")),
     accent: Some([0xc2, 0x67, 0x2b]),
     developer: "Waraq",
-    ..craft_update::App::new("texturecraft", "TextureWaraq", "3D texture painting", "waraq-apps/texturewaraq")
+    ..waraq_update::App::new("texturewaraq", "TextureWaraq", "3D texture painting", "waraq-apps/texturewaraq")
 };
 
 /// A texture set resize running on a worker thread (`Session::resize_task`).
 pub struct ResizeJob {
     pub progress: Arc<Progress>,
-    pub rx: std::sync::mpsc::Receiver<texturecraft_engine::Result<texturecraft_engine::ResizeOutput>>,
+    pub rx: std::sync::mpsc::Receiver<texturewaraq_engine::Result<texturewaraq_engine::ResizeOutput>>,
     project: u64,
 }
 
@@ -280,7 +280,7 @@ mod link_import;
 
 /// A MaterialWaraq material re-cooking on a worker thread (one per layer at a time).
 pub struct LinkCook {
-    pub layer: texturecraft_engine::core::LayerId,
+    pub layer: texturewaraq_engine::core::LayerId,
     project: u64,
     mesh: u64,
     size: u32,
@@ -288,7 +288,7 @@ pub struct LinkCook {
     canceled: std::sync::Arc<std::sync::atomic::AtomicBool>,
     /// The parameter values it cooks: a result whose values are no longer the layer's is redone.
     pub values: serde_json::Map<String, Value>,
-    pub rx: std::sync::mpsc::Receiver<texturecraft_engine::Result<texturecraft_engine::link_cmds::CookedMaterial>>,
+    pub rx: std::sync::mpsc::Receiver<texturewaraq_engine::Result<texturewaraq_engine::link_cmds::CookedMaterial>>,
 }
 
 impl Drop for LinkCook {
@@ -317,7 +317,7 @@ pub struct Toast {
 
 mod paint_release;
 
-pub struct TextureCraftApp {
+pub struct TextureWaraqApp {
     paint_release: paint_release::PaintRelease,
     /// When the user last gave input, and the flag preview work checks before it starts (`user_activity`)
     activity_clock: user_activity::ActivityClock,
@@ -338,11 +338,13 @@ pub struct TextureCraftApp {
     /// Frame the 2D view at its next draw (F): pan, zoom and rotation back, on tile 1001 in a UV tile set
     uv_view_reset: bool,
     pub ui: UiState,
+    /// Help > Licence was chosen: the host opens the licence account window and clears this.
+    pub licence_requested: bool,
     /// Where `ui` is saved between runs
     ui_store: ui_state_store::UiStateStore,
     pub gpu: Option<gpu::GpuLink>,
     pub control: Option<std::sync::mpsc::Receiver<ControlRequest>>,
-    /// Agents in the open window through the ArtCraft Launcher's switch (set by the host).
+    /// Agents in the open window through the Waraq Hub's switch (set by the host).
     #[cfg(not(target_arch = "wasm32"))]
     pub agents: Option<agents::Agents>,
     pub toasts: Vec<Toast>,
@@ -422,13 +424,13 @@ pub struct TextureCraftApp {
     /// The dock area's workspace and panel specs between passes.
     pub(crate) docks: docking::LiveDock,
     /// The framework dialogs (the update dialogs), run once per pass after TextureWaraq's own UI.
-    pub framework_dialogs: craft_ui::dialog::DialogHost,
+    pub framework_dialogs: waraq_ui::dialog::DialogHost,
     /// The native file panels behind the framework host's file service (Browse on the AI Agents page),
     /// shown once per pass.
     #[cfg(not(target_arch = "wasm32"))]
-    framework_files: craft_dialogs::service::FilePanels,
+    framework_files: waraq_dialogs::service::FilePanels,
     /// Who TextureWaraq is to the framework's dialogs.
-    pub(crate) framework_host: std::sync::Arc<craft_host::Host>,
+    pub(crate) framework_host: std::sync::Arc<waraq_host::Host>,
     /// The Copy, Cut and Paste the runtime took from a floating panel's window (`framework::clipboard_events`), for the
     /// shortcuts of the next `logic`.
     #[cfg(not(target_arch = "wasm32"))]
@@ -498,9 +500,9 @@ fn uses_wayland(ctx: &egui::Context) -> bool {
     ctx.data(|data| data.get_temp::<bool>(egui::Id::unique("wayland_window")).unwrap_or(false))
 }
 
-impl TextureCraftApp {
+impl TextureWaraqApp {
     /// The app around `session`, with the saved UI state (or defaults in the OS language) and the GPU viewport.
-    pub fn new(cc: &eframe::CreationContext<'_>, mut session: Session) -> TextureCraftApp {
+    pub fn new(cc: &eframe::CreationContext<'_>, mut session: Session) -> TextureWaraqApp {
         #[cfg(all(unix, not(target_os = "macos")))]
         {
             let uses_wayland = raw_window_handle::HasWindowHandle::window_handle(cc)
@@ -515,12 +517,12 @@ impl TextureCraftApp {
         #[cfg(not(target_arch = "wasm32"))]
         let (framework_files_service, framework_files) = {
             let ctx = cc.egui_ctx.clone();
-            craft_dialogs::service::FileService::new(craft_dialogs::Wake::new(move || ctx.request_repaint()))
+            waraq_dialogs::service::FileService::new(waraq_dialogs::Wake::new(move || ctx.request_repaint()))
         };
 
         // Bakes cast their rays on a GPU device of their own (created on the first bake)
         #[cfg(not(target_arch = "wasm32"))]
-        texturecraft_engine::bake::install_gpu_tracer(Arc::new(texturecraft_render::gpu_bake::GpuBaker::new()));
+        texturewaraq_engine::bake::install_gpu_tracer(Arc::new(texturewaraq_render::gpu_bake::GpuBaker::new()));
         let activity = Arc::<user_activity::UserActivity>::default();
         let (gpu, gpu_error) = match cc.wgpu_render_state.as_ref().map(|rs| gpu::init(rs, &cc.egui_ctx, activity.clone())).transpose() {
             Ok(gpu) => (gpu, None),
@@ -544,7 +546,7 @@ impl TextureCraftApp {
         ui.prefs.apply_resource_limits();
 
         let project_id = session.project_id;
-        let mut app = TextureCraftApp {
+        let mut app = TextureWaraqApp {
             paint_release: Default::default(),
             activity_clock: Default::default(),
             activity: activity.clone(),
@@ -609,9 +611,10 @@ impl TextureCraftApp {
             render_state: cc.wgpu_render_state.clone(),
             fonts: fonts::UiFonts::default(),
             banner: None,
+            licence_requested: false,
             title_bar: titlebar::TitleBar::default(),
             docks: docking::LiveDock::default(),
-            framework_dialogs: craft_ui::dialog::DialogHost::new(),
+            framework_dialogs: waraq_ui::dialog::DialogHost::new(),
             #[cfg(not(target_arch = "wasm32"))]
             framework_files,
             #[cfg(not(target_arch = "wasm32"))]
@@ -690,7 +693,7 @@ impl TextureCraftApp {
             let skipped = app.session.load_templates(user_dir("templates"));
             app.session
                 .log
-                .warnings(texturecraft_engine::log::LIBRARY_SOURCE, skipped.into_iter().map(|warning| format!("Project template skipped: {warning}")));
+                .warnings(texturewaraq_engine::log::LIBRARY_SOURCE, skipped.into_iter().map(|warning| format!("Project template skipped: {warning}")));
 
             // Load presets before control commands can access the session
             for warning in app.session.load_brush_presets(user_dir("brushes")) {
@@ -708,7 +711,7 @@ impl TextureCraftApp {
         if id == "material.load"
             && self.session.project_open
             && let Some(path) = params.get("path").and_then(Value::as_str)
-            && texturecraft_engine::link_cmds::is_link_file(std::path::Path::new(path))
+            && texturewaraq_engine::link_cmds::is_link_file(std::path::Path::new(path))
         {
             return self.start_link_import(path, &params);
         }
@@ -725,7 +728,7 @@ impl TextureCraftApp {
             self.session.camera = destination;
         }
 
-        match texturecraft_engine::execute(&mut self.session, id, &params) {
+        match texturewaraq_engine::execute(&mut self.session, id, &params) {
             Ok(value) => {
                 if matches!(id, "brush.preset.store" | "brush.preset.rename" | "brush.preset.delete") {
                     self.thumbs.forget_saved_files();
@@ -783,7 +786,7 @@ impl TextureCraftApp {
     /// carries over into a running glide, which would otherwise put back the projection it recorded;
     /// any other command that moved the camera, or named where it should be, ends the glide, which
     /// would put the camera back or carry it on to the glide's old destination.
-    pub(crate) fn settle_camera_glide(&mut self, id: &str, before: texturecraft_engine::geom::OrbitCamera) {
+    pub(crate) fn settle_camera_glide(&mut self, id: &str, before: texturewaraq_engine::geom::OrbitCamera) {
         if matches!(id, "camera.perspective" | "camera.orthographic") {
             if let Some(glide) = &mut self.camera_glide {
                 glide.from.ortho = self.session.camera.ortho;
@@ -827,7 +830,7 @@ impl TextureCraftApp {
     }
 
     /// Bake `sets`: only map `only` when given, else each set's checked maps
-    pub fn start_bake_of(&mut self, sets: Vec<usize>, only: Option<texturecraft_engine::core::BakedMap>) {
+    pub fn start_bake_of(&mut self, sets: Vec<usize>, only: Option<texturewaraq_engine::core::BakedMap>) {
         if self.bake.is_some() || sets.is_empty() {
             return;
         }
@@ -856,7 +859,7 @@ impl TextureCraftApp {
 
     /// Re-cook MaterialWaraq material layer `layer` in the background. While one cook of the layer
     /// runs no other starts: when it ends with stale values, it is redone with the current ones.
-    pub fn cook_link(&mut self, layer: texturecraft_engine::core::LayerId) {
+    pub fn cook_link(&mut self, layer: texturewaraq_engine::core::LayerId) {
         if self.link_cooks.iter().any(|c| c.layer == layer) {
             return;
         }
@@ -874,13 +877,13 @@ impl TextureCraftApp {
                 let baked_inputs = job
                     .input_identifiers
                     .iter()
-                    .filter_map(|identifier| texturecraft_engine::core::BakedMap::parse(identifier))
+                    .filter_map(|identifier| texturewaraq_engine::core::BakedMap::parse(identifier))
                     .map(|map| link_bake_input::LinkBakeInput::capture(map, baked))
                     .collect();
                 let values = job.values.clone();
                 let size = job.size;
                 let canceled = std::sync::Arc::clone(&job.canceled);
-                let rx = spawn_worker("texturecraft-link", move || job.run());
+                let rx = spawn_worker("texturewaraq-link", move || job.run());
                 self.link_cooks.push(LinkCook {
                     layer,
                     project: self.session.project_id,
@@ -925,7 +928,7 @@ impl TextureCraftApp {
                 false
             }
             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                done.push((c.layer, c.values.clone(), false, Err(texturecraft_engine::EngineError::Other("the MaterialWaraq cook stopped".into()))));
+                done.push((c.layer, c.values.clone(), false, Err(texturewaraq_engine::EngineError::Other("the MaterialWaraq cook stopped".into()))));
                 false
             }
         });
@@ -1054,9 +1057,9 @@ impl TextureCraftApp {
                 let maps_done = Arc::new(std::sync::atomic::AtomicUsize::new(0));
                 let worker_done = maps_done.clone();
                 let (sender, maps) = std::sync::mpsc::channel();
-                let receiver = spawn_worker("texturecraft-bake", move || {
+                let receiver = spawn_worker("texturewaraq-bake", move || {
                     // The bake leaves the cores kept for the UI free
-                    texturecraft_engine::formats::file_work::run_file_work(|| {
+                    texturewaraq_engine::formats::file_work::run_file_work(|| {
                         task.run_streaming(&worker_progress, &mut |map| {
                             worker_done.fetch_add(1, Ordering::Relaxed);
                             if sender.send(map).is_err() {
@@ -1134,7 +1137,7 @@ impl TextureCraftApp {
                 }
 
                 let failure = match running.receiver.try_recv() {
-                    Ok(Ok(_) | Err(texturecraft_engine::EngineError::BakeCancelled)) | Err(std::sync::mpsc::TryRecvError::Empty) => None,
+                    Ok(Ok(_) | Err(texturewaraq_engine::EngineError::BakeCancelled)) | Err(std::sync::mpsc::TryRecvError::Empty) => None,
                     Ok(Err(error)) => Some(error.to_string()),
                     Err(std::sync::mpsc::TryRecvError::Disconnected) => Some(i18n::tr("The bake worker stopped").to_owned()),
                 };
@@ -1192,7 +1195,7 @@ impl TextureCraftApp {
                     .as_ref()
                     .filter(|_| self.ui.prefs.gpu_compositing && self.gpu.as_ref().is_some_and(gpu::GpuLink::supports_gpu_resize))
                     .map(|state| (state.device.clone(), state.queue.clone()));
-                let rx = spawn_worker("texturecraft-resize", move || {
+                let rx = spawn_worker("texturewaraq-resize", move || {
                     #[cfg(not(target_arch = "wasm32"))]
                     if let Some((device, queue)) = gpu {
                         return resize_on_gpu(task, &worker_progress, &device, &queue);
@@ -1224,7 +1227,7 @@ impl TextureCraftApp {
         let result = match job.rx.try_recv() {
             Ok(r) => r,
             Err(std::sync::mpsc::TryRecvError::Empty) => return,
-            Err(std::sync::mpsc::TryRecvError::Disconnected) => Err(texturecraft_engine::EngineError::Other(i18n::tr("The resize worker stopped").into())),
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => Err(texturewaraq_engine::EngineError::Other(i18n::tr("The resize worker stopped").into())),
         };
         self.resize = None;
         if let Ok(output) = &result
@@ -1275,12 +1278,12 @@ impl TextureCraftApp {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn resize_on_gpu(
-    task: texturecraft_engine::ResizeTask,
+    task: texturewaraq_engine::ResizeTask,
     progress: &Progress,
-    device: &texturecraft_render::wgpu::Device,
-    queue: &texturecraft_render::wgpu::Queue,
-) -> texturecraft_engine::Result<texturecraft_engine::ResizeOutput> {
-    use texturecraft_render::gpu_resize::PaintResampler;
+    device: &texturewaraq_render::wgpu::Device,
+    queue: &texturewaraq_render::wgpu::Queue,
+) -> texturewaraq_engine::Result<texturewaraq_engine::ResizeOutput> {
+    use texturewaraq_render::gpu_resize::PaintResampler;
     let mut resampler = None;
     task.run_with_resampler(progress, |image, size, empty| {
         Some(match resampler.get_or_insert_with(|| PaintResampler::new(device, queue)) {
@@ -1316,7 +1319,7 @@ fn autosave_period_seconds(minutes: u32) -> f64 {
     f64::from(minutes) * 60.0
 }
 
-impl TextureCraftApp {
+impl TextureWaraqApp {
     fn reschedule_autosave_if_changed(&mut self, previous_minutes: u32) {
         let minutes = self.ui.prefs.autosave_minutes;
         if minutes != previous_minutes {
@@ -1344,7 +1347,7 @@ impl TextureCraftApp {
             return;
         }
 
-        let Some(mut reservation) = texturecraft_engine::formats::RamReservation::try_for_save() else {
+        let Some(mut reservation) = texturewaraq_engine::formats::RamReservation::try_for_save() else {
             return;
         };
 
@@ -1355,7 +1358,7 @@ impl TextureCraftApp {
         let reporter = self.autosave_notice.reporter(ctx);
         let spawn_reporter = self.autosave_notice.reporter(ctx);
         let target = path.clone();
-        let spawned = std::thread::Builder::new().name("texturecraft-autosave".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("texturewaraq-autosave".into()).spawn(move || {
             let result =
                 std::fs::create_dir_all(&dir).map_err(|e| e.to_string()).and_then(|_| reservation.save(&path, &snapshot).map_err(|error| error.to_string()));
             drop(snapshot);
@@ -1377,10 +1380,10 @@ fn sets_camera(id: &str) -> bool {
         || ["camera.view.", "camera.bookmark", "camera.snapRotate", "camera.rotation", "viewport.frame"].iter().any(|prefix| id.starts_with(prefix))
 }
 
-/// A smooth move of the viewport camera (see [`TextureCraftApp::run`]).
+/// A smooth move of the viewport camera (see [`TextureWaraqApp::run`]).
 struct CameraGlide {
-    from: texturecraft_engine::geom::OrbitCamera,
-    to: texturecraft_engine::geom::OrbitCamera,
+    from: texturewaraq_engine::geom::OrbitCamera,
+    to: texturewaraq_engine::geom::OrbitCamera,
     start: f64,
 }
 
@@ -1396,7 +1399,7 @@ const UI_SCALE_APPLIED: std::ops::RangeInclusive<f32> = 0.5..=3.0;
 /// Zoom factors closer than this are the same zoom (float noise), so the zoom is not set again each frame
 const SAME_ZOOM_TOLERANCE: f32 = 1e-3;
 
-impl TextureCraftApp {
+impl TextureWaraqApp {
     /// Advance the camera glide by one frame.
     fn step_camera_glide(&mut self, ctx: &egui::Context) {
         let Some(g) = &self.camera_glide else { return };
@@ -1423,7 +1426,7 @@ impl TextureCraftApp {
     }
 }
 
-impl eframe::App for TextureCraftApp {
+impl eframe::App for TextureWaraqApp {
     /// A drag that holds the pointer reads the pointer's moves as moves of a pointer no screen edge stops
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         self.poll_paint_release(ctx);
@@ -1438,7 +1441,7 @@ impl eframe::App for TextureCraftApp {
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        self.ui.tool_settings = texturecraft_engine::ToolSettings::of(&self.session.tool);
+        self.ui.tool_settings = texturewaraq_engine::ToolSettings::of(&self.session.tool);
         self.ui_store.save(&self.ui, storage);
         self.report_ui_storage_warning();
         export_templates::save_library(self, storage);
@@ -1468,7 +1471,7 @@ impl eframe::App for TextureCraftApp {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let paint_view = self.session.quick_mask.editing
-                || !matches!(self.session.view, texturecraft_engine::ViewMode::MeshMap(_) | texturecraft_engine::ViewMode::Image);
+                || !matches!(self.session.view, texturewaraq_engine::ViewMode::MeshMap(_) | texturewaraq_engine::ViewMode::Image);
             self.session.brush_device = if self.ui.prefs.gpu_compositing && self.ui.mode == state::Mode::Painting && paint_view && self.session.solo.is_none() {
                 self.gpu.as_ref().and_then(|gpu| gpu.brush_device(&self.session))
             } else {
@@ -1555,7 +1558,7 @@ impl eframe::App for TextureCraftApp {
             autosave_notice::poll(self);
         }
         i18n::set_language(&self.ui.prefs.language);
-        self.bindings.sync(&self.ui.keymap, craft_keymap::egui::platform(ctx));
+        self.bindings.sync(&self.ui.keymap, waraq_keymap::egui::platform(ctx));
         #[cfg(target_arch = "wasm32")]
         {
             self.bindings.sync_captured();
@@ -1756,7 +1759,7 @@ fn default_cache_folder() -> std::path::PathBuf {
     if has_data_root() {
         data_dir().join("cache")
     } else {
-        craft_update::Paths::per_user(UPDATE_APP.id).map_or_else(|_| data_dir().join("cache"), |paths| paths.cache)
+        waraq_update::Paths::per_user(UPDATE_APP.id).map_or_else(|_| data_dir().join("cache"), |paths| paths.cache)
     }
 }
 
@@ -1796,7 +1799,7 @@ pub fn now_ms() -> f64 {
 }
 
 /// The dismissable notice under the menu bar.
-fn banner(app: &mut TextureCraftApp, ui: &mut egui::Ui) {
+fn banner(app: &mut TextureWaraqApp, ui: &mut egui::Ui) {
     let Some(text) = app.banner else { return };
     let tk = theme::Tokens::get(ui.ctx());
     egui::Panel::top("banner").show_separator_line(false).frame(egui::Frame::NONE.fill(tk.row_selected).inner_margin(egui::Margin::symmetric(10, 5))).show(
@@ -1818,7 +1821,7 @@ fn banner(app: &mut TextureCraftApp, ui: &mut egui::Ui) {
     );
 }
 
-fn toasts(app: &mut TextureCraftApp, ctx: &egui::Context) {
+fn toasts(app: &mut TextureWaraqApp, ctx: &egui::Context) {
     if app.toasts.is_empty() {
         return;
     }

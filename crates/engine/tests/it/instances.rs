@@ -2,10 +2,10 @@
 //! frame-budgeted compositor, through engine commands.
 
 use serde_json::{Value, json};
-use texturecraft_engine::core::{Channel, Fill, LayerId, LayerKind, Source};
-use texturecraft_engine::geom::glam::Vec2;
-use texturecraft_engine::geom::primitives;
-use texturecraft_engine::{Session, execute};
+use texturewaraq_engine::core::{Channel, Fill, LayerId, LayerKind, Source};
+use texturewaraq_engine::geom::glam::Vec2;
+use texturewaraq_engine::geom::primitives;
+use texturewaraq_engine::{Session, execute};
 
 /// Two texture sets (ball and base) at 256².
 fn session() -> Session {
@@ -22,7 +22,7 @@ fn id(v: Value, key: &str) -> LayerId {
 /// A texel covered by texture set `ts`.
 fn covered(s: &Session, ts: usize) -> (u32, u32) {
     let g = &s.caches[ts].gbuf;
-    let i = g.tri.iter().position(|t| *t != texturecraft_engine::geom::NO_TRI).unwrap();
+    let i = g.tri.iter().position(|t| *t != texturewaraq_engine::geom::NO_TRI).unwrap();
     (i as u32 % g.width, i as u32 / g.width)
 }
 
@@ -235,7 +235,7 @@ fn a_refused_batch_flatten_keeps_the_selected_mask_and_discards_earlier_fills() 
     assert_eq!(session.history_labels().len(), steps);
     assert_eq!(session.images.len(), images);
     assert_eq!(session.selected_layer(), Some(first));
-    assert_eq!(session.target, texturecraft_engine::session::StackTarget::Mask);
+    assert_eq!(session.target, texturewaraq_engine::session::StackTarget::Mask);
 
     session.doc.project.texture_sets[1].uv_tiles = single_tile_layout;
     let completed = execute(&mut session, "layer.flattenInstances", &json!({"layer": folder.0})).unwrap();
@@ -245,7 +245,7 @@ fn a_refused_batch_flatten_keeps_the_selected_mask_and_discards_earlier_fills() 
     for (set, fill) in fills.iter().enumerate() {
         assert_eq!(session.selected[&set], LayerId(fill.as_u64().unwrap()));
     }
-    assert_eq!(session.target, texturecraft_engine::session::StackTarget::Content);
+    assert_eq!(session.target, texturewaraq_engine::session::StackTarget::Content);
 }
 
 /// The first run's fill and instance keep their link when renamed and across save and reopen: no name decides it
@@ -261,7 +261,7 @@ fn flatten_all_instances_remembers_a_flattened_folder_after_renames_and_reopen()
     execute(&mut s, "layer.rename", &json!({"layer": instance.0, "name": "Original"})).unwrap();
 
     let directory = tempfile::tempdir().unwrap();
-    let path = directory.path().join("flattened.tcraft");
+    let path = directory.path().join("flattened.twaraq");
     execute(&mut s, "file.saveAs", &json!({"path": path})).unwrap();
     execute(&mut s, "project.new", &json!({})).unwrap();
     execute(&mut s, "file.open", &json!({"path": path})).unwrap();
@@ -294,7 +294,7 @@ fn flatten_all_instances_flattens_a_flattened_instance_shown_again() {
 /// An unrelated image fill named like a flatten's fill does not make a hidden instance count as flattened
 #[test]
 fn flatten_all_instances_flattens_a_hidden_instance_beside_a_look_alike_fill() {
-    use texturecraft_engine::core::Layer;
+    use texturewaraq_engine::core::Layer;
 
     let mut s = session();
     let folder = id(execute(&mut s, "layer.add.group", &Value::Null).unwrap(), "layer");

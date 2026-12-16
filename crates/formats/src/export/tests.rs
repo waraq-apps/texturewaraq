@@ -1,8 +1,8 @@
 use std::io::Cursor;
 
 use image::{DynamicImage, GenericImageView, ImageFormat};
-use texturecraft_core::{ChannelFormat, Project, TextureSet, UvPaddingMode};
-use texturecraft_texel::{to_u16, to_u16_signed};
+use texturewaraq_core::{ChannelFormat, Project, TextureSet, UvPaddingMode};
+use texturewaraq_texel::{to_u16, to_u16_signed};
 
 use super::*;
 use crate::presets::{builtin_preset, builtin_presets, preset_from_json, preset_to_json};
@@ -230,9 +230,9 @@ fn height_to_normal_method_smooth_reaches_the_diagonal_neighbours() {
     let normal_at = |fx: &Fx, x: u32, y: u32| decode(find(&fx.render_preset("Separate maps"), "_normal.png")).to_rgb8().get_pixel(x, y).0;
     let flat = [128, 128, 255];
 
-    assert_eq!(fx.project.texture_sets[0].height_to_normal, texturecraft_core::HeightToNormalMethod::Smooth);
+    assert_eq!(fx.project.texture_sets[0].height_to_normal, texturewaraq_core::HeightToNormalMethod::Smooth);
     assert_ne!(normal_at(&fx, 31, 31), flat, "Sobel reads the bump from the diagonal");
-    fx.project.texture_sets[0].height_to_normal = texturecraft_core::HeightToNormalMethod::Sharp;
+    fx.project.texture_sets[0].height_to_normal = texturewaraq_core::HeightToNormalMethod::Sharp;
     assert_eq!(normal_at(&fx, 31, 31), flat, "Sharp only reads the neighbours across");
     assert_ne!(normal_at(&fx, 31, 30), flat, "Sharp still tilts beside the bump");
 }
@@ -426,7 +426,7 @@ fn jpeg_texture_export_keeps_full_chroma() {
     let frame_header = [0xff, 0xc0, 0, 17, 8, 0, RES as u8, 0, RES as u8, 3];
     let frame = base.bytes.windows(19).find(|segment| segment.starts_with(&frame_header)).expect("RGB JPEG frame");
     assert_eq!([frame[11], frame[14], frame[17]], [0x11; 3], "JPEG component sampling factors");
-    assert_eq!(craft_image_codecs::jpeg_quality(&base.bytes), Some(95));
+    assert_eq!(waraq_image_codecs::jpeg_quality(&base.bytes), Some(95));
     assert!(base.warnings.iter().any(|w| w.contains("alpha")));
 }
 
@@ -1209,7 +1209,7 @@ fn psd_holds_every_map_as_a_layer_over_their_merged_image() {
     assert_eq!(planned[0].layers.len(), pngs.len());
     assert_eq!(files.len(), 1);
     assert_eq!(files[0].name, "sphere_Body_Set.psd");
-    let parsed = craft_psd::PsdFile::from_bytes(&files[0].bytes).unwrap();
+    let parsed = waraq_psd::PsdFile::from_bytes(&files[0].bytes).unwrap();
     let layers: Vec<_> = parsed.iter_layers().collect();
 
     assert_eq!(layers.len(), pngs.len());
@@ -1227,7 +1227,7 @@ fn psd_holds_every_map_as_a_layer_over_their_merged_image() {
     options.bit_depth_override = Some(16);
     let deep = &fx.render(&options)[0];
 
-    assert_eq!(craft_psd::PsdFile::from_bytes(&deep.bytes).unwrap().header.depth, 16);
+    assert_eq!(waraq_psd::PsdFile::from_bytes(&deep.bytes).unwrap().header.depth, 16);
 }
 
 #[test]
@@ -1240,7 +1240,7 @@ fn psd_keeps_small_layers_at_the_requested_size() {
     options.maps.insert(1, MapOverride { size: Some(RES / 4), ..Default::default() });
 
     let files = fx.render(&options);
-    let psd = craft_psd::PsdFile::from_bytes(&files[0].bytes).unwrap();
+    let psd = waraq_psd::PsdFile::from_bytes(&files[0].bytes).unwrap();
     let layers: Vec<_> = psd.iter_layers().map(|layer| layer.rgba8().unwrap()).collect();
     let merged = psd.composite_rgba8().unwrap();
 
@@ -1265,8 +1265,8 @@ fn psd_folder_templates_become_layer_groups_of_one_file_not_folders() {
     let files = fx.render(&options);
 
     assert_eq!(files.iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), ["sphere_Body_Set.psd"], "no folder for a PSD's layers");
-    let parsed = craft_psd::PsdFile::from_bytes(&files[0].bytes).unwrap();
-    let name = |node: &craft_psd::tree::LayerNode| parsed.layer(node.index()).unwrap().name();
+    let parsed = waraq_psd::PsdFile::from_bytes(&files[0].bytes).unwrap();
+    let name = |node: &waraq_psd::tree::LayerNode| parsed.layer(node.index()).unwrap().name();
     let tree = parsed.layer_tree();
 
     // The tree lists bottom up and the first map is the top layer
@@ -1281,13 +1281,13 @@ fn psd_folder_templates_become_layer_groups_of_one_file_not_folders() {
 
 #[test]
 fn psd_layer_groups_follow_the_slashes_of_their_names() {
-    let pixel = || craft_psd::PixelData::Rgba8(vec![10, 20, 30, 255]);
+    let pixel = || waraq_psd::PixelData::Rgba8(vec![10, 20, 30, 255]);
     let layers = ["Mask", "Body/Rough", "Body/Color", "Top/Inner/Leaf"].into_iter().map(|name| (name, (1, 1), pixel())).collect();
 
     let bytes = layered_psd::write_layers((1, 1), 8, layers, pixel()).unwrap();
 
-    let parsed = craft_psd::PsdFile::from_bytes(&bytes).unwrap();
-    let name = |node: &craft_psd::tree::LayerNode| parsed.layer(node.index()).unwrap().name();
+    let parsed = waraq_psd::PsdFile::from_bytes(&bytes).unwrap();
+    let name = |node: &waraq_psd::tree::LayerNode| parsed.layer(node.index()).unwrap().name();
     let tree = parsed.layer_tree();
 
     assert_eq!(
@@ -1616,7 +1616,7 @@ fn tiff_32f_holds_linear_floats() {
 
 #[test]
 fn float_tiff_marks_straight_alpha_and_preserves_the_color_profile() {
-    use craft_image_codecs::{ExtraSampleKind, tiff_info};
+    use waraq_image_codecs::{ExtraSampleKind, tiff_info};
 
     let fx = Fx::new(&default_channels());
     let options = ExportOptions { color_space: Some(ColorSpace::Srgb), ..one_map(FileFormat::Tiff, 32, rgba_half_alpha()) };
@@ -1668,19 +1668,19 @@ fn padding_past_a_seam_takes_the_far_island_except_for_normals() {
     fx.coverage = (0..RES * RES).map(|i| matches!(i % RES, 4..=11 | 20..=27)).collect();
     fx.set_all(Channel::Roughness, |x, _| [if x < 16 { 0.2 } else { 0.8 }; 3]);
     fx.set_all(Channel::Normal, |x, _| if x < 16 { [0.3, 0.5, 0.9] } else { [0.7, 0.5, 0.9] });
-    let at = |x: f32, y: f32| texturecraft_geom::glam::Vec2::new(x, y) / RES as f32;
-    let left = texturecraft_geom::UvSeamSide { triangle: 0, start: at(12.0, 0.0), end: at(12.0, 64.0), interior: at(4.0, 0.0) };
-    let right = texturecraft_geom::UvSeamSide { triangle: 1, start: at(20.0, 0.0), end: at(20.0, 64.0), interior: at(28.0, 0.0) };
+    let at = |x: f32, y: f32| texturewaraq_geom::glam::Vec2::new(x, y) / RES as f32;
+    let left = texturewaraq_geom::UvSeamSide { triangle: 0, start: at(12.0, 0.0), end: at(12.0, 64.0), interior: at(4.0, 0.0) };
+    let right = texturewaraq_geom::UvSeamSide { triangle: 1, start: at(20.0, 0.0), end: at(20.0, 64.0), interior: at(28.0, 0.0) };
     let triangles: Vec<_> = (0..RES * RES)
         .map(|pixel| match pixel % RES {
             4..=11 => 0,
             20..=27 => 1,
-            _ => texturecraft_geom::NO_TRI,
+            _ => texturewaraq_geom::NO_TRI,
         })
         .collect();
-    let mesh = texturecraft_geom::primitives::plane(1.0, 1);
-    let partition = texturecraft_geom::TrianglePartition::new(&mesh, 0, |_, _| Vec::<u32>::new());
-    let seams = SeamPaddingInput::new(vec![texturecraft_geom::UvSeam { sides: [left, right] }], &triangles, partition);
+    let mesh = texturewaraq_geom::primitives::plane(1.0, 1);
+    let partition = texturewaraq_geom::TrianglePartition::new(&mesh, 0, |_, _| Vec::<u32>::new());
+    let seams = SeamPaddingInput::new(vec![texturewaraq_geom::UvSeam { sides: [left, right] }], &triangles, partition);
     let bent: Vec<f32> = (0..RES * RES).flat_map(|i| if i % RES < 16 { [0.3, 0.5, 0.9] } else { [0.7, 0.5, 0.9] }).collect();
     fx.baked = BakedMaps { resolution: RES, maps: [(BakedMap::BentNormal, std::sync::Arc::new(bent))].into() };
     fx.project.texture_sets[0].baked.insert(BakedMap::BentNormal);
@@ -2173,7 +2173,7 @@ fn triangle_coverage_preserves_uncovered_texels_and_height_normal_neighbours_in_
     for (index, covered) in fixture.coverage.iter_mut().enumerate() {
         *covered = index % 3 != 0;
     }
-    let triangles: Vec<_> = fixture.coverage.iter().map(|covered| if *covered { 0 } else { texturecraft_geom::NO_TRI }).collect();
+    let triangles: Vec<_> = fixture.coverage.iter().map(|covered| if *covered { 0 } else { texturewaraq_geom::NO_TRI }).collect();
     let input = fixture.input();
     let triangle_input = ExportInput {
         project: input.project,
@@ -2339,7 +2339,7 @@ fn feedback_psd_preview_matches_layer_rgba() {
 
         let preview = MapPreview::sample(&fx.input(), &options, 0, RES).unwrap().unwrap();
         let files = fx.render(&options);
-        let psd = craft_psd::PsdFile::from_bytes(&files[0].bytes).unwrap();
+        let psd = waraq_psd::PsdFile::from_bytes(&files[0].bytes).unwrap();
         let layer = psd.iter_layers().next().unwrap().rgba8().unwrap();
 
         assert_eq!(preview.channels, [Dest::R, Dest::G, Dest::B, Dest::A]);
@@ -2365,7 +2365,7 @@ fn psd_layers_hold_the_samples_of_the_same_png_at_every_layout_and_depth() {
             psd_options.format_override = Some(FileFormat::Psd);
 
             let png = decode(&fx.render(&png_options)[0]);
-            let psd = craft_psd::PsdFile::from_bytes(&fx.render(&psd_options)[0].bytes).unwrap();
+            let psd = waraq_psd::PsdFile::from_bytes(&fx.render(&psd_options)[0].bytes).unwrap();
             let layer = psd.iter_layers().next().unwrap();
 
             let context = format!("{channels:?} at {depth} bits, dithering {dither}");

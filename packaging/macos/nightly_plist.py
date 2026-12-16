@@ -34,15 +34,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="TextureCraft Nightly",
-        CFBundleName="TextureCraft Nightly",
+        CFBundleDisplayName="TextureWaraq Nightly",
+        CFBundleName="TextureWaraq Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="TextureCraft",
-        CFBundleIconFile="texturecraft-nightly",
+        CFBundleExecutable="TextureWaraq",
+        CFBundleIconFile="texturewaraq-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        TextureCraftVersion=version,
-        TextureCraftBuildCommit=commit,
+        TextureWaraqVersion=version,
+        TextureWaraqBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

@@ -1,7 +1,7 @@
-//! Embeds the optional craft-fonts UI fonts (storytold/craft-fonts) when `CRAFT_FONTS_DIR` points
+//! Embeds the optional waraq-fonts UI fonts (waraq-fonts) when `WARAQ_FONTS_DIR` points
 //! at a checkout: Inter for the interface (from its Latin catalog) and the CJK and Arabic
-//! faces; without it `CRAFT_FONTS` is empty and the UI uses egui's and the system's fonts. The
-//! recipe follows craft-fonts' `docs/integration.md`; no font file is committed here. The Latin
+//! faces; without it `WARAQ_FONTS` is empty and the UI uses egui's and the system's fonts. The
+//! recipe follows waraq-fonts' `docs/integration.md`; no font file is committed here. The Latin
 //! faces are embedded without their Private Use Area ([`without_private_use`]), and a web build
 //! embeds its CJK faces cut to the characters the shipped catalogs use ([`cut_to_catalogs`]):
 //! the whole Japanese face alone is 4.5 MB of the wasm download.
@@ -33,31 +33,31 @@ type Faces = &'static [(&'static str, &'static str)];
 
 fn main() {
     let catalogs = i18n_build::embed();
-    println!("cargo::rerun-if-env-changed=CRAFT_FONTS_DIR");
-    println!("cargo::rerun-if-env-changed=CRAFT_FONTS_REQUIRED");
-    let mut src = String::from("pub static CRAFT_FONTS: &[CraftFont] = &[\n");
-    if let Some(dir) = std::env::var_os("CRAFT_FONTS_DIR").map(PathBuf::from) {
-        match MANIFESTS.iter().map(|(rel, desktop, web)| craft_fonts(&dir, rel, desktop, web, &catalogs)).collect::<Result<String, String>>() {
+    println!("cargo::rerun-if-env-changed=WARAQ_FONTS_DIR");
+    println!("cargo::rerun-if-env-changed=WARAQ_FONTS_REQUIRED");
+    let mut src = String::from("pub static WARAQ_FONTS: &[WaraqFont] = &[\n");
+    if let Some(dir) = std::env::var_os("WARAQ_FONTS_DIR").map(PathBuf::from) {
+        match MANIFESTS.iter().map(|(rel, desktop, web)| waraq_fonts(&dir, rel, desktop, web, &catalogs)).collect::<Result<String, String>>() {
             Ok(entries) => src.push_str(&entries),
-            Err(e) if std::env::var_os("CRAFT_FONTS_REQUIRED").is_some() => {
-                println!("cargo::error=CRAFT_FONTS_DIR={}: {e}", dir.display());
+            Err(e) if std::env::var_os("WARAQ_FONTS_REQUIRED").is_some() => {
+                println!("cargo::error=WARAQ_FONTS_DIR={}: {e}", dir.display());
             }
-            Err(e) => println!("cargo::warning=building without craft-fonts: CRAFT_FONTS_DIR={}: {e}", dir.display()),
+            Err(e) => println!("cargo::warning=building without waraq-fonts: WARAQ_FONTS_DIR={}: {e}", dir.display()),
         }
     }
 
     src.push_str("];\n");
-    let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("craft_fonts.rs");
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("waraq_fonts.rs");
     if let Err(e) = std::fs::write(&out, src) {
         println!("cargo::error=writing {}: {e}", out.display());
     }
 }
 
-/// One `CraftFont { .. }` initialiser per wanted line of manifest `rel`.
+/// One `WaraqFont { .. }` initialiser per wanted line of manifest `rel`.
 ///
 /// `catalogs` is the characters the embedded catalogs use ([`i18n_build::embed`]): a web build
 /// cuts its CJK faces to them.
-fn craft_fonts(dir: &std::path::Path, rel: &str, desktop: &[(&str, &str)], web: &[(&str, &str)], catalogs: &[char]) -> Result<String, String> {
+fn waraq_fonts(dir: &std::path::Path, rel: &str, desktop: &[(&str, &str)], web: &[(&str, &str)], catalogs: &[char]) -> Result<String, String> {
     let manifest = dir.join(rel);
     println!("cargo::rerun-if-changed={}", manifest.display());
     if rel == LATIN_MANIFEST && !manifest.exists() {
@@ -105,7 +105,7 @@ fn craft_fonts(dir: &std::path::Path, rel: &str, desktop: &[(&str, &str)], web: 
         let scripts: Vec<String> = tags.iter().map(|s| format!("{s:?}")).collect();
         let _ = writeln!(
             out,
-            "    CraftFont {{ family: {family:?}, style: {style:?}, scripts: &[{}], data: include_bytes!({:?}), deflated: {wasm} }},",
+            "    WaraqFont {{ family: {family:?}, style: {style:?}, scripts: &[{}], data: include_bytes!({:?}), deflated: {wasm} }},",
             scripts.join(", "),
             path.display().to_string(),
         );
@@ -121,7 +121,7 @@ const CJK_SCRIPTS: [&str; 4] = ["Hans", "Hant", "Jpan", "Kore"];
 /// `font` without the characters of the Private Use Area (U+E000–U+F8FF): the icon font (Phosphor)
 /// draws there, and Inter, ahead of it in the fallback list, has alternates of its own there that
 /// would show instead of the icons. Everything else (layout features, hinting) is kept, as
-/// craft-libs' `craft-fonts-build` subsets.
+/// waraq-libs' `waraq-fonts-build` subsets.
 fn without_private_use(font: &[u8]) -> Result<Vec<u8>, String> {
     let font = FontRef::new(font).map_err(|e| e.to_string())?;
     let mut unicodes = IntSet::<u32>::empty();
@@ -131,8 +131,8 @@ fn without_private_use(font: &[u8]) -> Result<Vec<u8>, String> {
 
 /// `font` with only the glyphs for the characters the shipped catalogs use, plus ASCII, Latin-1,
 /// general punctuation (numbers, names and punctuation in the shipped strings), CJK punctuation
-/// (U+3000–303F) and the kana blocks (U+3040–30FF), as craft-libs' `craft-fonts-build` keeps when
-/// WordCraft cuts its interface face. The web build has one face per script. Shipped UI strings
+/// (U+3000–303F) and the kana blocks (U+3040–30FF), as waraq-libs' `waraq-fonts-build` keeps when
+/// WordWaraq cuts its interface face. The web build has one face per script. Shipped UI strings
 /// and user-typed ASCII, Latin-1, punctuation and kana still draw; Han ideographs that are not in
 /// the catalogs show as missing glyphs (the desktop build keeps the CJK faces whole, including a
 /// user's Japanese file name). The whole Japanese face would otherwise be 4.5 MB of a download
@@ -145,7 +145,7 @@ fn cut_to_catalogs(font: &[u8], catalogs: &[char]) -> Result<Vec<u8>, String> {
 }
 
 /// `font` with the glyphs for `unicodes` only; layout features, hinting and the face's names are
-/// kept, as craft-libs' `craft-fonts-build` subsets.
+/// kept, as waraq-libs' `waraq-fonts-build` subsets.
 fn subset(font: &FontRef, unicodes: &IntSet<u32>) -> Result<Vec<u8>, String> {
     let mut name_ids = IntSet::<NameId>::empty();
     name_ids.insert_range(NameId::new(0)..=NameId::new(6));
@@ -165,9 +165,9 @@ fn subset(font: &FontRef, unicodes: &IntSet<u32>) -> Result<Vec<u8>, String> {
     subset_font(font, &plan).map_err(|e| e.to_string())
 }
 
-/// A face's file name under `OUT_DIR`: its path in the craft-fonts checkout with every separator flattened, so faces
+/// A face's file name under `OUT_DIR`: its path in the waraq-fonts checkout with every separator flattened, so faces
 /// that share a file name (`jp/Regular.ttf`, `ar/Regular.ttf`) stay apart.
 fn out_name(file: &str, suffix: &str) -> String {
     let flat: String = file.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' }).collect();
-    format!("craft-font-{flat}{suffix}")
+    format!("waraq-font-{flat}{suffix}")
 }

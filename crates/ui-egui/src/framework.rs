@@ -1,7 +1,7 @@
-//! The craft-ui runtime, hosted from TextureWaraq's own eframe `App` (craft-libs docs/craft-framework.md, section 2.2).
-//! The desktop app calls [`install`] once, [`TextureCraftApp::before_input`] in `raw_input_hook`,
-//! [`TextureCraftApp::close_path`] last in `logic`, and [`before_ui`] first in `ui`; the browser build and tests
-//! install with [`install_headless`]. The framework dialogs run on [`TextureCraftApp::framework_dialogs`] after
+//! The waraq-ui runtime, hosted from TextureWaraq's own eframe `App` (waraq-libs docs/waraq-framework.md, section 2.2).
+//! The desktop app calls [`install`] once, [`TextureWaraqApp::before_input`] in `raw_input_hook`,
+//! [`TextureWaraqApp::close_path`] last in `logic`, and [`before_ui`] first in `ui`; the browser build and tests
+//! install with [`install_headless`]. The framework dialogs run on [`TextureWaraqApp::framework_dialogs`] after
 //! TextureWaraq's own UI.
 //!
 //! The runtime takes Escape, Tab and the clipboard events for the whole window unless one of TextureWaraq's own egui
@@ -13,28 +13,28 @@
 
 use std::sync::{Arc, OnceLock};
 
-use craft_host::target::ShellInfo;
-use craft_host::{AppInfo, Host};
-use craft_keymap::Overrides;
-use craft_ui::fonts::{I18nScripts, SystemFonts, UiFonts};
+use waraq_host::target::ShellInfo;
+use waraq_host::{AppInfo, Host};
+use waraq_keymap::Overrides;
+use waraq_ui::fonts::{I18nScripts, SystemFonts, UiFonts};
 #[cfg(not(target_arch = "wasm32"))]
-use craft_ui::runtime::commands::EditCommands;
-use craft_ui::runtime::commands::{ChromeCommand, CommandInput, CommandSet as _, NavCommand, QuitCommand};
-use craft_ui::runtime::env::{RootEnv, Scale};
-use craft_ui::runtime::focus::{EditSet, KeyUse};
-use craft_ui::runtime::frame::{ChromeToggle, FrameInput, FrameOutput};
-use craft_ui::runtime::keys::{Intent, with_window_intents};
-use craft_ui::shell::embed::{self, CloseDecision};
-use craft_window::policy::Decision;
-use craft_window::system::WindowSystem;
+use waraq_ui::runtime::commands::EditCommands;
+use waraq_ui::runtime::commands::{ChromeCommand, CommandInput, CommandSet as _, NavCommand, QuitCommand};
+use waraq_ui::runtime::env::{RootEnv, Scale};
+use waraq_ui::runtime::focus::{EditSet, KeyUse};
+use waraq_ui::runtime::frame::{ChromeToggle, FrameInput, FrameOutput};
+use waraq_ui::runtime::keys::{Intent, with_window_intents};
+use waraq_ui::shell::embed::{self, CloseDecision};
+use waraq_window::policy::Decision;
+use waraq_window::system::WindowSystem;
 use egui::ViewportId;
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 
 /// Each pass of the root window, first in `App::ui`: hands the runtime the native window it answers the hit test of
 /// (Windows) and fits the window to its monitor once.
 #[cfg(not(target_arch = "wasm32"))]
-pub use craft_ui::shell::embed::before_ui;
+pub use waraq_ui::shell::embed::before_ui;
 
 /// The scripts of the interface languages, for the font stack.
 static SCRIPTS: I18nScripts = I18nScripts;
@@ -46,7 +46,7 @@ fn ui_fonts() -> UiFonts<'static> {
 }
 
 fn install_with(ctx: &egui::Context, shell: ShellInfo, windows: Arc<dyn WindowSystem>, frame: Option<Decision>) -> Result<(), String> {
-    let mut spec = craft_ui::InstallSpec::new(shell, windows).app_id(crate::os_window::app_id());
+    let mut spec = waraq_ui::InstallSpec::new(shell, windows).app_id(crate::os_window::app_id());
     if let Some(frame) = frame {
         spec = spec.frame(frame);
     }
@@ -57,14 +57,14 @@ fn install_with(ctx: &egui::Context, shell: ShellInfo, windows: Arc<dyn WindowSy
 /// Installs the runtime on the desktop window's context, once, before the first pass, with the window's `frame`
 /// ([`crate::titlebar::TitleBar::decide`]) and the `backend` the window opened on.
 #[cfg(not(target_arch = "wasm32"))]
-pub fn install(ctx: &egui::Context, frame: Decision, backend: craft_host::target::Backend) -> Result<(), String> {
+pub fn install(ctx: &egui::Context, frame: Decision, backend: waraq_host::target::Backend) -> Result<(), String> {
     let shell = ShellInfo::default().backend(backend);
-    install_with(ctx, shell, Arc::new(craft_window::system::SystemWindows), Some(frame))
+    install_with(ctx, shell, Arc::new(waraq_window::system::SystemWindows), Some(frame))
 }
 
 /// Installs the runtime on a context with no native window of its own: the browser build's canvas and test windows.
 pub fn install_headless(ctx: &egui::Context) {
-    if let Err(error) = install_with(ctx, ShellInfo::default(), Arc::new(craft_window::system::NoWindows), None) {
+    if let Err(error) = install_with(ctx, ShellInfo::default(), Arc::new(waraq_window::system::NoWindows), None) {
         log::warn!("{error}");
     }
 }
@@ -72,7 +72,7 @@ pub fn install_headless(ctx: &egui::Context) {
 /// Who TextureWaraq is to the framework's dialogs (the update dialogs show its name and icon).
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
-        Host::builder(AppInfo { id: "texturecraft", name: "TextureWaraq", version: texturecraft_engine::VERSION })
+        Host::builder(AppInfo { id: "texturewaraq", name: "TextureWaraq", version: texturewaraq_engine::VERSION })
             .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.waraqapps.texturewaraq.png"))
             .build(),
     )
@@ -95,7 +95,7 @@ fn command_overrides() -> Arc<Overrides> {
         .clone()
 }
 
-impl TextureCraftApp {
+impl TextureWaraqApp {
     /// The framework's part of `App::raw_input_hook`, once per frame before the first pass: takes what the runtime
     /// gathered since the last frame and gives the coming passes the root values (theme mode and interface scale).
     pub fn before_input(&mut self, ctx: &egui::Context) {
@@ -120,8 +120,8 @@ impl TextureCraftApp {
         self.fired_clipboard.extend(clipboard_events(&output));
         use crate::theme::Brightness;
         let mode = match self.ui.prefs.brightness {
-            Brightness::Light | Brightness::MediumLight => craft_theme::Mode::Light,
-            Brightness::Dark | Brightness::MediumDark => craft_theme::Mode::Dark,
+            Brightness::Light | Brightness::MediumLight => waraq_theme::Mode::Light,
+            Brightness::Dark | Brightness::MediumDark => waraq_theme::Mode::Dark,
         };
         let mut root = RootEnv::new().mode(mode).scale(Scale::new(scale));
         if let Some(theme) = crate::library_theme::library_theme(ctx, &crate::theme::Tokens::get(ctx)) {
@@ -162,7 +162,7 @@ fn clipboard_events(output: &FrameOutput) -> impl Iterator<Item = egui::Event> +
 /// and a click gives it no focus.
 pub(crate) fn host_canvas(ctx: &egui::Context, id: egui::Id) {
     const KEYS: KeyUse = KeyUse::CANVAS.with_edits(EditSet::ALL);
-    craft_ui::runtime::focus::host_canvas(ctx, id, KEYS);
+    waraq_ui::runtime::focus::host_canvas(ctx, id, KEYS);
 }
 
 /// The widget that has the keyboard, the 3D and 2D views left out: a focused view leaves the keyboard to
@@ -212,7 +212,7 @@ fn window_intent(ctx: &egui::Context, intent: Intent, take: bool) -> bool {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
-    use craft_ui::runtime::commands::{FirePhase, FireSource, Fired};
+    use waraq_ui::runtime::commands::{FirePhase, FireSource, Fired};
     use egui_kittest::Harness;
 
     fn fired(command: EditCommands) -> Fired {
@@ -224,12 +224,12 @@ mod tests {
     #[test]
     fn fired_copy_and_paste_from_a_float_reach_the_layer_clipboard_once() {
         let _language = crate::i18n::TEST_LANGUAGE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        let session = texturecraft_engine::sample_session(256, 64).unwrap();
+        let session = texturewaraq_engine::sample_session(256, 64).unwrap();
         let mut h =
-            Harness::builder().with_size(egui::vec2(1600.0, 960.0)).with_context_setup(install_headless).build_eframe(|cc| TextureCraftApp::new(cc, session));
+            Harness::builder().with_size(egui::vec2(1600.0, 960.0)).with_context_setup(install_headless).build_eframe(|cc| TextureWaraqApp::new(cc, session));
         h.run_steps(4);
         let ctx = h.ctx.clone();
-        let layers = |h: &Harness<'_, TextureCraftApp>| h.state().session.doc.project.layers.len();
+        let layers = |h: &Harness<'_, TextureWaraqApp>| h.state().session.doc.project.layers.len();
         let before = layers(&h);
 
         let (release, hold) = crate::paint_release::tests::held(h.state().session.project_id, 1);

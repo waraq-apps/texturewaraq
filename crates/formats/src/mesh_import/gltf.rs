@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use texturecraft_geom::glam::{Mat3, Mat4, Vec2, Vec3, Vec4};
+use texturewaraq_geom::glam::{Mat3, Mat4, Vec2, Vec3, Vec4};
 
 use super::{RawMesh, check_vertices};
 use crate::{FormatError, Result, malformed};
@@ -19,23 +19,23 @@ pub(crate) fn read(bytes: &[u8]) -> Result<RawMesh> {
     crate::guard(KIND, || read_inner(bytes))
 }
 
-fn limits() -> craft_mesh::Limits {
-    craft_mesh::Limits { max_depth: MAX_DEPTH, max_nodes: MAX_NODE_VISITS, ..super::mesh_reader_limits() }
+fn limits() -> waraq_mesh::Limits {
+    waraq_mesh::Limits { max_depth: MAX_DEPTH, max_nodes: MAX_NODE_VISITS, ..super::mesh_reader_limits() }
 }
 
-fn convert_error(e: craft_mesh::Error) -> FormatError {
+fn convert_error(e: waraq_mesh::Error) -> FormatError {
     match e {
-        craft_mesh::Error::Missing(_) => FormatError::Unsupported(
+        waraq_mesh::Error::Missing(_) => FormatError::Unsupported(
             "this glTF's buffers are in files that were not found next to it; keep its .bin files beside the .gltf, or use a .glb".into(),
         ),
-        craft_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
-        craft_mesh::Error::Unsupported(s) => FormatError::Unsupported(s),
-        craft_mesh::Error::Malformed(s) => malformed(KIND, s),
+        waraq_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
+        waraq_mesh::Error::Unsupported(s) => FormatError::Unsupported(s),
+        waraq_mesh::Error::Malformed(s) => malformed(KIND, s),
     }
 }
 
 fn read_inner(bytes: &[u8]) -> Result<RawMesh> {
-    let scene = craft_mesh::gltf::read(bytes, &limits(), &mut craft_mesh::no_external).map_err(convert_error)?;
+    let scene = waraq_mesh::gltf::read(bytes, &limits(), &mut waraq_mesh::no_external).map_err(convert_error)?;
     let mut raw = RawMesh { normals: Some(Vec::new()), warnings: scene.warnings.clone(), ..RawMesh::default() };
     let mut attrs = Attrs::default();
     let mut stack: Vec<(usize, Mat4, usize)> = scene.roots.iter().rev().map(|&r| (r, Mat4::IDENTITY, 0)).collect();
@@ -55,8 +55,8 @@ fn read_inner(bytes: &[u8]) -> Result<RawMesh> {
             && let Some(cam) = scene.cameras.get(cam_idx)
         {
             let (fov, ortho_half_height) = match cam.projection {
-                craft_mesh::Projection::Perspective { yfov, .. } => (yfov.to_degrees() as f32, None),
-                craft_mesh::Projection::Orthographic { ymag, .. } => (40.0, Some(ymag as f32)),
+                waraq_mesh::Projection::Perspective { yfov, .. } => (yfov.to_degrees() as f32, None),
+                waraq_mesh::Projection::Orthographic { ymag, .. } => (40.0, Some(ymag as f32)),
             };
             let name = if !cam.name.is_empty() {
                 cam.name.clone()
@@ -106,9 +106,9 @@ struct Attrs {
 fn add_part(
     raw: &mut RawMesh,
     attrs: &mut Attrs,
-    scene: &craft_mesh::Scene,
-    mesh: &craft_mesh::Mesh,
-    part: &craft_mesh::Part,
+    scene: &waraq_mesh::Scene,
+    mesh: &waraq_mesh::Mesh,
+    part: &waraq_mesh::Part,
     transform: Mat4,
     part_name: &str,
 ) -> Result<()> {
@@ -133,14 +133,14 @@ fn add_part(
     }
 
     let uv_set = mesh.uv_sets.first();
-    let has_uvs = part.corners.iter().all(|c| c.uv != craft_mesh::NONE && uv_set.is_some_and(|s| (c.uv as usize) < s.len()));
+    let has_uvs = part.corners.iter().all(|c| c.uv != waraq_mesh::NONE && uv_set.is_some_and(|s| (c.uv as usize) < s.len()));
     if has_uvs {
         attrs.uv_seen.0 = true;
     } else {
         attrs.uv_seen.1 = true;
     }
 
-    let has_normals = part.corners.iter().all(|c| c.normal != craft_mesh::NONE && (c.normal as usize) < mesh.normals.len());
+    let has_normals = part.corners.iter().all(|c| c.normal != waraq_mesh::NONE && (c.normal as usize) < mesh.normals.len());
     let has_colors = !mesh.colors.is_empty();
     attrs.color_seen |= has_colors;
 
@@ -149,7 +149,7 @@ fn add_part(
         transform.transform_point3(Vec3::new(p[0] as f32, p[1] as f32, p[2] as f32))
     };
     let uv_of = |i: u32| -> Vec2 {
-        if i == craft_mesh::NONE { Vec2::ZERO } else { uv_set.and_then(|s| s.get(i as usize)).copied().map(Vec2::from).unwrap_or_default() }
+        if i == waraq_mesh::NONE { Vec2::ZERO } else { uv_set.and_then(|s| s.get(i as usize)).copied().map(Vec2::from).unwrap_or_default() }
     };
     let color_of = |i: u32| -> Vec4 { if has_colors { mesh.colors.get(i as usize).copied().map(Vec4::from).unwrap_or(Vec4::ONE) } else { Vec4::ONE } };
 
@@ -201,7 +201,7 @@ fn add_part(
 }
 
 /// Record `material`'s base color factor and embedded texture unless it is plain white.
-fn base_color(raw: &mut RawMesh, scene: &craft_mesh::Scene, material: &craft_mesh::Material, name: &str) {
+fn base_color(raw: &mut RawMesh, scene: &waraq_mesh::Scene, material: &waraq_mesh::Material, name: &str) {
     let factor = Vec4::from(material.base_color);
     let image = material.base_color_texture.and_then(|info| {
         if info.uv_set != 0 {
@@ -217,7 +217,7 @@ fn base_color(raw: &mut RawMesh, scene: &craft_mesh::Scene, material: &craft_mes
 }
 
 pub(crate) fn percent_decode(s: &str) -> Option<String> {
-    craft_mesh::gltf::uri_decode_strict(s)
+    waraq_mesh::gltf::uri_decode_strict(s)
 }
 
 #[cfg(test)]

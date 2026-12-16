@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use texturecraft_core::Channel;
-use texturecraft_texel::{TILE, TILE_AREA};
+use texturewaraq_core::Channel;
+use texturewaraq_texel::{TILE, TILE_AREA};
 
 use super::gpu_composite::channel_slot;
 

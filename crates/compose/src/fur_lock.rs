@@ -1,4 +1,4 @@
-use texturecraft_geom::glam::Vec2;
+use texturewaraq_geom::glam::Vec2;
 
 /// One lock of fur, with its root relative to its cell.
 pub(crate) struct FurLock {

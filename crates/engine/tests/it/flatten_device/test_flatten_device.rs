@@ -1,8 +1,8 @@
-use texturecraft_engine::compose::FlattenFolderError;
-use texturecraft_engine::compose::eval::{FlatTile, FlattenedFolder};
-use texturecraft_engine::core::{Channel, LayerId};
-use texturecraft_engine::flatten_device::{DeviceError, FlattenDevice, FlattenRequest};
-use texturecraft_engine::texel::TILE_AREA;
+use texturewaraq_engine::compose::FlattenFolderError;
+use texturewaraq_engine::compose::eval::{FlatTile, FlattenedFolder};
+use texturewaraq_engine::core::{Channel, LayerId};
+use texturewaraq_engine::flatten_device::{DeviceError, FlattenDevice, FlattenRequest};
+use texturewaraq_engine::texel::TILE_AREA;
 
 /// Lays down one roughness tile of its own, has no usable GPU, or fails; finds every folder out of range
 pub(super) struct TestFlattenDevice {

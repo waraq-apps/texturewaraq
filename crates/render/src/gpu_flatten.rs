@@ -3,11 +3,11 @@
 //! `compose::flatten_folder` work out per texel. An error is what the flatten reports: the CPU
 //! flattens only where [`available`] says there is no usable GPU.
 
-use texturecraft_compose::FlattenFolderError;
-use texturecraft_compose::eval::{FlatMaskTile, FlatTile, FlattenedFolder, folder_texel, lights_material};
-use texturecraft_core::{BlendMode, Channel, ChannelKind, Layer, LayerId, Project};
-use texturecraft_geom::NO_TRI;
-use texturecraft_texel::{TILE, TILE_AREA, to_u16, to_u16_signed};
+use texturewaraq_compose::FlattenFolderError;
+use texturewaraq_compose::eval::{FlatMaskTile, FlatTile, FlattenedFolder, folder_texel, lights_material};
+use texturewaraq_core::{BlendMode, Channel, ChannelKind, Layer, LayerId, Project};
+use texturewaraq_geom::NO_TRI;
+use texturewaraq_texel::{TILE, TILE_AREA, to_u16, to_u16_signed};
 
 use crate::Renderer;
 use crate::gpu_composite::{CompositeProgram, FlattenCapture, channel_slot};
@@ -197,7 +197,7 @@ fn drawn_tree<'a>(project: &'a Project, folder: &Layer) -> Vec<&'a Layer> {
     let mut drawn = Vec::new();
     let mut todo: Vec<(LayerId, usize)> = folder.children().iter().map(|&id| (id, 0)).collect();
     while let Some((id, depth)) = todo.pop() {
-        let Some(layer) = project.layers.get(&id).filter(|layer| layer.visible && depth <= 2 * texturecraft_core::project::MAX_DEPTH) else { continue };
+        let Some(layer) = project.layers.get(&id).filter(|layer| layer.visible && depth <= 2 * texturewaraq_core::project::MAX_DEPTH) else { continue };
 
         drawn.push(layer);
         if let Some(content) = project.content_layer(id) {

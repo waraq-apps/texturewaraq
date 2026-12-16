@@ -2,13 +2,13 @@
 
 use egui::{Color32, Key, Pos2, Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::json;
-use texturecraft_engine::compose::ThumbTarget;
-use texturecraft_engine::core::{Channel, LayerId};
-use texturecraft_engine::geom::OrbitCamera;
-use texturecraft_engine::geom::glam::Vec2;
-use texturecraft_engine::session::ViewMode;
+use texturewaraq_engine::compose::ThumbTarget;
+use texturewaraq_engine::core::{Channel, LayerId};
+use texturewaraq_engine::geom::OrbitCamera;
+use texturewaraq_engine::geom::glam::Vec2;
+use texturewaraq_engine::session::ViewMode;
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::i18n::{tr, trf};
 use crate::state::Mode;
 use crate::theme::Tokens;
@@ -61,7 +61,7 @@ pub struct LayerPickList {
 type HoverLabel = ((usize, (u32, u32), u64, ViewMode), String);
 
 /// R + click at `at` (`point` in viewport pixels) in the view `bounds`: one layer there is selected straight away, several open the list
-pub(crate) fn click(app: &mut TextureCraftApp, at: Pos2, point: Vec2, bounds: Rect) {
+pub(crate) fn click(app: &mut TextureWaraqApp, at: Pos2, point: Vec2, bounds: Rect) {
     let viewport = app.session.viewport;
     match app.session.layers_under(point, viewport) {
         Ok((_, rows)) if rows.len() > 1 => {
@@ -83,12 +83,12 @@ pub(crate) fn click(app: &mut TextureCraftApp, at: Pos2, point: Vec2, bounds: Re
 }
 
 /// Whether the list takes the views' clicks: open, or closing until the press that closed it ends
-pub(crate) fn blocks_view_input(app: &TextureCraftApp) -> bool {
+pub(crate) fn blocks_view_input(app: &TextureWaraqApp) -> bool {
     app.layer_pick_list.is_some()
 }
 
 /// What the label at the pointer says over viewport pixel `point`: the top layer there and how many more, None off the mesh; recomputed only when the texel, document or view changes
-pub(crate) fn hover_label(app: &TextureCraftApp, ui: &Ui, point: Vec2) -> Option<String> {
+pub(crate) fn hover_label(app: &TextureWaraqApp, ui: &Ui, point: Vec2) -> Option<String> {
     let session = &app.session;
     let (ts, texel) = session.texel_under(point, session.viewport)?;
     let key = (ts, texel, session.revision, session.view);
@@ -116,7 +116,7 @@ fn area_id() -> egui::Id {
 }
 
 /// Draws the open list; a row click selects its layer; Esc, a press outside or a document or view change closes it
-pub(crate) fn show(app: &mut TextureCraftApp, ctx: &egui::Context) {
+pub(crate) fn show(app: &mut TextureWaraqApp, ctx: &egui::Context) {
     let (any_down, pressed_at, escape) =
         ctx.input(|input| (input.pointer.any_down(), input.pointer.press_origin().filter(|_| input.pointer.any_pressed()), input.key_pressed(Key::Escape)));
     let shown = ctx.memory(|memory| memory.area_rect(area_id()));
@@ -176,7 +176,7 @@ pub(crate) fn show(app: &mut TextureCraftApp, ctx: &egui::Context) {
 }
 
 /// The rows' width: the widest name or channels line beside the thumbnail
-fn list_width(app: &TextureCraftApp, ctx: &egui::Context, rows: &[(LayerId, Vec<Channel>)]) -> f32 {
+fn list_width(app: &TextureWaraqApp, ctx: &egui::Context, rows: &[(LayerId, Vec<Channel>)]) -> f32 {
     let text_width = |text: String, font: egui::FontId| ctx.fonts_mut(|fonts| fonts.layout_no_wrap(text, font, Color32::WHITE).size().x);
     let widest = rows
         .iter()
@@ -189,7 +189,7 @@ fn list_width(app: &TextureCraftApp, ctx: &egui::Context, rows: &[(LayerId, Vec<
 }
 
 /// One row: the layer's content thumbnail, its name and the channels it changes at the spot
-fn row(app: &mut TextureCraftApp, ui: &mut Ui, layer: LayerId, channels: &[Channel], width: f32) -> egui::Response {
+fn row(app: &mut TextureWaraqApp, ui: &mut Ui, layer: LayerId, channels: &[Channel], width: f32) -> egui::Response {
     let tokens = Tokens::get(ui.ctx());
     let name = layer_name(app, layer);
     let channels = channels_line(channels);
@@ -224,7 +224,7 @@ fn row(app: &mut TextureCraftApp, ui: &mut Ui, layer: LayerId, channels: &[Chann
     response
 }
 
-fn layer_name(app: &TextureCraftApp, layer: LayerId) -> String {
+fn layer_name(app: &TextureWaraqApp, layer: LayerId) -> String {
     app.session.doc.project.layers.get(&layer).map(|layer| layer.name.clone()).unwrap_or_default()
 }
 

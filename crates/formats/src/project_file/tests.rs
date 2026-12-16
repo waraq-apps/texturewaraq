@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use texturecraft_core::{BakedMap, Effect, EffectKind, Fill, Layer, LayerKind, Mask, MaskBackground, TextureSet};
+use texturewaraq_core::{BakedMap, Effect, EffectKind, Fill, Layer, LayerKind, Mask, MaskBackground, TextureSet};
 
 use super::*;
 
@@ -36,7 +36,7 @@ fn sample() -> Sample {
         mesh_uvs: None,
         high_poly: vec![("b_high.obj".into(), vec![7; 9]), ("a_high.ply".into(), vec![6])],
         cage: Some(("cage.obj".into(), vec![5, 5])),
-        bake_paint: [((0, texturecraft_core::BakePaintTarget::Skew), BakePaintData { width: 3, height: 2, values: vec![0.0, 0.25, 0.5, 0.75, 1.0, 0.125] })]
+        bake_paint: [((0, texturewaraq_core::BakePaintTarget::Skew), BakePaintData { width: 3, height: 2, values: vec![0.0, 0.25, 0.5, 0.75, 1.0, 0.125] })]
             .into(),
         thumbnail: Some(vec![137, 80, 78, 71]),
         resources: [("bricks.png".to_string(), vec![9, 8, 7])].into(),
@@ -106,7 +106,7 @@ fn large_stroke_replay_is_saved_with_the_raster() {
 fn shared_project_schema_round_trips_the_app_document() {
     let project = sample().pf.project;
     let original = serde_json::to_value(&project).unwrap();
-    let document: craft_tcraft::ProjectDocument = serde_json::from_value(original.clone()).unwrap();
+    let document: waraq_twaraq::ProjectDocument = serde_json::from_value(original.clone()).unwrap();
     assert_eq!(document.format_version, project.format_version);
     assert_eq!(serde_json::to_value(document).unwrap(), original);
 }
@@ -191,10 +191,10 @@ fn save_and_load_through_files() {
     let s = sample();
     let dir = std::env::temp_dir().join(format!("tc-formats-project-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("demo.tcraft");
+    let path = dir.join("demo.twaraq");
     save_project(&path, &s.pf).unwrap();
     save_project(&path, &s.pf).unwrap(); // overwrite in place
-    assert!(!dir.join("demo.tcraft.tmp").exists());
+    assert!(!dir.join("demo.twaraq.tmp").exists());
     assert_same(&s.pf, &load_project(&path).unwrap());
     std::fs::remove_dir_all(&dir).unwrap();
 }
@@ -470,11 +470,11 @@ fn baked_entries_hold_what_the_one_shot_writer_wrote() {
 
 #[test]
 fn bake_model_options_survive_the_project_archive() {
-    use texturecraft_core::{BackfaceMode, CageType, HeightNormalization};
+    use texturewaraq_core::{BackfaceMode, CageType, HeightNormalization};
 
     let mut project_file = sample().pf;
     let settings = &mut project_file.project.texture_sets[0].bake;
-    settings.common.resolution_height = Some(texturecraft_core::BakeResolution::R256);
+    settings.common.resolution_height = Some(texturewaraq_core::BakeResolution::R256);
     settings.cage.kind = CageType::CustomFile;
     settings.maps.ao.parameters.ignore_backface = BackfaceMode::ByMeshName;
     settings.maps.ao.parameters.rays.min_distance = 0.02;
@@ -643,7 +643,7 @@ fn a_late_failing_entry_after_good_ones_is_its_own_error() {
 fn assert_entry_streams_to_destination(method: CompressionMethod, budget: u64) {
     use std::sync::atomic::{AtomicBool, Ordering};
 
-    let path = std::env::temp_dir().join(format!("texturecraft-entry-streaming-{}-{method:?}.zip", std::process::id()));
+    let path = std::env::temp_dir().join(format!("texturewaraq-entry-streaming-{}-{method:?}.zip", std::process::id()));
     let destination = std::fs::File::create(&path).unwrap();
     let observed_destination = destination.try_clone().unwrap();
     let reached_destination = AtomicBool::new(false);

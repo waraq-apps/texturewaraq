@@ -80,7 +80,7 @@ pub fn set_display_version(version: String) {
 }
 
 pub fn display_version() -> &'static str {
-    DISPLAY_VERSION.get().map(String::as_str).unwrap_or(texturecraft_engine::VERSION)
+    DISPLAY_VERSION.get().map(String::as_str).unwrap_or(texturewaraq_engine::VERSION)
 }
 
 /// A builder for an extra OS window, carrying [`app_id`].
@@ -115,6 +115,6 @@ mod tests {
     fn the_shown_version_falls_back_to_the_workspace_version() {
         // `set_display_version` is set once per process by the desktop app; the fallback is the
         // engine's constant, which is what a stable build shows.
-        assert!(display_version() == texturecraft_engine::VERSION || !display_version().is_empty());
+        assert!(display_version() == texturewaraq_engine::VERSION || !display_version().is_empty());
     }
 }

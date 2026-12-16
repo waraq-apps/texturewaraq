@@ -1,4 +1,4 @@
-//! Design tokens and egui styling: the Craft look shared with the sibling apps (cool slate greys in
+//! Design tokens and egui styling: the Waraq look shared with the sibling apps (cool slate greys in
 //! four brightness levels, flat faces with soft corners, panels as rounded cards and one accent
 //! colour). Our own palette and widgets; no third-party assets.
 
@@ -70,7 +70,7 @@ impl Accent {
     }
 
     /// (accent, accent_strong) on dark panels and on light ones; the strong one fills buttons
-    /// with white lettering. The values other than Copper's are VectorCraft's.
+    /// with white lettering. The values other than Copper's are VectorWaraq's.
     pub(crate) fn colors(self, dark: bool) -> (Color32, Color32) {
         let (a, strong) = match (self, dark) {
             // The app icon's copper (#c2672b, assets/app-icon/texturewaraq.svg).
@@ -152,7 +152,7 @@ impl Default for Tokens {
 }
 
 impl Tokens {
-    /// The greys of brightness `b` (VectorCraft's values, mapped onto these names); the accent
+    /// The greys of brightness `b` (VectorWaraq's values, mapped onto these names); the accent
     /// colours are placeholders until [`Tokens::with_accent`].
     pub fn for_brightness(b: Brightness) -> Self {
         let base = Tokens {
@@ -296,15 +296,15 @@ pub(crate) const SEMIBOLD: &str = "ui-semibold";
 /// Colour of the hard, unblurred shadow under the panel's own popups (pickers, menus, tips)
 pub(crate) const HARD_SHADOW: Color32 = Color32::from_rgb(12, 14, 18);
 
-/// The app's fonts: Inter (regular and semibold) when built with craft-fonts, egui's defaults
+/// The app's fonts: Inter (regular and semibold) when built with waraq-fonts, egui's defaults
 /// otherwise, egui's monospace face for values, and the Phosphor icon font (`fonts::UiFonts`
 /// adds CJK).
 pub fn font_definitions() -> egui::FontDefinitions {
     use std::sync::Arc;
     let mut fonts = crate::fonts::egui_default_definitions();
-    let face = |style: &str| crate::fonts::CRAFT_FONTS.iter().find(|f| f.family == "Inter" && f.style == style && !f.is_empty());
-    // Inter is drawn a little under its size, as in VectorCraft: its letters are wide.
-    let inter = |face: &crate::fonts::CraftFont| Arc::new(face.font_data().tweak(egui::FontTweak { scale: 0.92, ..Default::default() }));
+    let face = |style: &str| crate::fonts::WARAQ_FONTS.iter().find(|f| f.family == "Inter" && f.style == style && !f.is_empty());
+    // Inter is drawn a little under its size, as in VectorWaraq: its letters are wide.
+    let inter = |face: &crate::fonts::WaraqFont| Arc::new(face.font_data().tweak(egui::FontTweak { scale: 0.92, ..Default::default() }));
     let mut semibold = None;
     if let (Some(regular), Some(bold)) = (face("Regular"), face("SemiBold")) {
         fonts.font_data.insert("inter".into(), inter(regular));
@@ -331,9 +331,9 @@ pub fn font_definitions() -> egui::FontDefinitions {
 pub fn load_fonts(ctx: &egui::Context, mut fonts: egui::FontDefinitions) {
     let proportional = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     let semibold = fonts.families.get(&FontFamily::Name(SEMIBOLD.into())).cloned().unwrap_or_else(|| proportional.clone());
-    fonts.families.insert(craft_ui::fonts::FontRef::signature().family(), proportional);
-    fonts.families.insert(FontFamily::Name(craft_ui::fonts::SEMIBOLD.into()), semibold);
-    craft_ui::fonts::load(ctx, fonts);
+    fonts.families.insert(waraq_ui::fonts::FontRef::signature().family(), proportional);
+    fonts.families.insert(FontFamily::Name(waraq_ui::fonts::SEMIBOLD.into()), semibold);
+    waraq_ui::fonts::load(ctx, fonts);
 }
 
 /// Install the fonts (once, at startup; the app applies the style from its settings).
@@ -347,7 +347,7 @@ pub fn apply(ctx: &egui::Context, b: Brightness, accent: Accent) {
     let t = Tokens::for_brightness(b).with_accent(accent);
     ctx.data_mut(|d| d.insert_temp(egui::Id::NULL, t));
     ctx.all_styles_mut(|s| {
-        // Match VectorCraft's type scale for print, body, headings and monospace values
+        // Match VectorWaraq's type scale for print, body, headings and monospace values
         s.text_styles = [
             (TextStyle::Small, FontId::new(11.0, FontFamily::Proportional)),
             (TextStyle::Body, FontId::new(13.0, FontFamily::Proportional)),

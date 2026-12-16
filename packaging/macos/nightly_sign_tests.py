@@ -2,7 +2,7 @@
 """The Nightly signing and archive helpers, exercised on Linux with stand-in Apple tool output.
 
 Nothing here signs, notarizes, unpacks or runs a payload: each helper takes the tool output (or a
-crafted archive) as an argument, which is why packaging/macos/nightly_sign_tests.py can run in the
+built archive) as an argument, which is why packaging/macos/nightly_sign_tests.py can run in the
 app's ordinary Linux CI.
 """
 import os
@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIB = HERE / "nightly-lib.sh"
-APP = "TextureCraft Nightly.app"
+APP = "TextureWaraq Nightly.app"
 APP_NOTICES = ("README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md")
 OPTIONAL_NOTICES = ("LICENSE", "COPYRIGHT")
 IDENTITY = "A" * 40
@@ -25,7 +25,7 @@ TEAM = "DJ6XS33FX8"
 APP_CONFIG_ID = "com.waraqapps.texturewaraq.nightly"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 VERSION = "0.24.0-nightly.20261124.7.2.g" + COMMIT[:12]
-ASSET = f"texturecraft-{VERSION}-macos-aarch64-nightly.zip"
+ASSET = f"texturewaraq-{VERSION}-macos-aarch64-nightly.zip"
 SECRETS = (
     "APPLE_CERTIFICATE", "APPLE_CERTIFICATE_PASSWORD", "KEYCHAIN_PASSWORD",
     "APPLE_ID", "APPLE_PASSWORD", "APPLE_TEAM_ID", "MACOS_SIGN_IDENTITY", "MACOS_KEYCHAIN",
@@ -44,15 +44,15 @@ class VersionFromAsset(unittest.TestCase):
 
     def test_accepts_only_the_prepared_nightly_archive_name(self):
         version = "0.24.0-nightly.20261124.7.2.g" + "0123456789ab"
-        self.assertTrue(self.check(f"texturecraft-{version}-macos-aarch64-nightly.zip"))
+        self.assertTrue(self.check(f"texturewaraq-{version}-macos-aarch64-nightly.zip"))
         for name in [
-            f"texturecraft-{version}-macos-aarch64.zip",
-            f"texturecraft-{version}-linux-x86_64-nightly.tar.gz",
-            f"texturecraft-0.24.0-macos-aarch64-nightly.zip",
-            f"texturecraft-{version.upper()}-macos-aarch64-nightly.zip",
-            f"photocraft-{version}-macos-aarch64-nightly.zip",
-            f"texturecraft-{version}-macos-x86_64-nightly.zip",
-            f"texturecraft-{version}-macos-aarch64-nightly.zip.sig",
+            f"texturewaraq-{version}-macos-aarch64.zip",
+            f"texturewaraq-{version}-linux-x86_64-nightly.tar.gz",
+            f"texturewaraq-0.24.0-macos-aarch64-nightly.zip",
+            f"texturewaraq-{version.upper()}-macos-aarch64-nightly.zip",
+            f"photowaraq-{version}-macos-aarch64-nightly.zip",
+            f"texturewaraq-{version}-macos-x86_64-nightly.zip",
+            f"texturewaraq-{version}-macos-aarch64-nightly.zip.sig",
         ]:
             self.assertFalse(self.check(name), name)
 
@@ -62,7 +62,7 @@ class Keychain(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.work = Path(self.directory.name).resolve()
-        self.keychain = self.work / "texturecraft-signing.keychain-db"
+        self.keychain = self.work / "texturewaraq-signing.keychain-db"
         self.keychain.write_bytes(b"stand-in keychain")
 
     def ours(self, keychain, work=None):
@@ -77,14 +77,14 @@ class Keychain(unittest.TestCase):
         # import-cert.sh may put it in a private directory of its own under the run.
         nested = self.work / "private"
         nested.mkdir()
-        self.assertFalse(self.ours(nested / "texturecraft-signing.keychain-db"), "a missing file is not ours")
-        (nested / "texturecraft-signing.keychain-db").write_bytes(b"x")
-        self.assertTrue(self.ours(nested / "texturecraft-signing.keychain-db"))
+        self.assertFalse(self.ours(nested / "texturewaraq-signing.keychain-db"), "a missing file is not ours")
+        (nested / "texturewaraq-signing.keychain-db").write_bytes(b"x")
+        self.assertTrue(self.ours(nested / "texturewaraq-signing.keychain-db"))
         self.assertFalse(self.ours(self.work / "other.keychain-db"))
         with tempfile.TemporaryDirectory() as outside:
-            (Path(outside) / "texturecraft-signing.keychain-db").write_bytes(b"x")
-            self.assertFalse(self.ours(Path(outside) / "texturecraft-signing.keychain-db"))
-        alias = self.work / "texturecraft-signing.keychain-db-alias"
+            (Path(outside) / "texturewaraq-signing.keychain-db").write_bytes(b"x")
+            self.assertFalse(self.ours(Path(outside) / "texturewaraq-signing.keychain-db"))
+        alias = self.work / "texturewaraq-signing.keychain-db-alias"
         alias.symlink_to(self.keychain)
         self.assertFalse(self.ours(alias))
 
@@ -176,7 +176,7 @@ class ZipEntries(unittest.TestCase):
         good = [
             (f"{APP}/", stat.S_IFDIR | 0o755),
             (f"{APP}/Contents/Info.plist", stat.S_IFREG | 0o644),
-            (f"{APP}/Contents/MacOS/TextureCraft", stat.S_IFREG | 0o755),
+            (f"{APP}/Contents/MacOS/TextureWaraq", stat.S_IFREG | 0o755),
         ]
         self.assertTrue(self.checked(good))
         for entry in [
@@ -322,7 +322,7 @@ class PackageFixture:
         commit = git("rev-parse", "HEAD").strip()
         version = VERSION[:-12] + commit[:12]
         # Generated licence text exercises the copier without depending on a font checkout.
-        fonts = self.root / "craft-fonts"
+        fonts = self.root / "waraq-fonts"
         for family, data in font_licences.items():
             licence = fonts / "fonts" / family / "OFL.txt"
             licence.parent.mkdir(parents=True)
@@ -330,14 +330,14 @@ class PackageFixture:
         self._write_shim(
             "cargo",
             '#!/bin/sh\nset -eu\n'
-            'gui="$CARGO_TARGET_DIR/aarch64-apple-darwin/release/texturecraft"\n'
+            'gui="$CARGO_TARGET_DIR/aarch64-apple-darwin/release/texturewaraq"\n'
             'mkdir -p "$(dirname "$gui")"\n'
-            "printf \"#!/bin/sh\\necho 'TextureCraft %s (nightly-v1)'\\n\" \"$TEXTURECRAFT_VERSION\" >\"$gui\"\n",
+            "printf \"#!/bin/sh\\necho 'TextureWaraq %s (nightly-v1)'\\n\" \"$TEXTUREWARAQ_VERSION\" >\"$gui\"\n",
         )
         result = self.run(checkout / "packaging/macos/nightly.sh", "--arch", "aarch64", **dict.fromkeys(SECRETS),
-                          DIST=str(self.dist), CARGO_TARGET_DIR=str(self.root / "target"), CRAFT_FONTS_DIR=str(fonts),
-                          TEXTURECRAFT_BUILD_CHANNEL="nightly-v1", TEXTURECRAFT_VERSION=version,
-                          TEXTURECRAFT_BUILD_SHA=commit, TEXTURECRAFT_BUILD_DATE="2026-11-24")
+                          DIST=str(self.dist), CARGO_TARGET_DIR=str(self.root / "target"), WARAQ_FONTS_DIR=str(fonts),
+                          TEXTUREWARAQ_BUILD_CHANNEL="nightly-v1", TEXTUREWARAQ_VERSION=version,
+                          TEXTUREWARAQ_BUILD_SHA=commit, TEXTUREWARAQ_BUILD_DATE="2026-11-24")
         assert result.returncode == 0, result.stdout
         return self.dist / ASSET.replace(VERSION, version)
 
@@ -361,7 +361,7 @@ class Build(unittest.TestCase):
         expected_files = {f"{resources}/docs/{name}": data for name, data in notice_files.items()}
         expected_files[f"{resources}/{icon}"] = (source / "assets/app-icon" / icon).read_bytes()
         contents = f"{APP}/Contents"
-        gui = f"{contents}/MacOS/TextureCraft"
+        gui = f"{contents}/MacOS/TextureWaraq"
         with zipfile.ZipFile(archive) as zipped:
             entries = zipped.infolist()
             names = {entry.filename for entry in entries}

@@ -3,16 +3,16 @@
 use std::path::PathBuf;
 
 use serde_json::json;
-use texturecraft_engine::Session;
-use texturecraft_engine::core::ProceduralKind;
-use texturecraft_engine::core::project::ENVIRONMENTS;
-use texturecraft_engine::filter_lib::{FILTERS, FilterDef};
-use texturecraft_engine::materials::{MATERIALS, SmartMaterial};
-use texturecraft_engine::paint::alphas::{self, LibraryAlpha};
-use texturecraft_engine::paint::presets::{BrushPreset, PRESETS};
-use texturecraft_engine::smart_masks::{SMART_MASKS, SmartMask};
+use texturewaraq_engine::Session;
+use texturewaraq_engine::core::ProceduralKind;
+use texturewaraq_engine::core::project::ENVIRONMENTS;
+use texturewaraq_engine::filter_lib::{FILTERS, FilterDef};
+use texturewaraq_engine::materials::{MATERIALS, SmartMaterial};
+use texturewaraq_engine::paint::alphas::{self, LibraryAlpha};
+use texturewaraq_engine::paint::presets::{BrushPreset, PRESETS};
+use texturewaraq_engine::smart_masks::{SMART_MASKS, SmartMask};
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::i18n::{n_, tr};
 use crate::shelf::{Asset, Tab, apply};
 use crate::shelf_preview::ShelfPreview;
@@ -53,7 +53,7 @@ pub(crate) enum ShelfEntry {
 
 impl ShelfEntry {
     /// Every built-in asset, the user's saved brushes and the project's images
-    pub(crate) fn all(app: &TextureCraftApp) -> Vec<ShelfEntry> {
+    pub(crate) fn all(app: &TextureWaraqApp) -> Vec<ShelfEntry> {
         let built_in = MATERIALS
             .iter()
             .map(ShelfEntry::Material)
@@ -225,7 +225,7 @@ impl ShelfEntry {
     }
 
     /// Whether the tile is outlined as in use: the brush's library alpha, the shown environment
-    pub(crate) fn in_use(&self, app: &TextureCraftApp) -> bool {
+    pub(crate) fn in_use(&self, app: &TextureWaraqApp) -> bool {
         match self {
             ShelfEntry::Alpha(alpha) => {
                 let brush = &app.session.tool.brush;
@@ -245,7 +245,7 @@ impl ShelfEntry {
     }
 
     /// What a click on the tile does
-    pub(crate) fn activate(&self, app: &mut TextureCraftApp) {
+    pub(crate) fn activate(&self, app: &mut TextureWaraqApp) {
         match self {
             ShelfEntry::Brush(preset) => {
                 app.run("brush.preset.apply", json!({"preset": preset.id}));
@@ -275,9 +275,9 @@ static SEEDED_PROCEDURALS: std::sync::LazyLock<Vec<ProceduralKind>> =
 
 /// Whether procedural `kind` samples differently under two seeds
 fn seed_changes(kind: ProceduralKind) -> bool {
-    use texturecraft_engine::compose::pattern::{Coords, procedural};
-    use texturecraft_engine::core::{Procedural, Projection};
-    use texturecraft_engine::geom::glam::{Vec2, Vec3};
+    use texturewaraq_engine::compose::pattern::{Coords, procedural};
+    use texturewaraq_engine::core::{Procedural, Projection};
+    use texturewaraq_engine::geom::glam::{Vec2, Vec3};
 
     let sample = |seed: u32, i: usize| {
         let uv = Vec2::new((i % SEED_PROBES) as f32 / SEED_PROBES as f32, (i / SEED_PROBES) as f32 / SEED_PROBES as f32) + SEED_PROBE_OFFSET;

@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
-use texturecraft_engine::geom::primitives;
-use texturecraft_engine::{Session, execute};
+use texturewaraq_engine::geom::primitives;
+use texturewaraq_engine::{Session, execute};
 
 /// A scratch folder that is removed when it goes out of scope, so a failing test leaves nothing behind.
 struct Scratch(std::path::PathBuf);
@@ -66,10 +66,10 @@ fn identifier(name: &str) -> String {
 
 /// The binary USD file read back: per mesh material, the inputs of its UsdPreviewSurface that read a texture, and the number of texture shaders
 fn materials(bytes: &[u8], mesh_materials: &[String]) -> Vec<(BTreeMap<String, Read>, usize)> {
-    use craft_usd::scene::Val;
-    let layer = craft_usd::scene::read_layer(bytes).unwrap();
+    use waraq_usd::scene::Val;
+    let layer = waraq_usd::scene::read_layer(bytes).unwrap();
     let prim = |path: &str| layer.prims.iter().find(|p| p.path == path).unwrap_or_else(|| panic!("no prim {path}"));
-    let first = |prop: Option<&craft_usd::scene::Prop>| match prop.and_then(|p| p.value.as_ref()) {
+    let first = |prop: Option<&waraq_usd::scene::Prop>| match prop.and_then(|p| p.value.as_ref()) {
         Some(Val::Tok(values)) => values.first().cloned().unwrap_or_default(),
         other => panic!("not a token or an asset: {other:?}"),
     };
@@ -123,7 +123,7 @@ fn it_writes_the_mesh_with_materials_that_read_the_exported_textures() {
 
     let materials = read_back(&s, &dir);
     for set in 0..s.set_count() {
-        let name = &texturecraft_formats::export::sanitize_file_stem(&s.doc.project.texture_sets[set].name);
+        let name = &texturewaraq_formats::export::sanitize_file_stem(&s.doc.project.texture_sets[set].name);
         let inputs = &materials[material_of(&s, set)].0;
         let read = |input: &str| inputs.get(input).unwrap_or_else(|| panic!("{input} of {name}: {inputs:?}")).clone();
         for (input, output, space) in [("diffuseColor", "rgb", "sRGB"), ("roughness", "r", "raw"), ("metallic", "r", "raw"), ("normal", "rgb", "raw")] {
@@ -180,7 +180,7 @@ fn a_texture_set_outside_the_export_has_no_textures() {
     let materials = read_back(&s, &dir);
     assert!(!materials[material_of(&s, 0)].0.is_empty());
     assert!(materials[material_of(&s, 1)].0.is_empty(), "{:?}", materials[material_of(&s, 1)]);
-    let name = texturecraft_formats::export::sanitize_file_stem(&s.doc.project.texture_sets[1].name);
+    let name = texturewaraq_formats::export::sanitize_file_stem(&s.doc.project.texture_sets[1].name);
     assert!(!std::fs::read_dir(&*dir).unwrap().flatten().any(|e| e.file_name().to_string_lossy().contains(&format!("_{name}_"))), "set 1 was not written");
 }
 
@@ -245,13 +245,13 @@ fn the_asset_opens_again_with_its_textures_from_the_folder() {
         }
     }
 
-    let file = texturecraft_formats::read_mesh_file(&dir.join("material_ball.usd")).unwrap();
+    let file = texturewaraq_formats::read_mesh_file(&dir.join("material_ball.usd")).unwrap();
     assert!(file.warnings.is_empty(), "every texture it names is in the folder: {:?}", file.warnings);
     assert!(file.name.ends_with(".usdz"), "the base colour texture is found and packaged: {}", file.name);
     let package = zip::ZipArchive::new(std::io::Cursor::new(&file.bytes)).unwrap();
     assert!(package.file_names().any(|name| name.is_ok_and(|name| name.ends_with(".png"))));
 
-    let back = texturecraft_formats::import_mesh_bytes(&file.name, &file.bytes).unwrap();
+    let back = texturewaraq_formats::import_mesh_bytes(&file.name, &file.bytes).unwrap();
     assert_eq!(back.mesh.triangle_count(), s.mesh.triangle_count());
     assert_eq!(back.mesh.materials.len(), s.set_count());
 }

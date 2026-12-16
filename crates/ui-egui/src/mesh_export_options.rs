@@ -2,7 +2,7 @@
 
 use egui::Ui;
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 use crate::unavailable;
@@ -23,7 +23,7 @@ const INFO_TOOLTIP_WIDTH: f32 = 250.0;
 const GROUP_GAP: f32 = 25.0;
 
 /// The prompt, while File > Export Mesh waits on it
-pub(crate) fn show(app: &mut TextureCraftApp, ctx: &egui::Context) {
+pub(crate) fn show(app: &mut TextureWaraqApp, ctx: &egui::Context) {
     if app.ui.windows.mesh_export_options != Some(app.session.project_id) {
         app.ui.windows.mesh_export_options = None;
         return;

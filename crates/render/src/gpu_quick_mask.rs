@@ -1,7 +1,7 @@
 //! Compose the Quick Mask overlay from the viewport's current material and brush coverage.
 
 use std::collections::BTreeMap;
-use texturecraft_texel::{TILE, TileImage};
+use texturewaraq_texel::{TILE, TileImage};
 use wgpu::util::DeviceExt;
 
 mod quick_mask_alpha;

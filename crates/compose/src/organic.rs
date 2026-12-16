@@ -6,8 +6,8 @@
 
 use std::cell::RefCell;
 
-use texturecraft_geom::glam::{Vec2, Vec3};
-use texturecraft_texel::noise;
+use texturewaraq_geom::glam::{Vec2, Vec3};
+use texturewaraq_texel::noise;
 
 use crate::fur_lock::FurLock;
 

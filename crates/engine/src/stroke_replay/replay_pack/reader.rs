@@ -1,5 +1,5 @@
-use texturecraft_geom::glam::Vec3;
-use texturecraft_paint::Stamp;
+use texturewaraq_geom::glam::Vec3;
+use texturewaraq_paint::Stamp;
 
 use super::{DabValues, octahedron_decode, span::Span, tangent_from_turn};
 

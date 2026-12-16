@@ -1,5 +1,5 @@
 //! The strip at the top of the window: the app icon at the very left, the menus and the mode label,
-//! and the window's title bar unless the system draws one. As the title bar it is craft-ui's
+//! and the window's title bar unless the system draws one. As the title bar it is waraq-ui's
 //! `shell::TitleBar`: its free area moves the window and follows the system's double-click
 //! setting, and on a window without an OS frame it has the caption buttons of the desktop's
 //! layout; the window keeps invisible resize zones along its edges where the runtime does not
@@ -7,19 +7,19 @@
 //!
 //! Who draws the frame is decided once at startup ([`TitleBar::decide`]): Windows draws no OS
 //! frame, macOS keeps its traffic lights over the strip (a full-size content view with a hidden
-//! title), Linux and the BSDs follow craft-window's probe (the app draws the frame where the
-//! compositor leaves it to the app, as GNOME does). `TEXTURECRAFT_TITLEBAR=app` or `=system`
+//! title), Linux and the BSDs follow waraq-window's probe (the app draws the frame where the
+//! compositor leaves it to the app, as GNOME does). `TEXTUREWARAQ_TITLEBAR=app` or `=system`
 //! overrides that, and Settings › Interface › System title bar brings the OS frame back on the
 //! next start. The web build has no window frame: the strip is the menu bar.
 
-use craft_ui::contract::ShowContainer as _;
-use craft_ui::runtime::windows::WindowHost;
-use craft_window::policy::{Decision, TitleBarPref};
-use craft_window::{Frame, Layout};
+use waraq_ui::contract::ShowContainer as _;
+use waraq_ui::runtime::windows::WindowHost;
+use waraq_window::policy::{Decision, TitleBarPref};
+use waraq_window::{Frame, Layout};
 use egui::emath::GuiRounding as _;
 use egui::{Color32, CursorIcon, Id, LayerId, Order, PointerButton, Rect, ResizeDirection, Sense, Ui, ViewportCommand, pos2, vec2};
 
-use crate::TextureCraftApp;
+use crate::TextureWaraqApp;
 use crate::theme::Tokens;
 
 /// Who draws the window's title bar.
@@ -52,8 +52,8 @@ const ICONS: [(f32, &[u8]); 5] = [
     (64.0, include_bytes!("../../../assets/app-icon/hicolor/64x64/apps/com.waraqapps.texturewaraq.png")),
 ];
 
-/// The override variable's prefix: `TEXTURECRAFT_TITLEBAR`.
-const PREFIX: craft_window::Prefix = craft_window::Prefix::new("TEXTURECRAFT");
+/// The override variable's prefix: `TEXTUREWARAQ_TITLEBAR`.
+const PREFIX: waraq_window::Prefix = waraq_window::Prefix::new("TEXTUREWARAQ");
 
 /// The Nightly strip's icon PNGs, same sizes: the deeper background tells the two windows apart at
 /// a glance and matches the packaged Nightly icon.
@@ -69,16 +69,16 @@ impl TitleBar {
     /// Decide who draws the title bar; call once at startup, before the window is created, and
     /// hand the decision to the window ([`viewport`]) and the runtime (`framework::install`).
     /// `system` is Settings › Interface › System title bar; `backend` is the one the window opens on.
-    pub fn decide(system: bool, backend: craft_host::target::Backend) -> Decision {
-        let choice = craft_window::Choice::probe(PREFIX);
+    pub fn decide(system: bool, backend: waraq_host::target::Backend) -> Decision {
+        let choice = waraq_window::Choice::probe(PREFIX);
         let wanted = Self::from_choice(choice.frame(), choice.overridden(), system);
         let pref = if wanted == TitleBar::System { TitleBarPref::System } else { TitleBarPref::Integrated };
-        craft_window::policy::decide_for(PREFIX, backend, pref)
+        waraq_window::policy::decide_for(PREFIX, backend, pref)
     }
 
     /// The bar a decided `frame` gives.
-    pub fn of(frame: &craft_window::policy::Frame) -> TitleBar {
-        use craft_window::policy::Frame as Decided;
+    pub fn of(frame: &waraq_window::policy::Frame) -> TitleBar {
+        use waraq_window::policy::Frame as Decided;
         match frame {
             Decided::Native => TitleBar::System,
             Decided::Inset(_) => TitleBar::Integrated,
@@ -86,9 +86,9 @@ impl TitleBar {
         }
     }
 
-    /// `TEXTURECRAFT_TITLEBAR` (`overridden`) wins, then the System title bar setting. Otherwise
+    /// `TEXTUREWARAQ_TITLEBAR` (`overridden`) wins, then the System title bar setting. Otherwise
     /// Windows draws its own caption, macOS integrates the traffic lights and the other systems
-    /// take craft-window's `frame`.
+    /// take waraq-window's `frame`.
     fn from_choice(frame: &Frame, overridden: Option<bool>, system: bool) -> TitleBar {
         if overridden.is_none() && system {
             return TitleBar::System;
@@ -116,7 +116,7 @@ impl TitleBar {
 /// `builder` with the decided frame: decorations off for the app's own, and on macOS the content
 /// under a transparent title bar without its title.
 pub fn viewport(decision: &Decision, builder: egui::ViewportBuilder) -> egui::ViewportBuilder {
-    craft_window::policy::apply(builder, &decision.frame)
+    waraq_window::policy::apply(builder, &decision.frame)
 }
 
 /// The strip's height: the body text with room around it, 28 to 32 points (so the macOS traffic
@@ -126,12 +126,12 @@ pub fn height(ui: &Ui) -> f32 {
 }
 
 /// The strip: the app icon, then the menus. Where the system draws the frame it is the menu bar;
-/// otherwise it is the window's title bar (craft-ui's), with the caption buttons where the frame
+/// otherwise it is the window's title bar (waraq-ui's), with the caption buttons where the frame
 /// has them and resize zones along the window's edges.
-pub fn show(app: &mut TextureCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut TextureWaraqApp, ui: &mut Ui) {
     let tk = Tokens::get(ui.ctx());
     let frame = WindowHost::of(ui.ctx()).frame();
-    if matches!(frame, craft_window::policy::Frame::Native) {
+    if matches!(frame, waraq_window::policy::Frame::Native) {
         egui::Panel::top("menu_bar").exact_size(height(ui)).show_separator_line(false).frame(egui::Frame::NONE.fill(tk.chrome)).show(ui, |ui| {
             let rect = ui.max_rect();
             let content = Rect::from_min_max(pos2(rect.left() + PAD, rect.top()), pos2(rect.right() - PAD, rect.bottom()));
@@ -144,7 +144,7 @@ pub fn show(app: &mut TextureCraftApp, ui: &mut Ui) {
     }
 
     egui::Panel::top("menu_bar").show_separator_line(false).frame(egui::Frame::NONE.fill(tk.chrome)).show(ui, |ui| {
-        let bar = craft_ui::shell::TitleBar::new()
+        let bar = waraq_ui::shell::TitleBar::new()
             .show(ui, |ui, _| {
                 paint_icon(ui);
                 crate::menus::menu_bar(app, ui);
@@ -155,7 +155,7 @@ pub fn show(app: &mut TextureCraftApp, ui: &mut Ui) {
         }
     });
     // Windows' frame answers the resize edges itself (the runtime's hit test).
-    if matches!(frame, craft_window::policy::Frame::Integrated(_)) && !cfg!(windows) {
+    if matches!(frame, waraq_window::policy::Frame::Integrated(_)) && !cfg!(windows) {
         resize_zones(ui);
     }
 }
@@ -167,7 +167,7 @@ pub(crate) fn about_icon(ui: &mut Ui) {
         Some(t) => t,
         None => {
             let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.waraqapps.texturewaraq.png");
-            let t = craft_image_codecs::decode(png).ok().map(|img| {
+            let t = waraq_image_codecs::decode(png).ok().map(|img| {
                 let size = [img.width() as usize, img.height() as usize];
                 let rgba = img.to_rgba8();
                 ui.ctx().load_texture("about_icon", egui::ColorImage::from_rgba_unmultiplied(size, &rgba), egui::TextureOptions::LINEAR)
@@ -193,7 +193,7 @@ fn paint_icon(ui: &mut Ui) {
         Some(t) => t,
         None => {
             // Decoded once per size; a PNG that doesn't decode leaves the space empty.
-            let t = craft_image_codecs::decode(png).ok().map(|img| {
+            let t = waraq_image_codecs::decode(png).ok().map(|img| {
                 let size = [img.width() as usize, img.height() as usize];
                 let rgba = img.to_rgba8();
                 ui.ctx().load_texture("app_icon", egui::ColorImage::from_rgba_unmultiplied(size, &rgba), egui::TextureOptions::LINEAR)

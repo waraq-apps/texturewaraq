@@ -3,10 +3,10 @@
 //! at any size the device's buffers allow.
 
 use crate::cached_pipelines::CachedPipelines as _;
-use texturecraft_geom::glam::Vec2;
-use texturecraft_geom::{Mesh, OrbitCamera};
-use texturecraft_paint::visibility::MIN_SCREEN_AREA;
-use texturecraft_paint::{DepthRaster, EyeDepth};
+use texturewaraq_geom::glam::Vec2;
+use texturewaraq_geom::{Mesh, OrbitCamera};
+use texturewaraq_paint::visibility::MIN_SCREEN_AREA;
+use texturewaraq_paint::{DepthRaster, EyeDepth};
 use wgpu::util::DeviceExt;
 
 /// Invocations per workgroup (`@workgroup_size` in eye_depth.wgsl)
@@ -244,8 +244,8 @@ fn raster_jobs(mesh: &Mesh, raster: &DepthRaster, include: impl Fn(usize) -> boo
 mod tests {
     use super::*;
     use crate::headless::Headless;
-    use texturecraft_geom::glam::Vec3;
-    use texturecraft_geom::primitives;
+    use texturewaraq_geom::glam::Vec3;
+    use texturewaraq_geom::primitives;
 
     #[test]
     fn broad_coplanar_faces_keep_their_visible_pixels_and_first_triangle() {

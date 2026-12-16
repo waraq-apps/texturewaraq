@@ -1,10 +1,10 @@
 //! Flattening a folder: a new fill layer above it reads one image per channel and its mask is baked, so the stack looks the same with the folder hidden
 
 use serde_json::{Value, json};
-use texturecraft_engine::core::{LayerId, LayerKind};
-use texturecraft_engine::geom::glam::Vec2;
-use texturecraft_engine::geom::primitives;
-use texturecraft_engine::{Session, StackTarget, execute};
+use texturewaraq_engine::core::{LayerId, LayerKind};
+use texturewaraq_engine::geom::glam::Vec2;
+use texturewaraq_engine::geom::primitives;
+use texturewaraq_engine::{Session, StackTarget, execute};
 
 /// The test project's texture size
 const RESOLUTION: u32 = 256;
@@ -138,7 +138,7 @@ fn a_hidden_folder_flattens_into_a_hidden_layer() {
 /// A generator whose micro height reads an anchor point bakes as the viewport shows it
 #[test]
 fn a_flattened_folder_keeps_a_generators_anchor_micro_height() {
-    let mut s = texturecraft_engine::sample_session(128, 64).unwrap();
+    let mut s = texturewaraq_engine::sample_session(128, 64).unwrap();
     let folder = id(execute(&mut s, "layer.add.group", &Value::Null).unwrap());
     let low = id(execute(&mut s, "layer.add.fill", &json!({"height": 1.0})).unwrap());
     execute(&mut s, "mask.add.black", &json!({"layer": low})).unwrap();

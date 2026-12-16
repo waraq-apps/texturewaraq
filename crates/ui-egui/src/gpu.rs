@@ -8,28 +8,28 @@ use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use eframe::egui_wgpu::{self, CallbackResources, CallbackTrait, ScreenDescriptor};
 use rayon::prelude::*;
-use texturecraft_engine::Session;
-use texturecraft_engine::compose::{DisplayKind, ImageRes, display_tile_bytes, kinds_for};
-use texturecraft_engine::core::{AoMixing, BakedMap, Channel, LayerId};
-use texturecraft_engine::geom::{Mesh, glam::Vec2};
-use texturecraft_engine::session::ReleasedDab;
+use texturewaraq_engine::Session;
+use texturewaraq_engine::compose::{DisplayKind, ImageRes, display_tile_bytes, kinds_for};
+use texturewaraq_engine::core::{AoMixing, BakedMap, Channel, LayerId};
+use texturewaraq_engine::geom::{Mesh, glam::Vec2};
+use texturewaraq_engine::session::ReleasedDab;
 #[cfg(not(target_arch = "wasm32"))]
-use texturecraft_engine::{
+use texturewaraq_engine::{
     StackTarget, ViewMode, brush_device,
     compose::PaintTarget,
     paint::{Stamp, UvStamp},
     texel::TileImage,
 };
-use texturecraft_render::gpu_composite::{CompositeProgram, CompositeRegion, GPU_PIPELINES_PENDING, GPU_SURFACE_PENDING};
-use texturecraft_render::{BakeVisualization, CageGeometry, Frame, Renderer, wgpu};
+use texturewaraq_render::gpu_composite::{CompositeProgram, CompositeRegion, GPU_PIPELINES_PENDING, GPU_SURFACE_PENDING};
+use texturewaraq_render::{BakeVisualization, CageGeometry, Frame, Renderer, wgpu};
 #[cfg(not(target_arch = "wasm32"))]
-use texturecraft_render::{
+use texturewaraq_render::{
     gpu_brush::{BrushInput, BrushPipelineKey, GpuBrushStroke},
     gpu_composite::{LiveBrush, LiveBrushTarget},
 };
 
-use texturecraft_render::gpu_aux_view::AuxSource;
-use texturecraft_render::gpu_quick_mask::{QuickMaskAlpha, QuickMaskOverlay};
+use texturewaraq_render::gpu_aux_view::AuxSource;
+use texturewaraq_render::gpu_quick_mask::{QuickMaskAlpha, QuickMaskOverlay};
 
 use crate::bake_scene::{BakeSceneLink, CageUpload};
 use crate::i18n::n_;
@@ -118,7 +118,7 @@ pub struct SceneSync {
     pub env: Option<(String, Option<Arc<ImageRes>>)>,
     /// Reduction applied when preparing each display tile.
     pub tile_shift: u32,
-    pub overview: Option<(usize, texturecraft_engine::MaterialOverview)>,
+    pub overview: Option<(usize, texturewaraq_engine::MaterialOverview)>,
     /// The overview was composited off the UI thread: it seeds the set only while nothing
     /// newer (a composite or a tile) has reached the set's textures
     late_overview: bool,
@@ -147,7 +147,7 @@ pub struct SceneSync {
     composite_work: Option<CompositeWork>,
     pub(crate) compositor_changed: bool,
     /// The GPU memory budget setting
-    memory_budget: texturecraft_render::gpu_memory::GpuMemoryBudget,
+    memory_budget: texturewaraq_render::gpu_memory::GpuMemoryBudget,
     pub tiles: Vec<(usize, DisplayKind, u32, u32, Vec<u8>)>,
     released_dabs: Vec<ReleasedDab>,
     /// Aux textures produced on the CPU (layers composite on the CPU): set, extent, RGBA8
@@ -268,14 +268,14 @@ impl SceneSync {
             match composed {
                 // The viewport keeps its last result while pipelines compile, UV rows upload or a staged redraw continues
                 Err(error)
-                    if matches!(error.as_str(), GPU_PIPELINES_PENDING | GPU_SURFACE_PENDING | texturecraft_render::renderer::MATERIAL_REDRAW_PENDING) =>
+                    if matches!(error.as_str(), GPU_PIPELINES_PENDING | GPU_SURFACE_PENDING | texturewaraq_render::renderer::MATERIAL_REDRAW_PENDING) =>
                 {
                     submission.defer();
                     waiting = true;
                 }
 
                 // Keep the last displayed textures if the GPU fails after its retry
-                Err(error) if texturecraft_render::gpu_memory::is_device_error(&error) => {
+                Err(error) if texturewaraq_render::gpu_memory::is_device_error(&error) => {
                     // Its dirty tiles are spent: the set's next composite draws everything
                     missed.store(true, Ordering::Release);
                     errors.push((*ts, error));
@@ -288,7 +288,7 @@ impl SceneSync {
                 }
                 Ok(()) => {
                     if let Some(counts) = layer_counts.as_deref_mut() {
-                        use texturecraft_render::gpu_composite::MaterialCacheUse;
+                        use texturewaraq_render::gpu_composite::MaterialCacheUse;
                         let usage = if program.is_neutral() || program.is_thumbnail() || program.is_mask_preview() {
                             MaterialCacheUse::Ineligible
                         } else {
@@ -328,7 +328,7 @@ impl SceneSync {
         }
         for (ts, overlay) in &self.quick_masks {
             if let Err(err) = renderer.draw_quick_mask(device, queue, *ts, overlay) {
-                let device_error = texturecraft_render::gpu_memory::is_device_error(&err);
+                let device_error = texturewaraq_render::gpu_memory::is_device_error(&err);
                 errors.push((*ts, err));
 
                 // Preserve other overlays and retry the failed set on its next draw
@@ -400,9 +400,9 @@ const NO_COVERED_TEXELS: &str = n_("The texture set has no covered UV texels.");
 /// from its isolated copy (`compose::solo_project`, as the CPU compositor draws it); the mask view
 /// reads the document's own mask, as the CPU's `mask_image` does. The stroke lines of
 /// `SetCompositor::plan` before the call are P7's.
-fn view_project(session: &Session, mask_view: bool) -> Cow<'_, texturecraft_engine::core::Project> {
+fn view_project(session: &Session, mask_view: bool) -> Cow<'_, texturewaraq_engine::core::Project> {
     let solo = session.solo.filter(|_| !mask_view);
-    let soloed = solo.and_then(|solo| texturecraft_engine::compose::solo_project(&session.doc.project, solo.layer, solo.ignore_mask));
+    let soloed = solo.and_then(|solo| texturewaraq_engine::compose::solo_project(&session.doc.project, solo.layer, solo.ignore_mask));
     soloed.map_or(Cow::Borrowed(&session.doc.project), Cow::Owned)
 }
 
@@ -442,7 +442,7 @@ pub struct GpuLink {
     sent: HashMap<usize, BTreeSet<DisplayKind>>,
     pub adapter: String,
     /// The composite pipelines compiling on worker threads and their cache on disk ([`Renderer::pipeline_compiles`])
-    pub(crate) compiles: Arc<texturecraft_render::PipelineCompiles>,
+    pub(crate) compiles: Arc<texturewaraq_render::PipelineCompiles>,
     /// Most tiles waiting to be composited since compositing last caught up (progress).
     composite_total: usize,
     /// Next set to serve when the last frame exhausted the shared upload budget.
@@ -482,12 +482,12 @@ pub struct GpuLink {
     #[cfg(not(target_arch = "wasm32"))]
     brush_device: Option<Arc<dyn brush_device::BrushDevice>>,
     #[cfg(not(target_arch = "wasm32"))]
-    depth_device: Option<Arc<dyn texturecraft_engine::depth_device::DepthDevice>>,
+    depth_device: Option<Arc<dyn texturewaraq_engine::depth_device::DepthDevice>>,
     /// Composites the shelf and orb material previews
     #[cfg(not(target_arch = "wasm32"))]
-    composite_device: Option<Arc<dyn texturecraft_engine::composite_device::CompositeDevice>>,
+    composite_device: Option<Arc<dyn texturewaraq_engine::composite_device::CompositeDevice>>,
     #[cfg(not(target_arch = "wasm32"))]
-    flatten_device: Option<Arc<dyn texturecraft_engine::flatten_device::FlattenDevice>>,
+    flatten_device: Option<Arc<dyn texturewaraq_engine::flatten_device::FlattenDevice>>,
     pub(crate) prefer_gpu_layers: bool,
     /// The device's largest texture side, which can halve a set's display beyond `shift`
     max_texture_side: u32,
@@ -535,7 +535,7 @@ const UPLOAD_MS_PER_TILE: f64 = 0.006;
 
 /// Environment variable that lets the GPU compositor run on Direct3D 12 with the default (FXC)
 /// compiler, to test that path.
-const DX12_OVERRIDE_ENV: &str = "TEXTURECRAFT_GPU_COMPOSITE_DX12";
+const DX12_OVERRIDE_ENV: &str = "TEXTUREWARAQ_GPU_COMPOSITE_DX12";
 
 /// wgpu's variable that picks the Direct3D 12 shader compiler.
 const DX12_COMPILER_ENV: &str = "WGPU_DX12_COMPILER";
@@ -555,7 +555,7 @@ fn gpu_composite_refusal(backend: wgpu::Backend, device_type: wgpu::DeviceType, 
         Some(n_("Software and GL adapters composite layers on the CPU."))
     } else if backend == wgpu::Backend::Dx12 && !dx12_override {
         Some(n_(
-            "Direct3D 12 with the default shader compiler compiles the compositor shader too slowly, so layers composite on the CPU. Set WGPU_DX12_COMPILER=Dxc or TEXTURECRAFT_GPU_COMPOSITE_DX12=1 to use the GPU anyway.",
+            "Direct3D 12 with the default shader compiler compiles the compositor shader too slowly, so layers composite on the CPU. Set WGPU_DX12_COMPILER=Dxc or TEXTUREWARAQ_GPU_COMPOSITE_DX12=1 to use the GPU anyway.",
         ))
     } else {
         None
@@ -592,9 +592,9 @@ pub(crate) fn init(rs: &egui_wgpu::RenderState, ctx: &egui::Context, activity: A
     renderer.set_asynchronous_compile(!cfg!(test));
     let compiles = renderer.pipeline_compiles();
     #[cfg(not(target_arch = "wasm32"))]
-    let previews = texturecraft_render::gpu_preview::PreviewCompositor::for_viewport(&renderer);
+    let previews = texturewaraq_render::gpu_preview::PreviewCompositor::for_viewport(&renderer);
     #[cfg(not(target_arch = "wasm32"))]
-    let diagnostics = texturecraft_engine::log::gpu_diagnostics_enabled().then(Arc::default);
+    let diagnostics = texturewaraq_engine::log::gpu_diagnostics_enabled().then(Arc::default);
     rs.renderer.write().callback_resources.insert(GpuState {
         renderer,
         #[cfg(not(target_arch = "wasm32"))]
@@ -653,7 +653,7 @@ pub(crate) fn init(rs: &egui_wgpu::RenderState, ctx: &egui::Context, activity: A
         view_layout: Default::default(),
         gpu_composite_enabled: !cfg!(target_arch = "wasm32")
             && composite_refusal.is_none()
-            && std::env::var("TEXTURECRAFT_GPU_COMPOSITE").as_deref() != Ok("0"),
+            && std::env::var("TEXTUREWARAQ_GPU_COMPOSITE").as_deref() != Ok("0"),
         composite_refusal,
         real_gpu: !cfg!(target_arch = "wasm32") && info.device_type != wgpu::DeviceType::Cpu,
         #[cfg(not(target_arch = "wasm32"))]
@@ -702,7 +702,7 @@ impl GpuLink {
     }
 
     pub(crate) fn effective_material_shift(&self, size: (u32, u32), shift: u32) -> u32 {
-        texturecraft_render::set_shift(size, shift, self.max_texture_side)
+        texturewaraq_render::set_shift(size, shift, self.max_texture_side)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -730,7 +730,7 @@ impl GpuLink {
     /// The device rasterizing the paint camera's depth: the GPU unless compositing is off or the
     /// adapter composites on the CPU
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn depth_device(&self) -> Option<Arc<dyn texturecraft_engine::depth_device::DepthDevice>> {
+    pub(crate) fn depth_device(&self) -> Option<Arc<dyn texturewaraq_engine::depth_device::DepthDevice>> {
         self.depth_device.clone().filter(|_| self.gpu_composite_enabled && self.prefer_gpu_layers)
     }
 
@@ -749,7 +749,7 @@ impl GpuLink {
     /// The device compositing the shelf and orb material previews: the GPU unless compositing is
     /// off or the adapter composites on the CPU
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn composite_device(&self) -> Option<Arc<dyn texturecraft_engine::composite_device::CompositeDevice>> {
+    pub(crate) fn composite_device(&self) -> Option<Arc<dyn texturewaraq_engine::composite_device::CompositeDevice>> {
         self.composite_device.clone().filter(|_| self.gpu_composite_enabled && self.prefer_gpu_layers)
     }
 
@@ -765,7 +765,7 @@ impl GpuLink {
 
     /// The device that flattens layers while the GPU composites them
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn flatten_device(&self) -> Option<Arc<dyn texturecraft_engine::flatten_device::FlattenDevice>> {
+    pub(crate) fn flatten_device(&self) -> Option<Arc<dyn texturewaraq_engine::flatten_device::FlattenDevice>> {
         self.flatten_device.clone().filter(|_| self.gpu_composite_enabled)
     }
 
@@ -843,7 +843,7 @@ impl GpuLink {
         self.bake_scene.busy()
     }
 
-    fn cpu_sets<'a>(&'a self, session: &'a Session) -> impl Iterator<Item = &'a texturecraft_engine::session::SetCache> {
+    fn cpu_sets<'a>(&'a self, session: &'a Session) -> impl Iterator<Item = &'a texturewaraq_engine::session::SetCache> {
         let gpu_mask = self.mask_preview.as_ref().is_some_and(|preview| preview.compositor.uses_gpu());
         session.caches.iter().enumerate().filter_map(move |(ts, cache)| {
             let gpu_current = self.prefer_gpu_layers
@@ -913,7 +913,7 @@ impl GpuLink {
     #[cfg(not(target_arch = "wasm32"))]
     fn plan_pipeline_warmup(&mut self, session: &Session, out: &mut SceneSync) {
         use crate::state::ViewLayout;
-        use texturecraft_engine::Tool;
+        use texturewaraq_engine::Tool;
 
         // The submitted mask or solo view selects the specialization for its own texture set
         let ts = session.ts();
@@ -970,7 +970,7 @@ impl GpuLink {
             let release = state.stroke.is_some() && !session.stroke_active();
             let reason = match state.plan(session, ts, shift, availability, None, self.underlay_budget) {
                 Ok(program) => {
-                    if release && texturecraft_engine::log::gpu_diagnostics_enabled() {
+                    if release && texturewaraq_engine::log::gpu_diagnostics_enabled() {
                         session.log.performance(format!(
                             "GPU trace released display: set={ts} redraw={} bounds={:?}",
                             program.is_some(),
@@ -1154,8 +1154,8 @@ impl GpuLink {
 
         let mut out = SceneSync {
             mesh_id: session.mesh_id,
-            tile_shift: shift.min(texturecraft_engine::texel::TILE.ilog2()),
-            memory_budget: texturecraft_render::gpu_memory::GpuMemoryBudget::from_megabytes(self.memory_budget_mb),
+            tile_shift: shift.min(texturewaraq_engine::texel::TILE.ilog2()),
+            memory_budget: texturewaraq_render::gpu_memory::GpuMemoryBudget::from_megabytes(self.memory_budget_mb),
             ..Default::default()
         };
         self.preview_memory_budget_mb.store(self.memory_budget_mb, Ordering::Relaxed);
@@ -1165,7 +1165,7 @@ impl GpuLink {
                 self.shelf_warmup.reset();
                 self.warmed_brush.clear();
             }
-            if texturecraft_engine::log::gpu_diagnostics_enabled() {
+            if texturewaraq_engine::log::gpu_diagnostics_enabled() {
                 session.log.performance("GPU trace viewport: resending a dropped scene update");
             }
             self.mesh_id = 0;
@@ -1284,7 +1284,7 @@ impl GpuLink {
         let gpu_mask = self.plan_gpu_mask(session, aux_map, shift, bake.is_some(), &mut out);
         if !gpu_mask {
             self.plan_gpu_composites(session, shift, interactive, gpu_quick_mask, &mut out, start_ms);
-            let pickup = matches!(session.tool.tool, texturecraft_engine::Tool::Clone | texturecraft_engine::Tool::Smudge);
+            let pickup = matches!(session.tool.tool, texturewaraq_engine::Tool::Clone | texturewaraq_engine::Tool::Smudge);
             out.prewarm_pickup = Some(session.ts()).filter(|&ts| pickup && self.compositors.get(ts).is_some_and(SetCompositor::uses_gpu));
         }
         #[cfg(not(target_arch = "wasm32"))]
@@ -1450,7 +1450,7 @@ impl GpuLink {
                 DisplayKind::ALL.into_iter().filter(|kind| sent.contains(kind) || kinds_for(&channels).any(|needed| needed == *kind)).collect();
             sent.extend(kinds.iter().copied());
 
-            let side = (texturecraft_engine::texel::TILE >> out.tile_shift) as usize;
+            let side = (texturewaraq_engine::texel::TILE >> out.tile_shift) as usize;
             let tile_bytes: usize =
                 kinds.iter().map(|kind| (side * kind.bytes_per_texel()).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT as usize) * side).sum();
             while !cache.upload.is_empty() {
@@ -1581,7 +1581,7 @@ impl GpuLink {
                 {
                     let key = (format!("mask{}", id.0), session.revision);
                     if self.aux.get(&texture_set) != Some(&key) && !session.stroke_active() {
-                        let extent = texturecraft_render::aux_extent(cache.size, self.set_shift(cache.size));
+                        let extent = texturewaraq_render::aux_extent(cache.size, self.set_shift(cache.size));
                         let rgba = session.mask_view_rgba(id, extent).unwrap_or_else(|| MASK_VIEW_BLANK.repeat((extent.0 * extent.1) as usize));
                         out.aux.push((texture_set, extent, rgba));
                         self.aux.insert(texture_set, key);
@@ -1592,7 +1592,7 @@ impl GpuLink {
                 let shown = session.doc.project.locate(id).map(|(texture_set, _, _)| texture_set);
                 for texture_set in (0..session.caches.len()).filter(|set| Some(*set) != shown) {
                     let Some(cache) = session.caches.get(texture_set) else { continue };
-                    let extent = texturecraft_render::aux_extent(cache.size, self.set_shift(cache.size));
+                    let extent = texturewaraq_render::aux_extent(cache.size, self.set_shift(cache.size));
                     let key = (format!("maskblank{}x{}", extent.0, extent.1), 0);
                     if self.aux.get(&texture_set) != Some(&key) {
                         if gpu_views {
@@ -1625,7 +1625,7 @@ impl GpuLink {
                     if gpu_views {
                         out.aux_views.push((texture_set, shown.map_or(AuxSource::Fill(MASK_VIEW_BLANK), |image| AuxSource::Image(image.clone()))));
                     } else {
-                        let extent = texturecraft_render::aux_extent(cache.size, self.set_shift(cache.size));
+                        let extent = texturewaraq_render::aux_extent(cache.size, self.set_shift(cache.size));
                         let (sets, _) = out.image_aux.entry(extent).or_insert_with(|| {
                             let rgba = session.image_view_rgba(extent).unwrap_or_else(|| MASK_VIEW_BLANK.repeat((extent.0 * extent.1) as usize));
                             (Vec::new(), rgba)
@@ -1660,7 +1660,7 @@ impl GpuLink {
                         ));
                         out.quick_mask_failed = Some(self.quick_mask_failed.clone());
                     } else {
-                        let extent = texturecraft_render::aux_extent(cache.size, self.set_shift(cache.size));
+                        let extent = texturewaraq_render::aux_extent(cache.size, self.set_shift(cache.size));
                         if let Some(rgba) = session.quick_mask_rgba(texture_set, extent) {
                             out.aux.push((texture_set, extent, rgba));
                         }
@@ -1699,11 +1699,11 @@ impl GpuLink {
                     if preview.is_some() && have.is_none() { AuxSource::neutral(map) } else { AuxSource::mesh_map(baked, map, &cache.composite.block_scales) };
                 out.aux_views.push((texture_set, source));
             } else {
-                let extent = texturecraft_render::aux_extent(cache.size, self.set_shift(cache.size));
+                let extent = texturewaraq_render::aux_extent(cache.size, self.set_shift(cache.size));
                 let rgba = if preview.is_some() && have.is_none() {
-                    texturecraft_render::mesh_maps::neutral_rgba(map, extent)
+                    texturewaraq_render::mesh_maps::neutral_rgba(map, extent)
                 } else {
-                    texturecraft_render::mesh_maps::mesh_map_rgba(baked, map, extent, cache.size, &cache.composite.block_scales)
+                    texturewaraq_render::mesh_maps::mesh_map_rgba(baked, map, extent, cache.size, &cache.composite.block_scales)
                 };
                 out.aux.push((texture_set, extent, rgba));
             }
@@ -1719,7 +1719,7 @@ impl GpuLink {
         };
 
         let cache = session.caches.get(texture_set)?;
-        let extent = texturecraft_render::aux_extent(cache.size, self.set_shift(cache.size));
+        let extent = texturewaraq_render::aux_extent(cache.size, self.set_shift(cache.size));
         let key = (format!("idMask{}:{}x{}", effect.0, extent.0, extent.1), Arc::as_ptr(image) as u64);
         let same_image = self.aux_id_mask.as_ref().is_some_and(|previous| std::ptr::eq(previous.as_ptr(), Arc::as_ptr(image)));
         let gpu_view = self.gpu_aux_views();
@@ -1851,7 +1851,7 @@ impl CallbackTrait for ViewCallback {
                     let message = format!("GPU work failed for texture set {}: {error}", ts + 1);
 
                     // A GPU error is not redone on the CPU: tell the user, not only the log
-                    if texturecraft_render::gpu_memory::is_device_error(&error) && reports.errors.len() < MAX_GPU_ERRORS && !reports.errors.contains(&message) {
+                    if texturewaraq_render::gpu_memory::is_device_error(&error) && reports.errors.len() < MAX_GPU_ERRORS && !reports.errors.contains(&message) {
                         reports.errors.push(message.clone());
                     }
                     reports.performance.push((sync.mesh_id, message));
@@ -2000,10 +2000,10 @@ pub(crate) mod tests {
 
     use super::*;
     use serde_json::json;
-    use texturecraft_engine::execute;
-    use texturecraft_engine::geom::primitives;
+    use texturewaraq_engine::execute;
+    use texturewaraq_engine::geom::primitives;
     #[cfg(not(target_arch = "wasm32"))]
-    use texturecraft_render::headless::Headless;
+    use texturewaraq_render::headless::Headless;
 
     #[cfg(not(target_arch = "wasm32"))]
     mod headless_brush;
@@ -2018,7 +2018,7 @@ pub(crate) mod tests {
     fn gpu_composite_is_refused_on_dx12_unless_overridden() {
         use wgpu::{Backend, DeviceType};
         let refusal = |backend, device_type, dx12_override| gpu_composite_refusal(backend, device_type, dx12_override);
-        assert!(refusal(Backend::Dx12, DeviceType::DiscreteGpu, false).is_some_and(|reason| reason.contains("TEXTURECRAFT_GPU_COMPOSITE_DX12")));
+        assert!(refusal(Backend::Dx12, DeviceType::DiscreteGpu, false).is_some_and(|reason| reason.contains("TEXTUREWARAQ_GPU_COMPOSITE_DX12")));
         assert_eq!(refusal(Backend::Dx12, DeviceType::DiscreteGpu, true), None);
         assert_eq!(refusal(Backend::Vulkan, DeviceType::DiscreteGpu, false), None);
         assert_eq!(refusal(Backend::Metal, DeviceType::IntegratedGpu, false), None);
@@ -2052,7 +2052,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn hiding_a_texture_set_lets_the_brush_reach_the_surface_behind_it() {
-        use texturecraft_engine::geom::glam::Vec3;
+        use texturewaraq_engine::geom::glam::Vec3;
 
         let check = |device: Option<Arc<dyn brush_device::BrushDevice>>| {
             let mut floor = primitives::plane(2.0, 1);
@@ -2211,9 +2211,9 @@ pub(crate) mod tests {
     #[test]
     fn the_mask_view_uploads_the_mask_for_its_set_and_a_blank_for_the_others() {
         let mut gpu = link();
-        let mut s = texturecraft_engine::sample_session(128, 64).unwrap();
+        let mut s = texturewaraq_engine::sample_session(128, 64).unwrap();
         assert!(s.doc.project.texture_sets.len() >= 2, "needs another set to blank");
-        let layer = texturecraft_engine::core::LayerId(execute(&mut s, "layer.add.fill", &json!({})).unwrap()["layer"].as_u64().unwrap());
+        let layer = texturewaraq_engine::core::LayerId(execute(&mut s, "layer.add.fill", &json!({})).unwrap()["layer"].as_u64().unwrap());
         execute(&mut s, "mask.add.white", &json!({})).unwrap();
         let owner = s.doc.project.locate(layer).unwrap().0;
         let sets = s.doc.project.texture_sets.len();
@@ -2262,7 +2262,7 @@ pub(crate) mod tests {
     #[test]
     fn a_resized_set_gets_the_shown_image_view_again() {
         let mut gpu = link();
-        let mut s = texturecraft_engine::sample_session(128, 64).unwrap();
+        let mut s = texturewaraq_engine::sample_session(128, 64).unwrap();
         let mut png = Vec::new();
         let img = image::RgbaImage::from_pixel(2, 2, image::Rgba([9, 9, 9, 255]));
         image::DynamicImage::ImageRgba8(img).write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
@@ -2453,7 +2453,7 @@ pub(crate) mod tests {
     fn zoomed_view_and_brush_reach_the_first_upload_chunk() {
         let mut s = Session::new_project("view", primitives::plane(1.0, 1), "builtin:plane", None, 1024).unwrap();
         s.update();
-        let all = texturecraft_engine::compose::all_tiles(1024, 1024);
+        let all = texturewaraq_engine::compose::all_tiles(1024, 1024);
         let mut gpu = link();
 
         // The zoomed square spans four by four tiles at the lower right of the atlas
@@ -2474,7 +2474,7 @@ pub(crate) mod tests {
         assert_eq!(out.tiles.first().map(|t| (t.2, t.3)), Some((15, 5)));
         s.end_stroke().unwrap();
         s.update();
-        s.caches[0].upload.extend(texturecraft_engine::compose::all_tiles(1024, 1024));
+        s.caches[0].upload.extend(texturewaraq_engine::compose::all_tiles(1024, 1024));
         let tap = Vec2::splat(0.96875);
         s.begin_stroke_uv(tap, 1.0).unwrap();
         s.end_stroke().unwrap();
@@ -2483,7 +2483,7 @@ pub(crate) mod tests {
         let frame = Frame {
             view_id: 0,
             size: [64, 64],
-            kind: texturecraft_render::ViewKind::Scene,
+            kind: texturewaraq_render::ViewKind::Scene,
             camera: s.camera,
             shade: Default::default(),
             visible: vec![true],
@@ -2493,7 +2493,7 @@ pub(crate) mod tests {
         let replay = gpu.sync(&mut s, None, None, 0, FRAME_BUDGET_MS);
         assert_eq!(replay.tiles.first().map(|t| (t.2, t.3)), Some((15, 15)), "a dropped callback must preserve the dab's priority");
         #[cfg(not(target_arch = "wasm32"))]
-        if let Ok(mut gpu) = texturecraft_render::headless::Headless::for_tests() {
+        if let Ok(mut gpu) = texturewaraq_render::headless::Headless::for_tests() {
             let (_, errors, _) = replay.apply_display(&mut gpu.renderer, &gpu.device, &gpu.queue);
             assert!(errors.is_empty());
             assert!(!s.tile_demand(None).focused(), "a consumed callback clears the released dab's priority");
@@ -2502,7 +2502,7 @@ pub(crate) mod tests {
 
     #[test]
     fn smaller_viewport_packs_only_the_samples_the_renderer_will_use() {
-        use texturecraft_engine::{
+        use texturewaraq_engine::{
             compose::{Composite, tile_bytes},
             texel::TILE,
         };
@@ -2563,7 +2563,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn opening_and_resizing_show_the_whole_material_before_detail_arrives() {
-        use texturecraft_render::{Shade, ViewKind, headless::Headless};
+        use texturewaraq_render::{Shade, ViewKind, headless::Headless};
         let mut source = Session::new_project("overview", primitives::plane(1.0, 1), "builtin:plane", None, 1024).unwrap();
         execute(&mut source, "layer.add.fill", &json!({"color":[1.0, 0.0, 0.0]})).unwrap();
         let mut s = Session::from_project_bytes(&source.to_project_bytes().unwrap()).unwrap();
@@ -2641,7 +2641,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_gpu_composite_error_is_reported_without_a_cpu_composite() {
-        let Some(mut headless) = texturecraft_render::headless::Headless::for_required_tests() else { return };
+        let Some(mut headless) = texturewaraq_render::headless::Headless::for_required_tests() else { return };
         let mut session = Session::new_project("plane", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
         execute(&mut session, "layer.add.fill", &json!({"color": [1.0, 0.0, 0.0]})).unwrap();
         let mut link = link();
@@ -2651,7 +2651,7 @@ pub(crate) mod tests {
 
         let (_, errors, _) = scene.apply_display(&mut headless.renderer, &headless.device, &headless.queue);
 
-        assert!(errors.iter().any(|(_, error)| texturecraft_render::gpu_memory::is_device_error(error)), "{errors:?}");
+        assert!(errors.iter().any(|(_, error)| texturewaraq_render::gpu_memory::is_device_error(error)), "{errors:?}");
 
         // A recreated set records no display kinds from the composite that failed
         let mut recreated = BTreeMap::new();
@@ -2699,7 +2699,7 @@ pub(crate) mod tests {
         s.begin_stroke_uv(first, 1.0).unwrap();
         assert!(s.device_stroke().is_some());
         let (_, _, errors) = frame(&mut link, &mut s, true);
-        assert!(errors.iter().any(|(_, error)| texturecraft_render::gpu_memory::is_device_error(error)), "{errors:?}");
+        assert!(errors.iter().any(|(_, error)| texturewaraq_render::gpu_memory::is_device_error(error)), "{errors:?}");
         assert_ne!(link.compositor_status().0, "Layers: CPU", "the set does not move to the CPU");
 
         s.continue_stroke_uv(second, 1.0);
@@ -2715,7 +2715,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_set_larger_than_a_gpu_binding_composites_on_the_gpu_in_bands() {
-        use texturecraft_render::{headless::Headless, readback::Readback, wgpu};
+        use texturewaraq_render::{headless::Headless, readback::Readback, wgpu};
         let mut mesh = primitives::plane(1.0, 1);
         for uv in &mut mesh.uvs {
             *uv = *uv * 0.5 + Vec2::splat(0.25);
@@ -2737,7 +2737,7 @@ pub(crate) mod tests {
         // 2048 rows of 64 coverage words (512 KiB) on a device binding 256 KiB per storage buffer
         let mut composite = |binding: Option<u64>| {
             let limits = |adapter: &wgpu::Adapter| {
-                let limits = texturecraft_render::device_limits(adapter);
+                let limits = texturewaraq_render::device_limits(adapter);
                 wgpu::Limits { max_storage_buffer_binding_size: binding.unwrap_or(limits.max_storage_buffer_binding_size), ..limits }
             };
             let mut headless = Headless::for_tests_with_limits(limits).expect("the available adapter creates the device");
@@ -2764,7 +2764,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn gpu_layers_cover_uv_islands_and_their_padding() {
-        use texturecraft_render::{headless::Headless, readback::Readback};
+        use texturewaraq_render::{headless::Headless, readback::Readback};
         let Ok(mut headless) = Headless::for_tests() else { return };
         let mut mesh = primitives::plane(1.0, 1);
         for uv in &mut mesh.uvs {
@@ -2908,7 +2908,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn pending_underlay_is_released_when_suffix_compilation_fails() {
-        use texturecraft_engine::core::{LayerKind, Procedural, ProceduralKind, Projection, Source};
+        use texturewaraq_engine::core::{LayerKind, Procedural, ProceduralKind, Projection, Source};
 
         let mut session = Session::new_project("Rejected suffix", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
         execute(&mut session, "layer.add.fill", &json!({})).unwrap();
@@ -2963,7 +2963,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn project_open_and_4k_resize_compose_multiple_sets_on_gpu() {
-        use texturecraft_render::{headless::Headless, readback::Readback};
+        use texturewaraq_render::{headless::Headless, readback::Readback};
 
         let Ok(mut headless) = Headless::for_tests() else { return };
         let mut original = Session::new_project("multi-material", primitives::material_ball(), "builtin:material_ball", None, 2048).unwrap();
@@ -3003,7 +3003,7 @@ pub(crate) mod tests {
             let (width, _, rgba) = Readback::blocking(&headless.device, &headless.queue, headless.renderer.display_textures()[ts][0]).unwrap();
             let cache = &session.caches[ts];
             assert_eq!(width, cache.gbuf.width);
-            let covered = cache.gbuf.tri.iter().position(|&tri| tri != texturecraft_engine::geom::NO_TRI).unwrap();
+            let covered = cache.gbuf.tri.iter().position(|&tri| tri != texturewaraq_engine::geom::NO_TRI).unwrap();
             assert_eq!(&rgba[covered * 4..covered * 4 + 4], &color);
         }
         execute(&mut session, "textureSet.select", &json!({"ts":1})).unwrap();
@@ -3031,7 +3031,7 @@ pub(crate) mod tests {
     #[test]
     fn every_builtin_material_uses_gpu_layers() {
         let mut rejected = Vec::new();
-        for material in texturecraft_engine::materials::MATERIALS {
+        for material in texturewaraq_engine::materials::MATERIALS {
             let mut session = Session::new_project("Material shelf", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
             if material.id == "moss" {
                 // Adding sheen must keep an existing stack on the GPU
@@ -3077,7 +3077,7 @@ pub(crate) mod tests {
     /// show visible coverage and match the CPU's mask view (the GPU's own rounding aside).
     #[cfg(not(target_arch = "wasm32"))]
     fn assert_submitted_mask_view_matches_the_cpu(session: &mut Session, layer: LayerId, label: &str) {
-        use texturecraft_render::readback::Readback;
+        use texturewaraq_render::readback::Readback;
         const CLOSE_LEVELS: u8 = 2;
         const FLIPPED_SHARE: usize = 200;
 
@@ -3114,7 +3114,7 @@ pub(crate) mod tests {
     #[test]
     fn a_smart_mask_preset_renders_its_mask_view_on_the_gpu() {
         const SIZE: u32 = 128;
-        let mut session = texturecraft_engine::sample_session(SIZE, SIZE).unwrap();
+        let mut session = texturewaraq_engine::sample_session(SIZE, SIZE).unwrap();
         session.active_set = 1;
         execute(&mut session, "material.apply", &json!({"material": "gold_polished"})).unwrap();
         let layer = session.selected_layer().unwrap();
@@ -3132,13 +3132,13 @@ pub(crate) mod tests {
     #[test]
     fn an_earlier_model_dirt_generator_renders_its_mask_view_on_the_gpu() {
         const SIZE: u32 = 128;
-        let mut session = texturecraft_engine::sample_session(SIZE, SIZE).unwrap();
+        let mut session = texturewaraq_engine::sample_session(SIZE, SIZE).unwrap();
         session.active_set = 1;
         execute(&mut session, "material.apply", &json!({"material": "gold_polished"})).unwrap();
         let layer = session.selected_layer().unwrap();
         execute(&mut session, "mask.add.black", &json!({"layer": layer.0})).unwrap();
 
-        let earlier = texturecraft_engine::core::Generator::new(texturecraft_engine::core::GeneratorKind::Dirt);
+        let earlier = texturewaraq_engine::core::Generator::new(texturewaraq_engine::core::GeneratorKind::Dirt);
         let params = json!({"target": "mask", "layer": layer.0, "generator": "Dirt", "level": earlier.level, "softness": earlier.softness, "noise": earlier.noise_amount});
         execute(&mut session, "effect.add.generator", &params).unwrap();
 
@@ -3157,10 +3157,10 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn builtin_library_and_default_generators_composite_on_the_gpu_on_the_baked_sample() {
-        use texturecraft_engine::{core::GeneratorKind, materials::MATERIALS, smart_masks::SMART_MASKS};
+        use texturewaraq_engine::{core::GeneratorKind, materials::MATERIALS, smart_masks::SMART_MASKS};
 
         const SIZE: u32 = 256;
-        let mut session = texturecraft_engine::sample_session(SIZE, SIZE).unwrap();
+        let mut session = texturewaraq_engine::sample_session(SIZE, SIZE).unwrap();
         set_island_padding(&mut session);
 
         execute(&mut session, "layer.add.fill", &json!({"color": [1.0, 0.0, 1.0], "roughness": 0.123})).unwrap();
@@ -3209,8 +3209,8 @@ pub(crate) mod tests {
 
         // A generator the GPU does not evaluate as the CPU does (a wear level that is not a number) composes on the CPU, saying why
         let effects = &mut session.doc.project.layer_mut(layer).unwrap().mask.as_mut().unwrap().effects;
-        if let Some(texturecraft_engine::core::EffectKind::Generator(generator)) = effects.last_mut().map(|effect| &mut effect.kind) {
-            *generator = texturecraft_engine::core::Generator::new(GeneratorKind::Dirt);
+        if let Some(texturewaraq_engine::core::EffectKind::Generator(generator)) = effects.last_mut().map(|effect| &mut effect.kind) {
+            *generator = texturewaraq_engine::core::Generator::new(GeneratorKind::Dirt);
             generator.wear.as_mut().unwrap().level = f32::NAN;
         }
         session.touched();
@@ -3224,7 +3224,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn moss_and_leather_display_procedurals_and_sheen_on_gpu() {
-        use texturecraft_render::{headless::Headless, readback::Readback};
+        use texturewaraq_render::{headless::Headless, readback::Readback};
 
         let Ok(mut gpu) = Headless::for_tests() else { return };
         for (material, kind) in [("moss", DisplayKind::Sheen), ("leather", DisplayKind::BaseColor)] {
@@ -3257,7 +3257,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn gpu_layers_pack_the_extended_material_channels() {
-        use texturecraft_render::{headless::Headless, readback::Readback};
+        use texturewaraq_render::{headless::Headless, readback::Readback};
 
         let mut session = Session::new_project("Material channels", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
         execute(&mut session, "layer.add.fill", &json!({})).unwrap();
@@ -3308,7 +3308,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn built_in_sample_composes_both_smart_materials_on_gpu_after_open_and_resize() {
-        use texturecraft_render::{headless::Headless, readback::Readback};
+        use texturewaraq_render::{headless::Headless, readback::Readback};
 
         let mut session = Session::closed().unwrap();
         execute(&mut session, "project.sample", &json!({})).unwrap();
@@ -3349,7 +3349,7 @@ pub(crate) mod tests {
                 let cache = &session.caches[ts];
                 assert_eq!(width, cache.gbuf.width);
                 let mut samples =
-                    cache.gbuf.tri.iter().enumerate().step_by(101).filter(|(_, tri)| **tri != texturecraft_engine::geom::NO_TRI).map(|(i, _)| rgba[i * 4]);
+                    cache.gbuf.tri.iter().enumerate().step_by(101).filter(|(_, tri)| **tri != texturewaraq_engine::geom::NO_TRI).map(|(i, _)| rgba[i * 4]);
                 let first = samples.next().unwrap();
                 assert!(samples.any(|red| red != first), "visible smart-material variation in set {ts}");
                 execute(&mut session, "textureSet.resolution", &json!({"ts":ts,"resolution":128})).unwrap();
@@ -3368,7 +3368,7 @@ pub(crate) mod tests {
                     .iter()
                     .enumerate()
                     .step_by(101)
-                    .filter_map(|(index, &tri)| (tri != texturecraft_engine::geom::NO_TRI).then_some(index))
+                    .filter_map(|(index, &tri)| (tri != texturewaraq_engine::geom::NO_TRI).then_some(index))
                     .collect();
                 let tiles = [(0, 0), (0, 1), (1, 0), (1, 1)];
                 for (map, kind) in DisplayKind::ALL.into_iter().take(3).enumerate() {
@@ -3402,11 +3402,11 @@ pub(crate) mod tests {
     #[test]
     #[ignore = "dense native 8K GPU regression; run on an adapter with sufficient VRAM"]
     fn painted_sample_resizes_and_composites_at_4k_and_8k_on_gpu() {
-        use texturecraft_engine::{
+        use texturewaraq_engine::{
             bake::Progress,
             texel::{TILE, TILE_AREA},
         };
-        use texturecraft_render::{headless::Headless, readback::Readback};
+        use texturewaraq_render::{headless::Headless, readback::Readback};
 
         let Ok(mut gpu) = Headless::for_tests() else { return };
         let name = gpu.adapter_name.to_lowercase();
@@ -3465,7 +3465,7 @@ pub(crate) mod tests {
             let cache = &session.caches[0];
             for (rows, color) in [(size / 5..size / 3, [255, 0, 0, 255]), (size * 2 / 3..size * 4 / 5, [0, 0, 255, 255])] {
                 let index =
-                    rows.flat_map(|y| y * size..(y + 1) * size).find(|&i| cache.gbuf.tri[i as usize] != texturecraft_engine::geom::NO_TRI).unwrap() as usize;
+                    rows.flat_map(|y| y * size..(y + 1) * size).find(|&i| cache.gbuf.tri[i as usize] != texturewaraq_engine::geom::NO_TRI).unwrap() as usize;
                 assert_eq!(&rgba[index * 4..index * 4 + 4], &color);
             }
             println!("painted {size} on {}: resize {resize:?}, GPU composite {compose:?} (document tile edge {TILE})", gpu.adapter_name);
@@ -3475,11 +3475,11 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn gpu_layers_keep_sparse_paint_and_return_to_cpu_when_requested() {
-        use texturecraft_render::{headless::Headless, readback::Readback};
+        use texturewaraq_render::{headless::Headless, readback::Readback};
 
         let Ok(mut gpu) = Headless::for_tests() else { return };
         let mut s = procedural_stack(1024);
-        use texturecraft_engine::core::{Effect, EffectKind, Filter, Mask, MaskBackground, Projection, Source};
+        use texturewaraq_engine::core::{Effect, EffectKind, Filter, Mask, MaskBackground, Projection, Source};
         let masked = s.doc.project.texture_sets[0].stack[1];
         let fill_id = s.doc.project.alloc_id();
         let invert_id = s.doc.project.alloc_id();
@@ -3558,7 +3558,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn solid_fill_hides_the_lower_material_until_its_mask_reveals_it() {
-        use texturecraft_render::readback::Readback;
+        use texturewaraq_render::readback::Readback;
         let Ok(mut gpu) = Headless::for_tests() else { return };
         let mut session = Session::new_project("Fill over blur", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
         execute(&mut session, "layer.add.fill", &json!({"color": [0.85, 0.1, 0.2]})).unwrap();
@@ -3604,8 +3604,8 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_soloed_layer_composites_on_the_gpu_like_the_stack_with_the_others_hidden() {
-        use texturecraft_engine::core::{Effect, EffectKind, Fill, Layer, LayerKind, Mask, MaskBackground, Projection, Source};
-        use texturecraft_render::{headless::Headless, readback::Readback};
+        use texturewaraq_engine::core::{Effect, EffectKind, Fill, Layer, LayerKind, Mask, MaskBackground, Projection, Source};
+        use texturewaraq_render::{headless::Headless, readback::Readback};
 
         let Ok(mut gpu) = Headless::for_tests() else { return };
         let render = |gpu: &mut Headless, session: &mut Session, aux: Option<AuxView>| {
@@ -3658,7 +3658,7 @@ pub(crate) mod tests {
         ];
         for (layer, ignore_mask, shown, unmasked) in cases {
             let (mut soloed, _) = build();
-            soloed.set_solo(Some(texturecraft_engine::Solo { layer, ignore_mask }));
+            soloed.set_solo(Some(texturewaraq_engine::Solo { layer, ignore_mask }));
             let solo = render(&mut gpu, &mut soloed, None);
 
             let (mut hidden, _) = build();
@@ -3674,7 +3674,7 @@ pub(crate) mod tests {
 
         // The mask view reads the document's mask, soloed or not
         let (mut soloed, _) = build();
-        soloed.set_solo(Some(texturecraft_engine::Solo { layer: inner, ignore_mask: true }));
+        soloed.set_solo(Some(texturewaraq_engine::Solo { layer: inner, ignore_mask: true }));
         assert_eq!(render(&mut gpu, &mut soloed, Some(AuxView::Mask(inner))), render(&mut gpu, &mut build().0, Some(AuxView::Mask(inner))));
     }
 
@@ -3706,8 +3706,8 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_gpu_set_overview_composites_on_the_device_off_the_ui_thread() {
-        use texturecraft_engine::compose::tile_bytes;
-        use texturecraft_engine::texel::TILE;
+        use texturewaraq_engine::compose::tile_bytes;
+        use texturewaraq_engine::texel::TILE;
 
         let Some(mut gpu) = Headless::for_required_tests() else { return };
         let device = Arc::new(HeadlessPreviews::new(&gpu));
@@ -3762,7 +3762,7 @@ pub(crate) mod tests {
         let cache = &cpu.caches[0];
         let empty = Default::default();
         let ao_mixing = cpu.doc.project.texture_sets[0].ao_mixing;
-        let padding = texturecraft_engine::session::DISPLAY_PADDING;
+        let padding = texturewaraq_engine::session::DISPLAY_PADDING;
         let island = size / 4 - padding..size * 3 / 4 + padding;
         for (kind, map) in &overview.maps {
             let stride = kind.bytes_per_texel();
@@ -3913,7 +3913,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_preview_requested_during_a_stroke_starts_once_the_user_is_idle_and_completes() {
-        use texturecraft_render::gpu_preview::{PreparedPreview, PreviewCompositor, PreviewInputs, PreviewResult};
+        use texturewaraq_render::gpu_preview::{PreparedPreview, PreviewCompositor, PreviewInputs, PreviewResult};
 
         let Some(gpu) = Headless::for_required_tests() else { return };
         let mut session = Session::new_project("idle", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
@@ -4001,7 +4001,7 @@ pub(crate) mod tests {
         let mut link = link();
         link.gpu_composite_enabled = true;
         for (tool, prewarmed) in
-            [(texturecraft_engine::Tool::Paint, None), (texturecraft_engine::Tool::Clone, Some(0)), (texturecraft_engine::Tool::Smudge, Some(0))]
+            [(texturewaraq_engine::Tool::Paint, None), (texturewaraq_engine::Tool::Clone, Some(0)), (texturewaraq_engine::Tool::Smudge, Some(0))]
         {
             session.tool.tool = tool;
             assert_eq!(link.sync(&mut session, None, None, 0, 0.0).prewarm_pickup, prewarmed, "{tool:?}");
@@ -4151,7 +4151,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_failed_aux_view_is_drawn_once_more() {
-        let Some(mut headless) = texturecraft_render::headless::Headless::for_required_tests() else { return };
+        let Some(mut headless) = texturewaraq_render::headless::Headless::for_required_tests() else { return };
         let mut link = link();
         link.real_gpu = true;
         let mut session = session(false);
@@ -4177,7 +4177,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_view_shown_again_gets_its_retry_again() {
-        let Some(mut headless) = texturecraft_render::headless::Headless::for_required_tests() else { return };
+        let Some(mut headless) = texturewaraq_render::headless::Headless::for_required_tests() else { return };
         let mut link = link();
         link.real_gpu = true;
         let mut session = session(false);
@@ -4252,8 +4252,8 @@ pub(crate) mod tests {
     #[test]
     #[ignore]
     fn bench_gpu_layer_thumbs_4k() {
-        use texturecraft_engine::compose::ThumbTarget;
-        use texturecraft_engine::thumbs::{GbufCache, ThumbSnapshot};
+        use texturewaraq_engine::compose::ThumbTarget;
+        use texturewaraq_engine::thumbs::{GbufCache, ThumbSnapshot};
 
         let Some(gpu) = Headless::for_required_tests() else { return };
         let mut s = Session::new_project("perf", primitives::sphere(1.0, 64, 32), "builtin:sphere", None, 4096).unwrap();
@@ -4303,7 +4303,7 @@ pub(crate) mod tests {
         }
         s.update();
 
-        let device: Arc<dyn texturecraft_engine::composite_device::CompositeDevice> = Arc::new(HeadlessPreviews::new(&gpu));
+        let device: Arc<dyn texturewaraq_engine::composite_device::CompositeDevice> = Arc::new(HeadlessPreviews::new(&gpu));
         let snap = ThumbSnapshot::new(&s, s.ts(), &mut GbufCache::default(), Some(device)).unwrap();
         let p = &s.doc.project;
         let mut targets = Vec::new();
@@ -4345,10 +4345,10 @@ pub(crate) mod tests {
         let Some(gpu) = Headless::for_required_tests() else { return };
         let device = HeadlessPreviews::new(&gpu);
         let size = 72;
-        for library_filter in texturecraft_engine::filter_lib::FILTERS {
+        for library_filter in texturewaraq_engine::filter_lib::FILTERS {
             let id = library_filter.id;
-            let on_gpu = texturecraft_engine::preview::filter(id, size, Some(&device)).unwrap().unwrap();
-            let on_cpu = texturecraft_engine::preview::filter(id, size, None).unwrap().unwrap();
+            let on_gpu = texturewaraq_engine::preview::filter(id, size, Some(&device)).unwrap().unwrap();
+            let on_cpu = texturewaraq_engine::preview::filter(id, size, None).unwrap().unwrap();
             let differing = on_gpu
                 .iter()
                 .zip(&on_cpu)
@@ -4365,7 +4365,7 @@ pub(crate) mod tests {
             assert!(differing * 100 <= on_cpu.len(), "{id}: {differing} of {} pixels differ", on_cpu.len());
         }
         let composited = device.composited.load(Ordering::Relaxed);
-        eprintln!("{composited} of {} filter previews composited on the GPU", texturecraft_engine::filter_lib::FILTERS.len());
+        eprintln!("{composited} of {} filter previews composited on the GPU", texturewaraq_engine::filter_lib::FILTERS.len());
         assert!(composited > 0);
     }
 
@@ -4418,7 +4418,7 @@ pub(crate) mod tests {
             session.brush_device = device.map(|device| brush_device::BrushBackend { device, surface: Arc::downgrade(&session.caches[0].gbuf) });
             session.tool.path.points = points;
             let report = execute(&mut session, "tool.path", &json!({"viewport": [400, 400], "commit": true})).unwrap();
-            let effect = texturecraft_engine::core::LayerId(report["committed"]["effect"].as_u64().unwrap());
+            let effect = texturewaraq_engine::core::LayerId(report["committed"]["effect"].as_u64().unwrap());
             assert!(
                 !session.log.entries().iter().any(|entry| entry.message.starts_with("Brush: CPU") || entry.message.starts_with("GPU brush could not start")),
                 "{:?}",
@@ -4466,7 +4466,7 @@ pub(crate) mod tests {
             let mut session = paint();
             let layer = session.selected_layer().unwrap();
             session.brush_device = device.map(|device| brush_device::BrushBackend { device, surface: std::sync::Weak::new() });
-            let out = session.resize_task(0, 256).unwrap().run(&texturecraft_engine::bake::Progress::new()).unwrap();
+            let out = session.resize_task(0, 256).unwrap().run(&texturewaraq_engine::bake::Progress::new()).unwrap();
             session.apply_resize(out).unwrap();
             session.doc.pixels.layer(layer, Channel::BaseColor).unwrap().clone()
         });
@@ -4492,7 +4492,7 @@ pub(crate) mod tests {
         let Some(gpu) = Headless::for_required_tests() else { return };
         let session = Session::new_project("Readback failure", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
         let mut harness =
-            egui_kittest::Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|cc| crate::TextureCraftApp::new(cc, session));
+            egui_kittest::Harness::builder().with_context_setup(crate::framework::install_headless).build_eframe(|cc| crate::TextureWaraqApp::new(cc, session));
         let app = harness.state_mut();
         let device = Arc::new(HeadlessBrush(Mutex::new(gpu)));
         app.session.brush_device = Some(brush_device::BrushBackend { device, surface: Arc::downgrade(&app.session.caches[0].gbuf) });
@@ -4516,7 +4516,7 @@ pub(crate) mod tests {
         let Some(gpu) = Headless::for_required_tests() else { return };
         let session = Session::new_project("Release fallback", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
         let context = egui::Context::default();
-        let mut app = crate::TextureCraftApp::new(&eframe::CreationContext::_new_kittest(context.clone()), session);
+        let mut app = crate::TextureWaraqApp::new(&eframe::CreationContext::_new_kittest(context.clone()), session);
         let layer = app.session.selected_layer().unwrap();
         app.session.brush_device =
             Some(brush_device::BrushBackend { device: Arc::new(HeadlessBrush(Mutex::new(gpu))), surface: Arc::downgrade(&app.session.caches[0].gbuf) });
@@ -4570,7 +4570,7 @@ pub(crate) mod tests {
             }
         }
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("released.tcraft");
+        let path = dir.path().join("released.twaraq");
         execute(&mut s, "file.saveCopy", &json!({"path":path})).unwrap();
         s.undo().unwrap();
 
@@ -4590,7 +4590,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn gpu_brush_previews_empty_layer_and_survives_switch_to_cpu() {
-        use texturecraft_render::readback::Readback;
+        use texturewaraq_render::readback::Readback;
 
         let Some(gpu) = Headless::for_required_tests() else { return };
         let brush = Arc::new(HeadlessBrush(Mutex::new(gpu)));
@@ -4648,7 +4648,7 @@ pub(crate) mod tests {
         assert_eq!(s.doc.pixels.layer(layer, Channel::BaseColor).unwrap().get(64, 64), pixel);
         assert_eq!(display_at_center(link.sync(&mut s, None, None, 0, 0.0)), painted);
 
-        use texturecraft_engine::core::{LayerKind, Procedural, ProceduralKind, Projection, Source};
+        use texturewaraq_engine::core::{LayerKind, Procedural, ProceduralKind, Projection, Source};
 
         let mut s = Session::new_project("CPU underlay", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
         execute(&mut s, "layer.add.fill", &json!({"color": [0.0, 0.0, 1.0]})).unwrap();
@@ -4838,7 +4838,7 @@ pub(crate) mod tests {
             execute(&mut s, "layer.add.fill", &json!({"color": [1.0, 0.0, 0.0]})).unwrap();
             execute(&mut s, "mask.add.black", &json!({})).unwrap();
             execute(&mut s, "tool.brush", &json!({"size": 40})).unwrap();
-            let grays = texturecraft_engine::formats::gray16_png(2, 2, [0.2, 0.9, 0.5, 0.7].into_iter()).unwrap();
+            let grays = texturewaraq_engine::formats::gray16_png(2, 2, [0.2, 0.9, 0.5, 0.7].into_iter()).unwrap();
             let image = s.import_resource_bytes("gray.png", grays).unwrap();
             execute(&mut s, "tool.material", &json!({"maskImage": image, "maskValue": 1.0})).unwrap();
             let layer = s.selected_layer().unwrap();
@@ -4871,7 +4871,7 @@ pub(crate) mod tests {
             assert!(coverage > 0);
             let gray = f32::from(value) / f32::from(coverage);
             let image_gray =
-                texturecraft_engine::compose::MaskGray::Image { name: image.clone(), image: s.images.get(&image).unwrap().clone() }.at(64, 64, (128, 128));
+                texturewaraq_engine::compose::MaskGray::Image { name: image.clone(), image: s.images.get(&image).unwrap().clone() }.at(64, 64, (128, 128));
             assert!((gray - image_gray).abs() < 0.02, "the stroke paints the image's gray {image_gray}, got {gray}");
 
             // Erasing reads no gray: the Eraser runs on the device with the image still loaded
@@ -4894,14 +4894,14 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_layer_stroke_with_a_mask_image_loaded_previews_on_the_gpu() {
-        use texturecraft_render::readback::Readback;
+        use texturewaraq_render::readback::Readback;
 
         let Ok(gpu) = Headless::for_tests() else { return };
         let brush = Arc::new(HeadlessBrush(Mutex::new(gpu)));
         let mut s = Session::new_project("Layer with a mask image", primitives::plane(1.0, 1), "builtin:plane", None, 128).unwrap();
         let layer = s.selected_layer().unwrap();
         execute(&mut s, "tool.material", &json!({"channel": "baseColor", "solo": true, "color": [1.0, 0.0, 0.0]})).unwrap();
-        let grays = texturecraft_engine::formats::gray16_png(2, 2, [0.2, 0.9, 0.5, 0.7].into_iter()).unwrap();
+        let grays = texturewaraq_engine::formats::gray16_png(2, 2, [0.2, 0.9, 0.5, 0.7].into_iter()).unwrap();
         let image = s.import_resource_bytes("gray.png", grays).unwrap();
         execute(&mut s, "tool.material", &json!({"maskImage": image})).unwrap();
         let mut link = link();
@@ -5056,7 +5056,7 @@ pub(crate) mod tests {
             execute(&mut s, "tool.brush", &json!({"size": 20, "symmetryOn": true, "symmetryX": true})).unwrap();
             let screen = Vec2::new(144.0, 200.0);
             let uv = if in_3d { s.pick(screen, s.viewport).unwrap().uv } else { Vec2::new(0.25, 0.5) };
-            let texels = [uv, Vec2::new(1.0 - uv.x, uv.y)].map(|uv| (uv * SIZE as f32).as_uvec2().min(texturecraft_engine::geom::glam::UVec2::splat(SIZE - 1)));
+            let texels = [uv, Vec2::new(1.0 - uv.x, uv.y)].map(|uv| (uv * SIZE as f32).as_uvec2().min(texturewaraq_engine::geom::glam::UVec2::splat(SIZE - 1)));
             let mut link = link();
             link.gpu_composite_enabled = true;
             link.brush_device = Some(brush.clone());
@@ -5109,7 +5109,7 @@ pub(crate) mod tests {
         execute(&mut s, "layer.select", &json!({"layer": paint.0})).unwrap();
         execute(&mut s, "tool.material", &json!({"channel": "baseColor", "solo": true, "color": [0.9, 0.1, 0.6]})).unwrap();
         execute(&mut s, "tool.brush", &json!({"size": 10})).unwrap();
-        let covered = |s: &Session, ts: usize, index: usize| s.caches[ts].gbuf.tri.get(index).is_some_and(|&tri| tri != texturecraft_engine::geom::NO_TRI);
+        let covered = |s: &Session, ts: usize, index: usize| s.caches[ts].gbuf.tri.get(index).is_some_and(|&tri| tri != texturewaraq_engine::geom::NO_TRI);
         let index = (0..(SIZE * SIZE) as usize).find(|&index| covered(&s, 0, index) && covered(&s, 1, index)).expect("both sets cover a texel");
         let (x, y) = (index as u32 % SIZE, index as u32 / SIZE);
         let mut link = link();
@@ -5310,7 +5310,7 @@ pub(crate) mod tests {
 
     #[cfg(not(target_arch = "wasm32"))]
     fn check_gpu_quick_mask(size: u32, gpu: Headless, cpu_fallback: bool) {
-        use texturecraft_engine::texel::from_u16;
+        use texturewaraq_engine::texel::from_u16;
 
         let brush = Arc::new(HeadlessBrush(Mutex::new(gpu)));
         let mut s = Session::new_project("GPU Quick Mask", primitives::plane(1.0, 1), "builtin:plane", None, size).unwrap();
@@ -5473,7 +5473,7 @@ pub(crate) mod tests {
     /// `tool` paints through the stencil: the Projection tool paints its colors, the Paint tool
     /// its own color scaled by the stencil's stored gray times alpha.
     fn check_gpu_projection_stroke(size: u32, gpu: Headless, cpu_oracle: bool, tool: &str) {
-        use texturecraft_engine::texel::TILE;
+        use texturewaraq_engine::texel::TILE;
 
         let brush = Arc::new(HeadlessBrush(Mutex::new(gpu)));
         let screen = [144.0, 200.0, 256.0].map(|x| Vec2::new(x, 200.0));
@@ -5644,7 +5644,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn gpu_clone_strokes_match_the_cpu() {
-        use texturecraft_engine::texel::TILE;
+        use texturewaraq_engine::texel::TILE;
 
         let Ok(gpu) = Headless::for_tests() else { return };
         let brush = Arc::new(HeadlessBrush(Mutex::new(gpu)));
@@ -5732,7 +5732,7 @@ pub(crate) mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn gpu_smudge_strokes_match_the_cpu() {
-        use texturecraft_engine::texel::TILE;
+        use texturewaraq_engine::texel::TILE;
 
         let Ok(gpu) = Headless::for_tests() else { return };
         let brush = Arc::new(HeadlessBrush(Mutex::new(gpu)));
@@ -5867,7 +5867,7 @@ pub(crate) mod tests {
     #[ignore = "GPU benchmark"]
     fn bench_gpu_layer_stack() {
         use std::time::Instant;
-        use texturecraft_render::headless::Headless;
+        use texturewaraq_render::headless::Headless;
         let mut h = Headless::for_tests().unwrap();
         for size in [1024, 4096, 8192] {
             let mut s = procedural_stack(size);
@@ -5891,7 +5891,7 @@ pub(crate) mod tests {
     #[test]
     #[ignore = "GPU benchmark"]
     fn bench_brush_upload_latency() {
-        use texturecraft_render::{Shade, ViewKind, headless::Headless};
+        use texturewaraq_render::{Shade, ViewKind, headless::Headless};
         let mut s = Session::new_project("latency", primitives::plane(1.0, 1), "builtin:plane", None, 1024).unwrap();
         execute(&mut s, "tool.brush", &json!({"size": 3, "hardness": 100})).unwrap();
         let mut gpu = link();
@@ -5921,7 +5921,7 @@ pub(crate) mod tests {
         while !s.caches[0].upload.is_empty() {
             draw(&mut s);
         }
-        let all = texturecraft_engine::compose::all_tiles(1024, 1024);
+        let all = texturewaraq_engine::compose::all_tiles(1024, 1024);
         for backlog in [false, true] {
             let mut elapsed = Vec::new();
             let mut frames = Vec::new();

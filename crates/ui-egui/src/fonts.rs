@@ -2,23 +2,23 @@
 //! Korean or Arabic glyphs, so translated UIs (and such layer or file names) need more fonts.
 //! They come from:
 //!
-//! 1. craft-fonts, embedded at build time when `CRAFT_FONTS_DIR` points at a checkout (optional;
-//!    see `build.rs` and storytold/craft-fonts' `docs/integration.md`);
+//! 1. waraq-fonts, embedded at build time when `WARAQ_FONTS_DIR` points at a checkout (optional;
+//!    see `build.rs` and waraq-fonts' `docs/integration.md`);
 //! 2. on desktop, the operating system's fonts (Windows, macOS, Linux and BSD paths).
 //!
 //! Fonts load lazily: one script when the UI language needs it, all of them while the language
 //! picker shows every language's own name. They are appended after the app's fonts
 //! (`theme::font_definitions`), so Latin text and row heights keep the interface font; the current language's script goes first, so
 //! shared Han characters take that language's glyph forms. egui shapes Arabic and orders
-//! right-to-left runs itself. In the browser only craft-fonts can supply them (without it, the
+//! right-to-left runs itself. In the browser only waraq-fonts can supply them (without it, the
 //! language shows its English name in the picker).
 
 use std::sync::Arc;
 
 use egui::{FontData, FontFamily};
 
-/// A font from the optional craft-fonts build input (empty unless built with `CRAFT_FONTS_DIR`).
-pub struct CraftFont {
+/// A font from the optional waraq-fonts build input (empty unless built with `WARAQ_FONTS_DIR`).
+pub struct WaraqFont {
     pub family: &'static str,
     pub style: &'static str,
     /// ISO 15924 scripts the font is for, e.g. `"Jpan"`.
@@ -28,7 +28,7 @@ pub struct CraftFont {
     deflated: bool,
 }
 
-impl CraftFont {
+impl WaraqFont {
     /// Whether this build carries no data for the font.
     pub fn is_empty(&self) -> bool {
         self.data.is_empty()
@@ -49,7 +49,7 @@ impl CraftFont {
     }
 }
 
-include!(concat!(env!("OUT_DIR"), "/craft_fonts.rs"));
+include!(concat!(env!("OUT_DIR"), "/waraq_fonts.rs"));
 
 /// Inflates a font the web build embeds deflated. Empty when the data does not inflate.
 #[cfg(target_arch = "wasm32")]
@@ -75,7 +75,7 @@ pub(crate) fn add_icon_font(fonts: &mut egui::FontDefinitions) {
 }
 
 /// egui's default fonts (Hack, Ubuntu Light and egui's icons, in egui's family order). The web build takes them from
-/// craft-ui's deflated copies instead of egui's `default_fonts` feature, which would embed a second, raw copy, and it
+/// waraq-ui's deflated copies instead of egui's `default_fonts` feature, which would embed a second, raw copy, and it
 /// hands the engine its built-in text fonts from the same copies.
 pub(crate) fn egui_default_definitions() -> egui::FontDefinitions {
     #[cfg(not(target_arch = "wasm32"))]
@@ -84,13 +84,13 @@ pub(crate) fn egui_default_definitions() -> egui::FontDefinitions {
     }
     #[cfg(target_arch = "wasm32")]
     {
-        texturecraft_engine::text_cmds::provide_built_in_fonts(engine_fonts);
-        let mut fonts = craft_ui::fonts::deflated_default_definitions();
-        // craft-ui's Inter: TextureWaraq adds its own (`theme::font_definitions`) and its own semibold family.
+        texturewaraq_engine::text_cmds::provide_built_in_fonts(engine_fonts);
+        let mut fonts = waraq_ui::fonts::deflated_default_definitions();
+        // waraq-ui's Inter: TextureWaraq adds its own (`theme::font_definitions`) and its own semibold family.
         for name in ["Inter-Regular", "Inter-SemiBold"] {
             fonts.font_data.remove(name);
         }
-        fonts.families.remove(&FontFamily::Name(craft_ui::fonts::SEMIBOLD.into()));
+        fonts.families.remove(&FontFamily::Name(waraq_ui::fonts::SEMIBOLD.into()));
         let known: Vec<String> = fonts.font_data.keys().cloned().collect();
         for list in fonts.families.values_mut() {
             list.retain(|name| known.contains(name));
@@ -103,7 +103,7 @@ pub(crate) fn egui_default_definitions() -> egui::FontDefinitions {
 /// is unavailable (the text command then reports the font as unusable).
 #[cfg(target_arch = "wasm32")]
 fn engine_fonts() -> [&'static [u8]; 2] {
-    let fonts = craft_ui::fonts::deflated_default_definitions();
+    let fonts = waraq_ui::fonts::deflated_default_definitions();
     let face = |name: &str| -> &'static [u8] {
         match fonts.font_data.get(name) {
             Some(data) => Vec::leak((*data.font).as_ref().to_vec()),
@@ -145,7 +145,7 @@ impl Script {
         }
     }
 
-    /// ISO 15924 code (craft-fonts' manifest).
+    /// ISO 15924 code (waraq-fonts' manifest).
     fn iso(self) -> &'static str {
         match self {
             Script::Japanese => "Jpan",
@@ -278,14 +278,14 @@ impl UiFonts {
     }
 }
 
-/// The first available font for `script`: craft-fonts' (embedded), then the system's.
+/// The first available font for `script`: waraq-fonts' (embedded), then the system's.
 fn load(script: Script) -> Option<FontData> {
     // Waraq Font Rule: Arabic is IBM Plex Sans Arabic (SIL OFL 1.1, assets/fonts).
     if script == Script::Arabic {
         return Some(aligned(FontData::from_static(include_bytes!("../assets/fonts/IBMPlexSansArabic-400.ttf"))));
     }
 
-    if let Some(f) = CRAFT_FONTS.iter().find(|f| f.scripts.contains(&script.iso()) && f.style == "Regular" && !f.is_empty()) {
+    if let Some(f) = WARAQ_FONTS.iter().find(|f| f.scripts.contains(&script.iso()) && f.style == "Regular" && !f.is_empty()) {
         return Some(aligned(f.font_data()));
     }
 
@@ -362,7 +362,7 @@ mod tests {
         let ubuntu = defs.font_data.get("Ubuntu-Light").unwrap();
         let (a, d, g) = line_metrics(ubuntu.font.as_ref().as_ref(), 0).unwrap();
         assert!(a > 0.5 && a < 1.5 && d < 0.0 && d > -0.6 && g >= 0.0, "{a} {d} {g}");
-        // The primary font (Inter with craft-fonts, else egui's) needs no shift against itself.
+        // The primary font (Inter with waraq-fonts, else egui's) needs no shift against itself.
         let ui = crate::theme::font_definitions();
         let primary = ui.families.get(&FontFamily::Proportional).and_then(|f| f.first()).and_then(|n| ui.font_data.get(n)).unwrap();
         assert_eq!(aligned(FontData::from_owned(primary.font.as_ref().as_ref().to_vec())).tweak.y_offset_factor, 0.0);
@@ -382,7 +382,7 @@ mod tests {
         assert_eq!(Script::of_language("ru"), None);
         for l in &crate::i18n::LANGUAGES {
             // Past the Latin blocks and their diacritics. Cyrillic needs no fallback: the UI fonts
-            // themselves carry it (egui's Ubuntu and craft-fonts' Inter).
+            // themselves carry it (egui's Ubuntu and waraq-fonts' Inter).
             let other_script = l.name.chars().any(|c| c > '\u{036F}' && !('\u{0400}'..='\u{04FF}').contains(&c));
             assert_eq!(other_script, Script::of_language(l.code).is_some(), "{}", l.code);
         }

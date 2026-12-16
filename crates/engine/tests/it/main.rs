@@ -62,7 +62,7 @@ mod mask_clone_smudge;
 mod mask_export;
 mod mask_fill_source;
 mod mask_paint_image;
-mod materialcraft_link;
+mod materialwaraq_link;
 mod materialx;
 mod materialx_import;
 mod meshmap_import;

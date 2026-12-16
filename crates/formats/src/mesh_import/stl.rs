@@ -1,6 +1,6 @@
 //! STL (binary and ASCII), read by the shared bounded mesh importer.
 
-use texturecraft_geom::glam::{Vec3, Vec4};
+use texturewaraq_geom::glam::{Vec3, Vec4};
 
 use super::RawMesh;
 use crate::{FormatError, Result};
@@ -8,7 +8,7 @@ use crate::{FormatError, Result};
 const KIND: &str = "STL";
 
 pub(crate) fn read(bytes: &[u8]) -> Result<RawMesh> {
-    let scene = craft_mesh::stl::read(bytes, &super::mesh_reader_limits()).map_err(|e| FormatError::Invalid(e.to_string()))?;
+    let scene = waraq_mesh::stl::read(bytes, &super::mesh_reader_limits()).map_err(|e| FormatError::Invalid(e.to_string()))?;
     let mut raw = RawMesh::default();
     raw.warnings = scene.warnings;
 

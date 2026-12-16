@@ -30,11 +30,11 @@ fn inflate_text(deflated: &[u8]) -> &'static str {
     Box::leak(text.into_boxed_str())
 }
 
-pub fn craft_i18n_catalogs() -> &'static craft_i18n::Embedded {
-    static CATALOGS: std::sync::OnceLock<&'static craft_i18n::Embedded> = std::sync::OnceLock::new();
+pub fn waraq_i18n_catalogs() -> &'static waraq_i18n::Embedded {
+    static CATALOGS: std::sync::OnceLock<&'static waraq_i18n::Embedded> = std::sync::OnceLock::new();
     CATALOGS.get_or_init(|| {
         let catalogs: Vec<(&'static str, &'static str, &'static str)> =
-            CRAFT_I18N_DEFLATED.iter().map(|&(locale, common, app)| (locale, inflate_text(common), inflate_text(app))).collect();
+            WARAQ_I18N_DEFLATED.iter().map(|&(locale, common, app)| (locale, inflate_text(common), inflate_text(app))).collect();
         Box::leak(catalogs.into_boxed_slice())
     })
 }
@@ -43,29 +43,29 @@ pub fn craft_i18n_catalogs() -> &'static craft_i18n::Embedded {
 /// [`collect`], embedding the catalogs deflated under the directory `deflated_in` when it is given.
 pub fn collect_into(dir: Option<&Path>, required: bool, deflated_in: Option<&Path>) -> Result<(String, Vec<char>), String> {
     let mut source = match deflated_in {
-        Some(_) => String::from("static CRAFT_I18N_DEFLATED: &[(&str, &[u8], &[u8])] = &[\n"),
-        None => String::from("pub static CRAFT_I18N: &craft_i18n::Embedded = &[\n"),
+        Some(_) => String::from("static WARAQ_I18N_DEFLATED: &[(&str, &[u8], &[u8])] = &[\n"),
+        None => String::from("pub static WARAQ_I18N: &waraq_i18n::Embedded = &[\n"),
     };
     let finish_source = |mut source: String| {
         source.push_str("];\n");
         source.push_str(if deflated_in.is_some() {
             INFLATE_FN
         } else {
-            "\npub fn craft_i18n_catalogs() -> &'static craft_i18n::Embedded {\n    CRAFT_I18N\n}\n"
+            "\npub fn waraq_i18n_catalogs() -> &'static waraq_i18n::Embedded {\n    WARAQ_I18N\n}\n"
         });
         source
     };
 
     let Some(dir) = dir else {
         if required {
-            return Err("CRAFT_I18N_REQUIRED=1 requires CRAFT_I18N_DIR".into());
+            return Err("WARAQ_I18N_REQUIRED=1 requires WARAQ_I18N_DIR".into());
         }
 
         return Ok((finish_source(source), Vec::new()));
     };
 
     if !dir.is_absolute() {
-        return Err("CRAFT_I18N_DIR must be an absolute path".into());
+        return Err("WARAQ_I18N_DIR must be an absolute path".into());
     }
 
     let locales = dir.join("locales");
@@ -88,7 +88,7 @@ pub fn collect_into(dir: Option<&Path>, required: bool, deflated_in: Option<&Pat
     for path in paths {
         // Watch directories so adding or removing an app catalog rebuilds the embedding
         println!("cargo::rerun-if-changed={}", path.display());
-        let app = path.join("texturecraft.tsv");
+        let app = path.join("texturewaraq.tsv");
         if !app.is_file() {
             continue;
         }
@@ -128,7 +128,7 @@ pub fn collect_into(dir: Option<&Path>, required: bool, deflated_in: Option<&Pat
     }
 
     // Reject rows the runtime would skip before required builds can ship English fallbacks
-    let (runtime, mut problems) = craft_i18n::I18n::new(Box::leak(catalogs.into_boxed_slice()), &[]);
+    let (runtime, mut problems) = waraq_i18n::I18n::new(Box::leak(catalogs.into_boxed_slice()), &[]);
     problems.extend(runtime.check_all());
     if !problems.is_empty() {
         return Err(format!("invalid translation catalogs in {}: {}", locales.display(), problems.join("; ")));
@@ -145,10 +145,10 @@ pub fn collect_into(dir: Option<&Path>, required: bool, deflated_in: Option<&Pat
 /// Returns the distinct characters the embedded catalogs use: the web build cuts its CJK interface
 /// face to them, since every character kept costs glyph data in the wasm download.
 pub fn embed() -> Vec<char> {
-    println!("cargo::rerun-if-env-changed=CRAFT_I18N_DIR");
-    println!("cargo::rerun-if-env-changed=CRAFT_I18N_REQUIRED");
-    let dir = std::env::var_os("CRAFT_I18N_DIR").map(std::path::PathBuf::from);
-    let required = std::env::var("CRAFT_I18N_REQUIRED").is_ok_and(|v| v == "1");
+    println!("cargo::rerun-if-env-changed=WARAQ_I18N_DIR");
+    println!("cargo::rerun-if-env-changed=WARAQ_I18N_REQUIRED");
+    let dir = std::env::var_os("WARAQ_I18N_DIR").map(std::path::PathBuf::from);
+    let required = std::env::var("WARAQ_I18N_REQUIRED").is_ok_and(|v| v == "1");
     let out_dir = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default());
     let wasm = std::env::var("CARGO_CFG_TARGET_ARCH").is_ok_and(|a| a == "wasm32");
     let (source, characters) = match collect_into(dir.as_deref(), required, wasm.then_some(out_dir.as_path())) {
@@ -157,13 +157,13 @@ pub fn embed() -> Vec<char> {
             if required {
                 println!("cargo::error={error}");
             } else {
-                println!("cargo::warning=building without craft-i18n: {error}");
+                println!("cargo::warning=building without waraq-i18n: {error}");
             }
             (empty_embedding(wasm), Vec::new())
         }
     };
 
-    let out = out_dir.join("craft_i18n.rs");
+    let out = out_dir.join("waraq_i18n.rs");
     if let Err(error) = std::fs::write(&out, source) {
         println!("cargo::error=writing {}: {error}", out.display());
     }
@@ -173,8 +173,8 @@ pub fn embed() -> Vec<char> {
 /// The embedding of a build without catalogs.
 fn empty_embedding(deflated: bool) -> String {
     if deflated {
-        format!("static CRAFT_I18N_DEFLATED: &[(&str, &[u8], &[u8])] = &[];\n{INFLATE_FN}")
+        format!("static WARAQ_I18N_DEFLATED: &[(&str, &[u8], &[u8])] = &[];\n{INFLATE_FN}")
     } else {
-        "pub static CRAFT_I18N: &craft_i18n::Embedded = &[];\n\npub fn craft_i18n_catalogs() -> &'static craft_i18n::Embedded {\n    CRAFT_I18N\n}\n".into()
+        "pub static WARAQ_I18N: &waraq_i18n::Embedded = &[];\n\npub fn waraq_i18n_catalogs() -> &'static waraq_i18n::Embedded {\n    WARAQ_I18N\n}\n".into()
     }
 }

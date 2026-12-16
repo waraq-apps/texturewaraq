@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use texturecraft_compose::{BakedMaps, ImageRes, ImageStore};
-use texturecraft_core::LayerId;
-use texturecraft_geom::{Mesh, UvGBuffer};
+use texturewaraq_compose::{BakedMaps, ImageRes, ImageStore};
+use texturewaraq_core::LayerId;
+use texturewaraq_geom::{Mesh, UvGBuffer};
 
 use super::micro_capture::MicroCapture;
 use super::micro_request::MicroRequest;

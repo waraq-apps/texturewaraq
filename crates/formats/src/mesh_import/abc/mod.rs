@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod tests;
 
-use texturecraft_geom::glam::{Mat3, Mat4, Vec2, Vec3};
+use texturewaraq_geom::glam::{Mat3, Mat4, Vec2, Vec3};
 
 use super::{Corner, PolygonSink, RawMesh};
 use crate::{FormatError, Result, malformed};
@@ -11,19 +11,19 @@ use crate::{FormatError, Result, malformed};
 const KIND: &str = "Alembic";
 const DEFAULT_MATERIAL: &str = "Default";
 /// Real-world Alembic files (e.g. Blender's `long-names.abc`) exceed 64 nested transforms; 256
-/// accommodates them while keeping `craft-mesh`'s recursive walk stack-safe and bounded.
+/// accommodates them while keeping `waraq-mesh`'s recursive walk stack-safe and bounded.
 const MAX_DEPTH: usize = 256;
 
-fn limits() -> craft_mesh::Limits {
+fn limits() -> waraq_mesh::Limits {
     const MAX_NODES: usize = 1_000_000;
 
-    craft_mesh::Limits { max_nodes: MAX_NODES, max_depth: MAX_DEPTH, ..super::mesh_reader_limits() }
+    waraq_mesh::Limits { max_nodes: MAX_NODES, max_depth: MAX_DEPTH, ..super::mesh_reader_limits() }
 }
 
-fn convert(e: craft_mesh::Error) -> FormatError {
+fn convert(e: waraq_mesh::Error) -> FormatError {
     match e {
-        craft_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
-        craft_mesh::Error::Unsupported(s) => FormatError::Unsupported(s),
+        waraq_mesh::Error::TooLarge(s) => FormatError::TooLarge(s),
+        waraq_mesh::Error::Unsupported(s) => FormatError::Unsupported(s),
         e => FormatError::Invalid(e.to_string()),
     }
 }
@@ -34,8 +34,8 @@ pub(crate) fn read(bytes: &[u8]) -> Result<RawMesh> {
 
 fn read_inner(bytes: &[u8]) -> Result<RawMesh> {
     let lim = limits();
-    let scene = craft_mesh::abc::read(bytes, &lim).map_err(convert)?;
-    let to_mat = |m: craft_mesh::Mat4| Mat4::from_cols_array(&m.map(|v| v as f32));
+    let scene = waraq_mesh::abc::read(bytes, &lim).map_err(convert)?;
+    let to_mat = |m: waraq_mesh::Mat4| Mat4::from_cols_array(&m.map(|v| v as f32));
 
     let mut sink = PolygonSink::default();
     for w in scene.warnings {
@@ -76,13 +76,13 @@ fn read_inner(bytes: &[u8]) -> Result<RawMesh> {
                 for c in face {
                     let p = mesh.positions.get(c.position as usize).ok_or_else(|| malformed(KIND, "position index out of range"))?;
                     let p = world.transform_point3(Vec3::new(p[0] as f32, p[1] as f32, p[2] as f32));
-                    let n = if c.normal == craft_mesh::NONE {
+                    let n = if c.normal == waraq_mesh::NONE {
                         None
                     } else {
                         let n = mesh.normals.get(c.normal as usize).ok_or_else(|| malformed(KIND, "normal index out of range"))?;
                         Some(normal_transform * Vec3::new(n[0] as f32, n[1] as f32, n[2] as f32))
                     };
-                    let uv = if c.uv == craft_mesh::NONE { None } else { uvs.and_then(|s| s.get(c.uv as usize)).map(|v| Vec2::new(v[0], v[1])) };
+                    let uv = if c.uv == waraq_mesh::NONE { None } else { uvs.and_then(|s| s.get(c.uv as usize)).map(|v| Vec2::new(v[0], v[1])) };
                     corners.push(Corner { p, n, uv, color: None });
                 }
                 if flip {

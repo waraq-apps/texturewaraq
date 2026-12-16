@@ -1,6 +1,6 @@
 use std::sync::{Arc, Weak};
 
-use texturecraft_core::LayerId;
+use texturewaraq_core::LayerId;
 
 use super::anchor_heights::AnchorHeights;
 use crate::below::StackKey;

@@ -1,6 +1,6 @@
 [package]
-name = "texturecraft-formats"
-description = "TextureCraft file formats: mesh import (glTF, FBX, COLLADA, USD, OBJ, PLY, STL), glTF/USD/OBJ mesh export, texture export presets, the .tcraft project file"
+name = "texturewaraq-formats"
+description = "TextureWaraq file formats: mesh import (glTF, FBX, COLLADA, USD, OBJ, PLY, STL), glTF/USD/OBJ mesh export, texture export presets, the .twaraq project file"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,23 +9,23 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-craft-usd.workspace = true
-# ICC v2 serialization prerequisite: craft-libs#1735; app colour policy stays local.
-craft-cms-icc-v2 = { package = "craft-cms", version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21" }
-craft-materialx = { workspace = true }
-craft-mesh = { workspace = true }
-craft-mcmat = { workspace = true }
-craft-tcraft = { workspace = true }
-craft-zip = { workspace = true }
-texturecraft-core = { workspace = true }
-texturecraft-texel = { workspace = true }
-texturecraft-geom = { workspace = true }
-texturecraft-compose = { workspace = true }
+waraq-usd.workspace = true
+# ICC v2 serialization prerequisite: waraq-libs#1735; app colour policy stays local.
+waraq-cms-icc-v2 = { package = "waraq-cms", version = "0.1.0", git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-texturewaraq" }
+waraq-materialx = { workspace = true }
+waraq-mesh = { workspace = true }
+waraq-mcmat = { workspace = true }
+waraq-twaraq = { workspace = true }
+waraq-zip = { workspace = true }
+texturewaraq-core = { workspace = true }
+texturewaraq-texel = { workspace = true }
+texturewaraq-geom = { workspace = true }
+texturewaraq-compose = { workspace = true }
 image = { workspace = true }
 png = "0.18"
 bytemuck = { workspace = true, features = ["extern_crate_alloc"] }
-craft-image-codecs = { workspace = true }
-craft-psd = { git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21" }
+waraq-image-codecs = { workspace = true }
+waraq-psd = { git = "https://github.com/waraq-apps/waraq-libs", tag = "v1.0.3-texturewaraq" }
 flate2 = { workspace = true }
 half = { workspace = true }
 icu_normalizer = { workspace = true }
